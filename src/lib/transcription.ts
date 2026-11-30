@@ -93,6 +93,43 @@ export async function enqueueTranscription(mediaId: string): Promise<void> {
 }
 
 /**
+ * Captions without asking: once a story is published, every spoken recording
+ * in it and its featured film are captioned, unless the artisan has switched
+ * off automatic translation and captions in account settings. Recordings that
+ * already have captions, or are being captioned, are left alone; a failed one
+ * gets another try. Drafts are never sent: only the published edition.
+ */
+export async function captionPublishedStory(artisanId: string): Promise<void> {
+    const story = await prisma.craftStory.findUnique({
+        where: { artisanId },
+        select: {
+            status: true,
+            artisan: { select: { autoTranslate: true, deletedAt: true } },
+            publication: { select: { mediaIds: true, filmMediaId: true } },
+        },
+    })
+    const edition = story?.publication
+    if (!story || story.status !== 'PUBLISHED' || !edition) return
+    if (!story.artisan.autoTranslate || story.artisan.deletedAt) return
+
+    const ids = [...new Set([...edition.mediaIds, ...(edition.filmMediaId ? [edition.filmMediaId] : [])])]
+    if (ids.length === 0) return
+    const done = await prisma.mediaTranscript.findMany({
+        where: { mediaId: { in: ids }, status: { in: ['READY', 'PENDING', 'PROCESSING'] }, requestedAt: { not: null } },
+        select: { mediaId: true },
+    })
+    // A rendered film's captions are made from its answers, so it is READY
+    // without a request; count any READY row as done.
+    const ready = await prisma.mediaTranscript.findMany({
+        where: { mediaId: { in: ids }, status: 'READY' },
+        select: { mediaId: true },
+    })
+    const skip = new Set([...done, ...ready].map((t) => t.mediaId))
+    // enqueueTranscription ignores anything that is not audio or video.
+    for (const id of ids) if (!skip.has(id)) await enqueueTranscription(id)
+}
+
+/**
  * Re-queue jobs orphaned by a crash or redeploy (rows stuck in PENDING or
  * PROCESSING past the staleness window). Called from instrumentation on
  * server boot and on a slow heartbeat. FAILED rows are deliberately not

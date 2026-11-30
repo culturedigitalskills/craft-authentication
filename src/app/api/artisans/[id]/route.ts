@@ -12,6 +12,7 @@ import {
     scheduleTranslation,
 } from '@/lib/translation/service'
 import { deleteCaptionTranslationsOf, scheduleStoryCaptions } from '@/lib/translation/captions'
+import { captionPublishedStory } from '@/lib/transcription'
 
 export async function PUT(
     request: NextRequest,
@@ -59,6 +60,7 @@ export async function PUT(
         } else if (validatedData.autoTranslate === true) {
             await scheduleArtisanContent(id)
             await scheduleStoryCaptions(id)
+            await captionPublishedStory(id)
         }
         else scheduleTranslation('Artisan', id)
 

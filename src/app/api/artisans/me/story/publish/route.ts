@@ -11,6 +11,7 @@ import { enqueueFilm } from '@/lib/film/jobs'
 import { deleteMediaFiles } from '@/lib/media-delete'
 import { scheduleTranslation } from '@/lib/translation/service'
 import { scheduleStoryCaptions } from '@/lib/translation/captions'
+import { captionPublishedStory } from '@/lib/transcription'
 
 export async function POST(request: Request) {
     const { session, unauthorized } = await requireActiveArtisan()
@@ -114,6 +115,11 @@ export async function POST(request: Request) {
         if (result.retired.length) await deleteMediaFiles(result.retired)
         scheduleTranslation('CraftStory', result.story.id)
         await scheduleStoryCaptions(result.story.artisanId)
+        // Captions come without asking once published (unless switched off).
+        // Like the film above, a failure here cannot undo the publication.
+        await captionPublishedStory(result.story.artisanId).catch((err) =>
+            console.error('Could not queue story captions:', err),
+        )
         return NextResponse.json({ story: result.story })
     } catch (error) {
         if (error instanceof ZodError) return handleValidationError(error)

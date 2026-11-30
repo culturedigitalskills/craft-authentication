@@ -13,6 +13,7 @@ import {
     UploadStoryFilmSchema,
 } from '@/lib/validations/craftStory'
 import { deleteMediaFiles } from '@/lib/media-delete'
+import { captionPublishedStory } from '@/lib/transcription'
 import { mediaKind } from '@/lib/media-kind'
 import { PLAYABLE_FILM_MIME_TYPES } from '@/lib/validations/media'
 import { siteBaseUrl } from '@/lib/site-url'
@@ -312,6 +313,11 @@ export async function PATCH(request: NextRequest) {
         ])
         if (edition.filmMediaId && edition.filmMediaId !== film.outputMediaId)
             await deleteMediaFiles([edition.filmMediaId])
+        // A newly featured film is captioned without asking (unless switched off).
+        if (isPublic)
+            await captionPublishedStory(story.artisanId as string).catch((err) =>
+                console.error('Could not queue film captions:', err),
+            )
         return NextResponse.json({ film: updated })
     } catch (error) {
         if (error instanceof ZodError) return handleValidationError(error)
