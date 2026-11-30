@@ -57,12 +57,13 @@ test('credential login and account navigation keep the selected language', async
         })
         expect(created.ok()).toBe(true)
         userId = (await created.json()).user.id
+        const slug = 'locale-login-' + randomUUID()
         await prisma.artisan.create({
             data: {
                 userId: userId!,
                 firstName: 'Locale',
                 lastName: 'Login',
-                slug: 'locale-login-' + randomUUID(),
+                slug,
             },
         })
         await page.request.post(baseURL + '/api/auth/sign-out', { headers: { Origin: baseURL } })
@@ -70,14 +71,29 @@ test('credential login and account navigation keep the selected language', async
         await page.getByLabel(messages.auth.email, { exact: true }).fill(email)
         await page.getByLabel(messages.auth.password, { exact: true }).fill(password)
         await page.locator('form button[type="submit"]').click()
-        await expect(page).toHaveURL(baseURL + '/tr/crafts')
+        // A new artisan's page is incomplete, so sign-in lands on it with the
+        // welcome checklist, and its first action is to start their story.
+        await expect(page).toHaveURL(baseURL + '/tr/artisans/' + slug + '?welcome=1')
+        await expect(
+            page.getByRole('heading', {
+                name: messages.ownerPage.welcomeBack.replace('{name}', 'Locale'),
+            }),
+        ).toBeVisible()
+        await expect(
+            page.getByRole('link', { name: messages.ownerPage.steps.story.cta }).first(),
+        ).toHaveAttribute('href', '/tr/onboarding/story')
         await expect(page.locator('html')).toHaveAttribute('lang', 'tr')
         const account = page.locator('header button.sc-avatar')
         await expect(account).toContainText('LL')
         await account.click()
+        // The owner panel on the page has its own edit link, so look in the menu.
+        const menu = page.locator('header')
         await expect(
-            page.getByRole('link', { name: messages.navbar.profile, exact: true }),
+            menu.getByRole('link', { name: messages.navbar.myPage, exact: true }),
         ).toHaveAttribute('href', '/tr/profile')
+        await expect(
+            menu.getByRole('link', { name: messages.navbar.editProfile, exact: true }),
+        ).toHaveAttribute('href', '/tr/profile/edit')
     } finally {
         await prisma.user.deleteMany({ where: userId ? { id: userId } : { email } })
         await prisma.$disconnect()

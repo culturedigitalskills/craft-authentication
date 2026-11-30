@@ -16,6 +16,8 @@
     "login": "Connexion",
     "logout": "Déconnexion",
     "profile": "Profil",
+    "myPage": "Ma page",
+    "editProfile": "Modifier le profil",
     "myitems": "Mes produits artisanaux",
     "mygroups": "Mes communautés",
     "createGroup": "Ajouter une communauté",
@@ -532,6 +534,69 @@
       "cancel": "Annuler",
       "failed": "L’opération a échoué. Veuillez réessayer.",
       "manageMedia": "Gérer ses photos et vidéos"
+    }
+  },
+  "ownerPage": {
+    "eyebrow": "Votre page",
+    "welcomeBack": "Bon retour, {name} !",
+    "title": "Faites briller votre page",
+    "onlyYou": "Vous seul voyez ce panneau. Les visiteurs voient votre page ci-dessous sans lui.",
+    "onlyYouSeeThis": "Vous seul voyez ceci.",
+    "completeTitle": "Votre page est complète",
+    "completeBody": "Bravo. Gardez-la vivante en ajoutant vos nouvelles pièces.",
+    "progress": "{done} étapes sur {total} terminées",
+    "nextUp": "Prochaine étape",
+    "showSteps": "Voir toutes les étapes",
+    "hideSteps": "Masquer les étapes",
+    "done": "terminé",
+    "editProfile": "Modifier le profil",
+    "preview": "Voir en tant que visiteur",
+    "showQr": "Mon code QR",
+    "hideQr": "Masquer le code QR",
+    "previewing": "Vous voyez votre page exactement comme les visiteurs.",
+    "backToPage": "Retour à ma page",
+    "viewMyPage": "Voir ma page",
+    "steps": {
+      "story": {
+        "title": "Racontez votre histoire d’artisan",
+        "body": "Les visiteurs s’attachent à la personne derrière l’œuvre. Votre histoire est le cœur de votre page.",
+        "cta": "Commencer votre histoire"
+      },
+      "storyDraft": {
+        "title": "Terminez votre histoire d’artisan",
+        "body": "Vous en êtes à l’étape {step} sur {total}. Reprenez là où vous vous êtes arrêté.",
+        "cta": "Continuer votre histoire"
+      },
+      "craft": {
+        "title": "Ajoutez votre premier produit artisanal",
+        "body": "Montrez ce que vous créez. Chaque produit a sa propre page et son code QR.",
+        "cta": "Ajouter un produit"
+      },
+      "photo": {
+        "title": "Ajoutez une photo de profil",
+        "body": "Un visage aide les gens à se souvenir de vous et à vous faire confiance.",
+        "cta": "Ajouter une photo"
+      },
+      "bio": {
+        "title": "Écrivez une courte présentation",
+        "body": "Quelques phrases sur qui vous êtes et ce que vous créez.",
+        "cta": "Écrire la présentation"
+      },
+      "location": {
+        "title": "Indiquez où vous travaillez",
+        "body": "Faites savoir d’où vient votre savoir-faire.",
+        "cta": "Ajouter le lieu"
+      },
+      "experience": {
+        "title": "Partagez votre expérience",
+        "body": "Depuis combien de temps vous pratiquez votre métier et qui vous l’a appris.",
+        "cta": "Ajouter l’expérience"
+      },
+      "cover": {
+        "title": "Ajoutez une photo de couverture",
+        "body": "Une grande photo de votre atelier ou de vos matériaux plante le décor.",
+        "cta": "Ajouter une couverture"
+      }
     }
   },
   "crafts": {

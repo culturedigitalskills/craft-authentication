@@ -16,6 +16,8 @@
     "login": "Accedi",
     "logout": "Esci",
     "profile": "Profilo",
+    "myPage": "La mia pagina",
+    "editProfile": "Modifica profilo",
     "myitems": "I miei prodotti artigianali",
     "mygroups": "Le mie comunità",
     "createGroup": "Aggiungi una comunità",
@@ -532,6 +534,69 @@
       "cancel": "Annulla",
       "failed": "Operazione non riuscita. Riprova.",
       "manageMedia": "Gestisci le sue foto e i video"
+    }
+  },
+  "ownerPage": {
+    "eyebrow": "La tua pagina",
+    "welcomeBack": "Bentornato, {name}!",
+    "title": "Fai brillare la tua pagina",
+    "onlyYou": "Solo tu vedi questo pannello. I visitatori vedono la tua pagina qui sotto senza di esso.",
+    "onlyYouSeeThis": "Solo tu puoi vederlo.",
+    "completeTitle": "La tua pagina è completa",
+    "completeBody": "Ottimo lavoro. Tienila aggiornata aggiungendo i tuoi pezzi più recenti.",
+    "progress": "{done} passaggi su {total} completati",
+    "nextUp": "Prossimo passo",
+    "showSteps": "Vedi tutti i passaggi",
+    "hideSteps": "Nascondi passaggi",
+    "done": "fatto",
+    "editProfile": "Modifica profilo",
+    "preview": "Vedi come visitatore",
+    "showQr": "Il mio codice QR",
+    "hideQr": "Nascondi codice QR",
+    "previewing": "Stai vedendo la tua pagina esattamente come la vedono i visitatori.",
+    "backToPage": "Torna alla mia pagina",
+    "viewMyPage": "Vedi la mia pagina",
+    "steps": {
+      "story": {
+        "title": "Racconta la tua storia artigiana",
+        "body": "I visitatori si legano alla persona dietro l’opera. La tua storia è il cuore della tua pagina.",
+        "cta": "Inizia la tua storia"
+      },
+      "storyDraft": {
+        "title": "Completa la tua storia artigiana",
+        "body": "Sei al passaggio {step} di {total}. Riprendi da dove avevi lasciato.",
+        "cta": "Continua la tua storia"
+      },
+      "craft": {
+        "title": "Aggiungi il tuo primo prodotto artigianale",
+        "body": "Mostra ciò che crei. Ogni prodotto ha la sua pagina e il suo codice QR.",
+        "cta": "Aggiungi un prodotto"
+      },
+      "photo": {
+        "title": "Aggiungi una foto profilo",
+        "body": "Un volto amichevole aiuta le persone a ricordarti e a fidarsi di te.",
+        "cta": "Aggiungi foto"
+      },
+      "bio": {
+        "title": "Scrivi una breve presentazione",
+        "body": "Qualche frase su chi sei e cosa crei.",
+        "cta": "Scrivi presentazione"
+      },
+      "location": {
+        "title": "Indica dove lavori",
+        "body": "Fai sapere da dove viene il tuo mestiere.",
+        "cta": "Aggiungi luogo"
+      },
+      "experience": {
+        "title": "Condividi la tua esperienza",
+        "body": "Da quanto tempo pratichi il tuo mestiere e chi te lo ha insegnato.",
+        "cta": "Aggiungi esperienza"
+      },
+      "cover": {
+        "title": "Aggiungi una foto di copertina",
+        "body": "Un’ampia foto del tuo laboratorio o dei tuoi materiali crea l’atmosfera.",
+        "cta": "Aggiungi copertina"
+      }
     }
   },
   "crafts": {

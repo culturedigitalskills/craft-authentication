@@ -1,13 +1,10 @@
 'use client'
 
-import { formatLocation } from '@/data/locations'
 import { normalizeHashtag, isValidHashtag } from '@/lib/validations/hashtag'
-import { useTranslations as useInterfaceTranslations } from 'next-intl'
 
 import { useState } from 'react'
 import { useRouter } from '@/i8n/navigation'
-import { useTranslations, useLocale } from 'next-intl'
-import Image from 'next/image'
+import { useTranslations } from 'next-intl'
 import { Link } from '@/i8n/navigation'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
@@ -17,15 +14,8 @@ import { Card, CardContent } from '@/components/ui/card'
 import { ProfilePhotoUpload } from './ProfilePhotoUpload'
 import { CoverPhotoUpload } from './CoverPhotoUpload'
 import { LocationSelect } from './LocationSelect'
-import { CraftStoryBanner, type CraftStoryBannerProps } from './CraftStoryBanner'
-import { ArtisanQRCard } from './ArtisanQRCard'
 import {
     ArrowLeft,
-    MapPin,
-    Clock,
-    GraduationCap,
-    User,
-    Pencil,
     ExternalLink,
     Users,
     Shield,
@@ -64,57 +54,54 @@ interface MyGroup {
 }
 
 interface ArtisanProfileFormProps {
-    artisan: Artisan | null
+    artisan: Artisan
     photoUrl: string | null
     coverUrl: string | null
     myGroups?: MyGroup[]
-    storyBanner?: CraftStoryBannerProps
-    // Public profile URL for the artisan's QR code; null before a profile exists.
-    profileUrl?: string | null
 }
 
+// Sections carry ids so the owner's page can send an artisan straight to the
+// field they are missing (/profile/edit#about) instead of the top of the form.
+const sectionClass = 'scroll-mt-24 rounded-lg border border-border bg-card p-6'
+
+/**
+ * The artisan's profile editor. Creating a profile happens in onboarding, and
+ * viewing it happens on the public page itself, which the owner sees with
+ * their own controls; this is only where the fields are changed.
+ */
 export function ArtisanProfileForm({
     artisan,
     photoUrl,
     coverUrl,
     myGroups = [],
-    storyBanner,
-    profileUrl,
 }: ArtisanProfileFormProps) {
-    const tui = useInterfaceTranslations('interface')
-
     const t = useTranslations('profile')
-    const displayLocale = useLocale()
+    const tOwner = useTranslations('ownerPage')
     const router = useRouter()
-    const [isEditing, setIsEditing] = useState(false)
+    const publicHref = `/artisans/${artisan.slug}`
     const [isSubmitting, setIsSubmitting] = useState(false)
     const [message, setMessage] = useState<{ text: string; type: 'success' | 'error' } | null>(null)
 
-    const [firstName, setFirstName] = useState(artisan?.firstName ?? '')
-    const [lastName, setLastName] = useState(artisan?.lastName ?? '')
-    const [bio, setBio] = useState(artisan?.bio ?? '')
+    const [firstName, setFirstName] = useState(artisan.firstName)
+    const [lastName, setLastName] = useState(artisan.lastName)
+    const [bio, setBio] = useState(artisan.bio ?? '')
     const [yearsOfExperience, setYearsOfExperience] = useState(
-        artisan?.yearsOfExperience?.toString() ?? '',
+        artisan.yearsOfExperience?.toString() ?? '',
     )
-    const [learningSource, setLearningSource] = useState(artisan?.learningSource ?? '')
-    const [country, setCountry] = useState<string | null>(artisan?.country ?? null)
-    const [region, setRegion] = useState<string | null>(artisan?.region ?? null)
-    const [uploadedPhotoId, setUploadedPhotoId] = useState<string | null>(null)
-    const [uploadedCoverId, setUploadedCoverId] = useState<string | null>(null)
+    const [learningSource, setLearningSource] = useState(artisan.learningSource ?? '')
+    const [country, setCountry] = useState<string | null>(artisan.country)
+    const [region, setRegion] = useState<string | null>(artisan.region)
     const [groups, setGroups] = useState(myGroups)
     const [confirmLeave, setConfirmLeave] = useState<string | null>(null)
     const [leaveError, setLeaveError] = useState('')
-    const [socialInstagram, setSocialInstagram] = useState(artisan?.socialInstagram ?? '')
-    const [socialFacebook, setSocialFacebook] = useState(artisan?.socialFacebook ?? '')
-    const [socialTwitter, setSocialTwitter] = useState(artisan?.socialTwitter ?? '')
-    const [socialTiktok, setSocialTiktok] = useState(artisan?.socialTiktok ?? '')
-    const [socialYoutube, setSocialYoutube] = useState(artisan?.socialYoutube ?? '')
-    const [website, setWebsite] = useState(artisan?.website ?? '')
-    const [hashtags, setHashtags] = useState<string[]>(artisan?.hashtags ?? [])
+    const [socialInstagram, setSocialInstagram] = useState(artisan.socialInstagram ?? '')
+    const [socialFacebook, setSocialFacebook] = useState(artisan.socialFacebook ?? '')
+    const [socialTwitter, setSocialTwitter] = useState(artisan.socialTwitter ?? '')
+    const [socialTiktok, setSocialTiktok] = useState(artisan.socialTiktok ?? '')
+    const [socialYoutube, setSocialYoutube] = useState(artisan.socialYoutube ?? '')
+    const [website, setWebsite] = useState(artisan.website ?? '')
+    const [hashtags, setHashtags] = useState<string[]>(artisan.hashtags)
     const [hashtagInput, setHashtagInput] = useState('')
-
-    const isCreateMode = !artisan
-    const showForm = isCreateMode || isEditing
 
     async function handleSubmit(e: React.FormEvent) {
         e.preventDefault()
@@ -151,88 +138,24 @@ export function ArtisanProfileForm({
         data.hashtags = hashtags
 
         try {
-            const url = isCreateMode ? '/api/artisans' : `/api/artisans/${artisan.id}`
-            const method = isCreateMode ? 'POST' : 'PUT'
-
-            const res = await fetch(url, {
-                method,
+            const res = await fetch(`/api/artisans/${artisan.id}`, {
+                method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(data),
             })
 
             if (!res.ok) throw new Error('Request failed')
 
-            if (isCreateMode) {
-                const newArtisan = await res.json()
-                const attachmentPromises = []
-
-                if (uploadedPhotoId) {
-                    attachmentPromises.push(
-                        fetch('/api/media/attachments', {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({
-                                mediaId: uploadedPhotoId,
-                                entityType: 'Artisan',
-                                entityId: newArtisan.id,
-                                attachmentType: 'HERO',
-                                isPrimary: true,
-                            }),
-                        }),
-                    )
-                }
-
-                if (uploadedCoverId) {
-                    attachmentPromises.push(
-                        fetch('/api/media/attachments', {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({
-                                mediaId: uploadedCoverId,
-                                entityType: 'Artisan',
-                                entityId: newArtisan.id,
-                                attachmentType: 'COVER',
-                                isPrimary: true,
-                            }),
-                        }),
-                    )
-                }
-
-                await Promise.all(attachmentPromises)
-                router.push(`/artisans/${newArtisan.slug}`)
-                return
-            }
-
+            // The public page redirects a retired slug to the current one, so a
+            // rename still lands on the right page from the old address.
             // Keep the button disabled on success — router.push doesn't unmount the
             // form immediately, and re-enabling here allowed duplicate submissions.
-            router.push(`/artisans/${artisan.slug}`)
+            router.push(publicHref)
+            router.refresh()
         } catch {
-            setMessage({
-                text: isCreateMode ? t('createFailed') : t('updateFailed'),
-                type: 'error',
-            })
+            setMessage({ text: t('updateFailed'), type: 'error' })
             setIsSubmitting(false)
         }
-    }
-
-    function handleCancelEdit() {
-        setIsEditing(false)
-        setFirstName(artisan?.firstName ?? '')
-        setLastName(artisan?.lastName ?? '')
-        setBio(artisan?.bio ?? '')
-        setYearsOfExperience(artisan?.yearsOfExperience?.toString() ?? '')
-        setLearningSource(artisan?.learningSource ?? '')
-        setCountry(artisan?.country ?? null)
-        setRegion(artisan?.region ?? null)
-        setSocialInstagram(artisan?.socialInstagram ?? '')
-        setSocialFacebook(artisan?.socialFacebook ?? '')
-        setSocialTwitter(artisan?.socialTwitter ?? '')
-        setSocialTiktok(artisan?.socialTiktok ?? '')
-        setSocialYoutube(artisan?.socialYoutube ?? '')
-        setWebsite(artisan?.website ?? '')
-        setHashtags(artisan?.hashtags ?? [])
-        setHashtagInput('')
-        setMessage(null)
     }
 
     function addHashtag() {
@@ -257,268 +180,36 @@ export function ArtisanProfileForm({
         }
     }
 
-    const locationText = formatLocation(artisan?.country, artisan?.region, displayLocale) || null
-
-    // ── View mode — scroll sections layout ──
-    if (!showForm && artisan) {
-        return (
-            <div>
-                {/* ── Hero Banner ── */}
-                <section className="relative overflow-hidden border-b border-border/50 bg-muted/60 pb-14 pt-12">
-                    {coverUrl ? (
-                        <Image
-                            src={coverUrl}
-                            alt={tui('coverPhoto')}
-                            fill
-                            sizes="100vw"
-                            className="object-cover"
-                            unoptimized // <-- Preserves C2PA manifest
-                        />
-                    ) : (
-                        <>
-                            <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-primary/[0.07] blur-3xl" />
-                            <div className="absolute -left-16 bottom-0 h-48 w-48 rounded-full bg-primary/[0.07] blur-3xl" />
-                        </>
-                    )}
-                    {coverUrl && (
-                        <div
-                            className="absolute inset-0"
-                            style={{ backgroundColor: 'oklch(0.08 0.01 250 / 0.4)' }}
-                        />
-                    )}
-
-                    <div className="relative mx-auto max-w-4xl px-4 text-center">
-                        {/* Avatar */}
-                        <div className="mx-auto mb-4 h-28 w-28 overflow-hidden rounded-full border-4 border-background shadow-xl sm:h-32 sm:w-32">
-                            {photoUrl ? (
-                                <Image
-                                    src={photoUrl}
-                                    alt={`${artisan.firstName} ${artisan.lastName}`}
-                                    width={128}
-                                    height={128}
-                                    className="h-full w-full object-cover"
-                                />
-                            ) : (
-                                <div className="flex h-full w-full items-center justify-center bg-muted">
-                                    <User className="h-10 w-10 text-muted-foreground" />
-                                </div>
-                            )}
-                        </div>
-
-                        <h1
-                            className={`text-2xl font-bold tracking-tight sm:text-3xl ${coverUrl ? 'text-white' : ''}`}
-                        >
-                            {artisan.firstName} {artisan.lastName}
-                        </h1>
-
-                        {locationText && (
-                            <p
-                                className={`mt-1.5 inline-flex items-center gap-1.5 text-sm ${coverUrl ? 'text-white/80' : 'text-muted-foreground'}`}
-                            >
-                                <MapPin className="h-4 w-4" />
-                                {locationText}
-                            </p>
-                        )}
-
-                        <div className="mt-4 flex flex-wrap justify-center gap-3">
-                            <Button onClick={() => setIsEditing(true)}>
-                                <Pencil className="me-2 h-4 w-4" />
-                                {t('edit')}
-                            </Button>
-                            <Button variant="outline" asChild>
-                                <Link href={`/artisans/${artisan.slug}`}>
-                                    <ExternalLink className="me-2 h-4 w-4" />
-                                    {t('publicProfileLink')}
-                                </Link>
-                            </Button>
-                        </div>
-                    </div>
-                </section>
-
-                {message && (
-                    <div className="mx-auto max-w-4xl px-4">
-                        <div
-                            className={`mt-6 rounded-lg p-3 text-sm ${
-                                message.type === 'success'
-                                    ? 'bg-green-50 text-green-800 dark:bg-green-950 dark:text-green-200'
-                                    : 'bg-red-50 text-red-800 dark:bg-red-950 dark:text-red-200'
-                            }`}
-                        >
-                            {message.text}
-                        </div>
-                    </div>
-                )}
-
-                {/* ── Stats Section ── */}
-                <section className="border-b border-border/50 bg-background py-8">
-                    <div className="mx-auto grid max-w-3xl grid-cols-1 gap-4 px-4 sm:grid-cols-3">
-                        {artisan.yearsOfExperience !== null && (
-                            <div className="rounded-lg bg-muted/60 p-5 text-center">
-                                <Clock className="mx-auto mb-2 h-6 w-6 text-warm" />
-                                <p className="font-semibold">
-                                    {artisan.yearsOfExperience} {t('yearsLabel')}
-                                </p>
-                                <p className="text-xs text-muted-foreground">
-                                    {t('craftExperience')}
-                                </p>
-                            </div>
-                        )}
-                        {artisan.learningSource && (
-                            <div className="rounded-lg bg-muted/60 p-5 text-center">
-                                <GraduationCap className="mx-auto mb-2 h-6 w-6 text-warm" />
-                                <p className="font-semibold">{artisan.learningSource}</p>
-                                <p className="text-xs text-muted-foreground">
-                                    {t('learningSource')}
-                                </p>
-                            </div>
-                        )}
-                        {locationText && (
-                            <div className="rounded-lg bg-muted/60 p-5 text-center">
-                                <MapPin className="mx-auto mb-2 h-6 w-6 text-warm" />
-                                <p className="font-semibold">{locationText}</p>
-                                <p className="text-xs text-muted-foreground">{t('location')}</p>
-                            </div>
-                        )}
-                    </div>
-                </section>
-
-                {/* ── Craft Story Banner ── */}
-                {storyBanner && (
-                    <section className="bg-background py-6">
-                        <div className="mx-auto max-w-3xl px-4">
-                            <CraftStoryBanner {...storyBanner} />
-                        </div>
-                    </section>
-                )}
-
-                {/* ── About Section ── */}
-                {artisan.bio && (
-                    <section className="bg-muted/40 py-10">
-                        <div className="mx-auto max-w-3xl px-4">
-                            <h2 className="mb-2 text-xs font-semibold uppercase tracking-widest text-warm">
-                                {t('bio')}
-                            </h2>
-                            <div className="border-s-2 border-warm/30 ps-5">
-                                <p className="text-base leading-relaxed text-foreground/80">
-                                    {artisan.bio}
-                                </p>
-                            </div>
-                        </div>
-                    </section>
-                )}
-
-                {/* ── My Groups Section ── */}
-                {groups.length > 0 && (
-                    <section className="border-b border-border/50 bg-background py-10">
-                        <div className="mx-auto max-w-3xl px-4">
-                            <h2 className="mb-4 text-xs font-semibold uppercase tracking-widest text-warm">
-                                {t('myGroups')}
-                            </h2>
-                            {leaveError && (
-                                <p className="mb-3 text-sm text-destructive">{leaveError}</p>
-                            )}
-                            <div className="space-y-2">
-                                {groups.map((g) => (
-                                    <div
-                                        key={g.membershipId}
-                                        className="flex items-center justify-between rounded-lg border border-border bg-card p-4"
-                                    >
-                                        <div className="flex items-center gap-3">
-                                            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-muted">
-                                                {g.role === 'ADMIN' ? (
-                                                    <Shield className="h-4 w-4 text-warm" />
-                                                ) : (
-                                                    <Users className="h-4 w-4 text-muted-foreground" />
-                                                )}
-                                            </div>
-                                            <div>
-                                                <Link
-                                                    href={`/groups/${g.group.slug}`}
-                                                    className="text-sm font-medium hover:text-warm"
-                                                >
-                                                    {g.group.name}
-                                                </Link>
-                                                <p className="text-xs text-muted-foreground">
-                                                    {g.role === 'ADMIN'
-                                                        ? t('groupAdmin')
-                                                        : t('groupMember')}
-                                                </p>
-                                            </div>
-                                        </div>
-
-                                        {confirmLeave === g.membershipId ? (
-                                            <div className="flex items-center gap-1">
-                                                <Button
-                                                    variant="destructive"
-                                                    size="sm"
-                                                    onClick={() =>
-                                                        handleLeaveGroup(g.membershipId, g.group.id)
-                                                    }
-                                                >
-                                                    {t('confirmLeave')}
-                                                </Button>
-                                                <Button
-                                                    variant="ghost"
-                                                    size="sm"
-                                                    onClick={() => setConfirmLeave(null)}
-                                                >
-                                                    {t('cancel')}
-                                                </Button>
-                                            </div>
-                                        ) : (
-                                            <Button
-                                                variant="ghost"
-                                                size="sm"
-                                                onClick={() => setConfirmLeave(g.membershipId)}
-                                                className="text-muted-foreground hover:text-destructive"
-                                            >
-                                                <LogOut className="me-1.5 h-4 w-4" />
-                                                {t('leaveGroup')}
-                                            </Button>
-                                        )}
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-                    </section>
-                )}
-
-                {/* ── Your QR code ── */}
-                {profileUrl && (
-                    <section className="bg-background py-10">
-                        <div className="mx-auto max-w-3xl px-4">
-                            <ArtisanQRCard profileUrl={profileUrl} />
-                        </div>
-                    </section>
-                )}
-            </div>
-        )
-    }
-
-    // ── Create / Edit mode ──
     return (
         <div className="container mx-auto max-w-4xl px-4 py-10">
             <Card className="overflow-hidden rounded-2xl shadow-lg">
                 {/* Colour banner header */}
                 <div className="bg-primary px-6 py-6">
-                    <div className="flex items-center gap-3">
-                        {isEditing && (
-                            <button
-                                type="button"
-                                onClick={handleCancelEdit}
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div className="flex items-center gap-3">
+                            <Link
+                                href={publicHref}
+                                aria-label={tOwner('backToPage')}
                                 className="rounded-md p-2 text-primary-foreground/70 transition-colors hover:bg-white/10 hover:text-primary-foreground"
                             >
-                                <ArrowLeft className="h-5 w-5" />
-                            </button>
-                        )}
-                        <div>
-                            <h1 className="text-start text-2xl font-bold tracking-tight text-primary-foreground">
-                                {isCreateMode ? t('createTitle') : t('editTitle')}
-                            </h1>
-                            <p className="text-start text-sm text-primary-foreground/70">
-                                {isCreateMode ? t('createHelper') : t('editHelper')}
-                            </p>
+                                <ArrowLeft className="h-5 w-5 rtl:rotate-180" />
+                            </Link>
+                            <div>
+                                <h1 className="text-start text-2xl font-bold tracking-tight text-primary-foreground">
+                                    {t('editTitle')}
+                                </h1>
+                                <p className="text-start text-sm text-primary-foreground/70">
+                                    {t('editHelper')}
+                                </p>
+                            </div>
                         </div>
+                        <Link
+                            href={publicHref}
+                            className="inline-flex items-center gap-1.5 rounded-md bg-white/10 px-3 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-white/20"
+                        >
+                            <ExternalLink className="h-4 w-4" />
+                            {tOwner('viewMyPage')}
+                        </Link>
                     </div>
                 </div>
 
@@ -537,24 +228,25 @@ export function ArtisanProfileForm({
 
                     <form onSubmit={handleSubmit} className="space-y-8">
                         {/* Photos section */}
-                        <div className="rounded-lg border border-border bg-card p-6">
+                        <div id="photos" className={sectionClass}>
                             <h2 className="mb-4 text-lg font-semibold">{t('coverPhoto')}</h2>
                             <div className="space-y-5">
+                                {/* With an artisan id, both uploads attach immediately. */}
                                 <CoverPhotoUpload
-                                    artisanId={artisan?.id ?? null}
+                                    artisanId={artisan.id}
                                     currentCoverUrl={coverUrl}
-                                    onCoverUploaded={setUploadedCoverId}
+                                    onCoverUploaded={() => router.refresh()}
                                 />
                                 <ProfilePhotoUpload
-                                    artisanId={artisan?.id ?? null}
+                                    artisanId={artisan.id}
                                     currentPhotoUrl={photoUrl}
-                                    onPhotoUploaded={setUploadedPhotoId}
+                                    onPhotoUploaded={() => router.refresh()}
                                 />
                             </div>
                         </div>
 
                         {/* Personal info section */}
-                        <div className="rounded-lg border border-border bg-card p-6">
+                        <div id="about" className={sectionClass}>
                             <h2 className="mb-4 text-lg font-semibold">{t('personalInfo')}</h2>
                             <div className="space-y-5">
                                 <div className="grid grid-cols-2 gap-4">
@@ -608,7 +300,7 @@ export function ArtisanProfileForm({
                         </div>
 
                         {/* Craft experience section */}
-                        <div className="rounded-lg border border-border bg-card p-6">
+                        <div id="experience" className={sectionClass}>
                             <h2 className="mb-4 text-lg font-semibold">{t('craftExperience')}</h2>
                             <div className="space-y-5">
                                 <div>
@@ -645,11 +337,11 @@ export function ArtisanProfileForm({
                         </div>
 
                         {/* Location section */}
-                        <div className="rounded-lg border border-border bg-card p-6">
+                        <div id="location" className={sectionClass}>
                             <h2 className="mb-4 text-lg font-semibold">{t('location')}</h2>
                             <LocationSelect
-                                initialCountry={artisan?.country ?? undefined}
-                                initialRegion={artisan?.region ?? undefined}
+                                initialCountry={artisan.country ?? undefined}
+                                initialRegion={artisan.region ?? undefined}
                                 onLocationChange={(c, r) => {
                                     setCountry(c)
                                     setRegion(r)
@@ -658,7 +350,7 @@ export function ArtisanProfileForm({
                         </div>
 
                         {/* Social & Hashtags section */}
-                        <div className="rounded-lg border border-border bg-card p-6">
+                        <div id="social" className={sectionClass}>
                             <h2 className="mb-4 text-lg font-semibold">{t('socialAndHashtags')}</h2>
                             <div className="space-y-4">
                                 <div className="grid gap-4 sm:grid-cols-2">
@@ -794,27 +486,91 @@ export function ArtisanProfileForm({
 
                         {/* Action buttons */}
                         <div className="flex justify-end gap-3">
-                            {isEditing && (
-                                <Button type="button" variant="outline" onClick={handleCancelEdit}>
-                                    {t('cancelEdit')}
-                                </Button>
-                            )}
+                            <Button type="button" variant="outline" asChild>
+                                <Link href={publicHref}>{t('cancelEdit')}</Link>
+                            </Button>
                             <Button type="submit" disabled={isSubmitting}>
                                 {isSubmitting && (
                                     <Loader2 className="me-1.5 h-4 w-4 animate-spin" />
                                 )}
-                                {isSubmitting
-                                    ? isCreateMode
-                                        ? t('saving')
-                                        : t('updating')
-                                    : isCreateMode
-                                      ? t('save')
-                                      : t('update')}
+                                {isSubmitting ? t('updating') : t('update')}
                             </Button>
                         </div>
                     </form>
                 </CardContent>
             </Card>
+
+            {/* ── My groups: leaving a group is an account action, kept with the editor ── */}
+            {groups.length > 0 && (
+                <section id="groups" className="mt-8 scroll-mt-24">
+                    <h2 className="mb-4 text-xs font-semibold uppercase tracking-widest text-warm">
+                        {t('myGroups')}
+                    </h2>
+                    {leaveError && <p className="mb-3 text-sm text-destructive">{leaveError}</p>}
+                    <div className="space-y-2">
+                        {groups.map((g) => (
+                            <div
+                                key={g.membershipId}
+                                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-card p-4"
+                            >
+                                <div className="flex items-center gap-3">
+                                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-muted">
+                                        {g.role === 'ADMIN' ? (
+                                            <Shield className="h-4 w-4 text-warm" />
+                                        ) : (
+                                            <Users className="h-4 w-4 text-muted-foreground" />
+                                        )}
+                                    </div>
+                                    <div>
+                                        <Link
+                                            href={`/groups/${g.group.slug}`}
+                                            className="text-sm font-medium hover:text-warm"
+                                        >
+                                            {g.group.name}
+                                        </Link>
+                                        <p className="text-xs text-muted-foreground">
+                                            {g.role === 'ADMIN'
+                                                ? t('groupAdmin')
+                                                : t('groupMember')}
+                                        </p>
+                                    </div>
+                                </div>
+
+                                {confirmLeave === g.membershipId ? (
+                                    <div className="flex items-center gap-1">
+                                        <Button
+                                            variant="destructive"
+                                            size="sm"
+                                            onClick={() =>
+                                                handleLeaveGroup(g.membershipId, g.group.id)
+                                            }
+                                        >
+                                            {t('confirmLeave')}
+                                        </Button>
+                                        <Button
+                                            variant="ghost"
+                                            size="sm"
+                                            onClick={() => setConfirmLeave(null)}
+                                        >
+                                            {t('cancel')}
+                                        </Button>
+                                    </div>
+                                ) : (
+                                    <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        onClick={() => setConfirmLeave(g.membershipId)}
+                                        className="text-muted-foreground hover:text-destructive"
+                                    >
+                                        <LogOut className="me-1.5 h-4 w-4" />
+                                        {t('leaveGroup')}
+                                    </Button>
+                                )}
+                            </div>
+                        ))}
+                    </div>
+                </section>
+            )}
         </div>
     )
 }

@@ -16,6 +16,8 @@
     "login": "Login",
     "logout": "Logout",
     "profile": "Profile",
+    "myPage": "My page",
+    "editProfile": "Edit profile",
     "myitems": "My Handcrafted Products",
     "mygroups": "My Communities",
     "createGroup": "Add New Community",
@@ -532,6 +534,69 @@
       "cancel": "Cancel",
       "failed": "That did not work. Please try again.",
       "manageMedia": "Manage their photos and video"
+    }
+  },
+  "ownerPage": {
+    "eyebrow": "Your page",
+    "welcomeBack": "Welcome back, {name}!",
+    "title": "Make your page shine",
+    "onlyYou": "Only you can see this panel. Visitors see your page below without it.",
+    "onlyYouSeeThis": "Only you can see this.",
+    "completeTitle": "Your page is complete",
+    "completeBody": "Great work. Keep it fresh by adding your newest pieces.",
+    "progress": "{done} of {total} steps done",
+    "nextUp": "Next step",
+    "showSteps": "See all steps",
+    "hideSteps": "Hide steps",
+    "done": "done",
+    "editProfile": "Edit profile",
+    "preview": "Preview as visitor",
+    "showQr": "My QR code",
+    "hideQr": "Hide QR code",
+    "previewing": "You are seeing your page exactly as visitors do.",
+    "backToPage": "Back to my page",
+    "viewMyPage": "View my page",
+    "steps": {
+      "story": {
+        "title": "Tell your craft story",
+        "body": "Visitors connect with the person behind the work. Your story is the heart of your page.",
+        "cta": "Start your story"
+      },
+      "storyDraft": {
+        "title": "Finish your craft story",
+        "body": "You are on step {step} of {total}. Pick up where you left off.",
+        "cta": "Continue your story"
+      },
+      "craft": {
+        "title": "Add your first handcrafted product",
+        "body": "Show what you make. Each product gets its own page and QR code.",
+        "cta": "Add a product"
+      },
+      "photo": {
+        "title": "Add a profile photo",
+        "body": "A friendly face helps people remember and trust you.",
+        "cta": "Add photo"
+      },
+      "bio": {
+        "title": "Write a short introduction",
+        "body": "A few sentences about who you are and what you make.",
+        "cta": "Write introduction"
+      },
+      "location": {
+        "title": "Add where you work",
+        "body": "Let people know where your craft comes from.",
+        "cta": "Add location"
+      },
+      "experience": {
+        "title": "Share your experience",
+        "body": "How long you have practised your craft and who taught you.",
+        "cta": "Add experience"
+      },
+      "cover": {
+        "title": "Add a cover photo",
+        "body": "A wide photo of your workshop or materials sets the scene.",
+        "cta": "Add cover photo"
+      }
     }
   },
   "crafts": {

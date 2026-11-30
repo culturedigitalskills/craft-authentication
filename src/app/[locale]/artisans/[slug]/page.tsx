@@ -24,9 +24,15 @@ import { getCraftPrimaryImageMap } from '@/lib/craft'
 import { ScMedia } from '@/components/sc/ScMedia'
 import { PortraitFallback, IndigoDotsCover } from '@/components/sc/fallbacks'
 import { SectionHeader } from '@/components/sc/SectionHeader'
+import { OwnerPanel, OwnerGapPrompt, OwnerPreviewBar } from '@/components/artisan/OwnerPanel'
+import { loadArtisanProgress } from '@/lib/artisan-progress'
+import { siteBaseUrl } from '@/lib/site-url'
 
 interface PageProps {
     params: Promise<{ slug: string }>
+    // Owner-only: preview=1 shows the page exactly as visitors see it, and
+    // welcome=1 (set by the sign-in redirect) opens the owner's checklist.
+    searchParams?: Promise<{ preview?: string; welcome?: string }>
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -71,7 +77,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     }
 }
 
-export default async function ArtisanPublicProfilePage({ params }: PageProps) {
+export default async function ArtisanPublicProfilePage({ params, searchParams }: PageProps) {
     const tStory = await getInterfaceTranslations('craftStory')
     const tui = await getInterfaceTranslations('interface')
 
@@ -126,9 +132,25 @@ export default async function ArtisanPublicProfilePage({ params }: PageProps) {
 
     if (!artisan) notFound()
 
+    const query = (await searchParams) ?? {}
+
     // Requested via a retired slug — send to the current canonical URL.
-    if (artisan.slug !== slug)
-        return redirect({ href: `/artisans/${artisan.slug}`, locale: await getLocale() })
+    if (artisan.slug !== slug) {
+        // Keep the owner's mode across a rename, so saving a new name from the
+        // editor (which links to the old slug) still lands on their own view.
+        const keep = new URLSearchParams()
+        if (query.preview === '1') keep.set('preview', '1')
+        if (query.welcome === '1') keep.set('welcome', '1')
+        const suffix = keep.size ? `?${keep}` : ''
+        return redirect({ href: `/artisans/${artisan.slug}${suffix}`, locale: await getLocale() })
+    }
+
+    // The owner sees the same page as everyone, plus their own tools and the
+    // gaps still to fill, unless they asked to preview it as a visitor. Nothing
+    // owner-only is read for anyone else, so it cannot reach the public HTML.
+    const isOwner = session?.user?.id === artisan.userId
+    const ownerView = isOwner && query.preview !== '1'
+    const progress = ownerView ? await loadArtisanProgress(artisan) : null
 
     // Fetch the artisan's public crafts
     const craftRecords = await prisma.craft.findMany({
@@ -188,10 +210,6 @@ export default async function ArtisanPublicProfilePage({ params }: PageProps) {
         url: `/api/media/${a.mediaId}`,
         mimeType: a.media.mimeType,
     }))
-
-    // Only used to offer the owner a way through to their editable gallery; the
-    // page itself renders the same for everyone.
-    const isOwner = session?.user?.id === artisan.userId
 
     // A removed artisan is visible to admins alone, and their media is served
     // to admins alone too. Next's optimizer refetches without cookies, so it
@@ -274,6 +292,18 @@ export default async function ArtisanPublicProfilePage({ params }: PageProps) {
                         isRemoved={Boolean(artisan.deletedAt)}
                     />
                 </div>
+            )}
+
+            {isOwner && !ownerView && <OwnerPreviewBar slug={artisan.slug} />}
+
+            {progress && (
+                <OwnerPanel
+                    progress={progress}
+                    firstName={artisan.firstName}
+                    slug={artisan.slug}
+                    profileUrl={`${siteBaseUrl()}/artisans/${artisan.slug}`}
+                    welcome={query.welcome === '1'}
+                />
             )}
 
             {/* ── Hero: cover band + overlapping portrait ── */}
@@ -362,10 +392,16 @@ export default async function ArtisanPublicProfilePage({ params }: PageProps) {
                 <div className="sc-split">
                     {/* Main story column */}
                     <div className="flex flex-col gap-12">
-                        {artisan.bio && (
+                        {artisan.bio ? (
                             <p dir="auto" className="sc-lead whitespace-pre-line">
                                 {artisan.bio}
                             </p>
+                        ) : (
+                            progress && <OwnerGapPrompt stepKey="bio" progress={progress} />
+                        )}
+
+                        {!edition && progress && (
+                            <OwnerGapPrompt stepKey="story" progress={progress} />
                         )}
 
                         {story && edition && (
@@ -384,6 +420,9 @@ export default async function ArtisanPublicProfilePage({ params }: PageProps) {
                         )}
 
                         {/* Crafts */}
+                        {crafts.length === 0 && progress && (
+                            <OwnerGapPrompt stepKey="craft" progress={progress} />
+                        )}
                         {crafts.length > 0 && (
                             <div>
                                 <SectionHeader title={t('crafts')} className="mb-6" />
@@ -419,15 +458,13 @@ export default async function ArtisanPublicProfilePage({ params }: PageProps) {
                         {/* Gallery (masonry) */}
                         {galleryImages.length > 0 && (
                             <div>
-                                {/* This page is read-only for everyone, including its
-                                    owner, so an artisan looking at their own gallery has
-                                    nothing to press. Point them at the page where they
-                                    can actually remove or hide an item. */}
+                                {/* Point the owner at the page where they can actually
+                                    remove or hide an item. */}
                                 <SectionHeader
                                     title={t('gallery')}
                                     className="mb-6"
                                     action={
-                                        isOwner ? (
+                                        ownerView ? (
                                             <Link
                                                 href="/media-gallery"
                                                 className="text-sm font-medium"
