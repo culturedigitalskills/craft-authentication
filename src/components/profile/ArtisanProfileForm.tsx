@@ -192,7 +192,7 @@ export function ArtisanProfileForm({
                                 aria-label={tOwner('backToPage')}
                                 className="rounded-md p-2 text-primary-foreground/70 transition-colors hover:bg-white/10 hover:text-primary-foreground"
                             >
-                                <ArrowLeft className="h-5 w-5 rtl:rotate-180" />
+                                <ArrowLeft className="h-5 w-5" />
                             </Link>
                             <div>
                                 <h1 className="text-start text-2xl font-bold tracking-tight text-primary-foreground">

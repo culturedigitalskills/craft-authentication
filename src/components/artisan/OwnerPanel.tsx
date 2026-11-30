@@ -203,7 +203,7 @@ export function OwnerPanel({
                             className="sc-btn sc-btn--primary inline-flex shrink-0 items-center justify-center gap-1.5 !px-4 !py-2.5 text-sm"
                         >
                             {nextCopy.cta}
-                            <ArrowRight className="h-4 w-4 rtl:rotate-180" />
+                            <ArrowRight className="h-4 w-4" />
                         </Link>
                     </div>
                 )}
@@ -277,7 +277,7 @@ export function OwnerPanel({
                                                     className="sc-btn sc-btn--ghost inline-flex items-center gap-1 !px-3 !py-1.5 text-sm"
                                                 >
                                                     {copy.cta}
-                                                    <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" />
+                                                    <ArrowRight className="h-3.5 w-3.5" />
                                                 </Link>
                                             )}
                                         </li>
@@ -355,7 +355,7 @@ export function OwnerGapPrompt({
                 className="sc-btn sc-btn--primary inline-flex shrink-0 items-center justify-center gap-1.5 !px-4 !py-2.5 text-sm"
             >
                 {copy.cta}
-                <ArrowRight className="h-4 w-4 rtl:rotate-180" />
+                <ArrowRight className="h-4 w-4" />
             </Link>
         </div>
     )
