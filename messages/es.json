@@ -487,7 +487,8 @@
       "guidance": "Imprímelo y ponlo en tu trabajo. Quien lo escanee llegará a tu perfil público y a tu historia.",
       "download": "Descargar imagen",
       "copyLink": "Copiar enlace",
-      "linkCopied": "¡Copiado!"
+      "linkCopied": "¡Copiado!",
+      "onlyYou": "Solo tú ves esta tarjeta. Quienes visitan tu perfil no la ven."
     },
     "suggestedCountries": "Sugeridos",
     "allCountries": "Todos los países",

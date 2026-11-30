@@ -298,7 +298,7 @@ export function OwnerPanel({
                         >
                             <X className="h-4 w-4" />
                         </button>
-                        <ArtisanQRCard profileUrl={profileUrl} />
+                        <ArtisanQRCard profileUrl={profileUrl} privateNote />
                     </div>
                 )}
             </div>

@@ -484,7 +484,9 @@ export default async function ArtisanPublicProfilePage({ params, searchParams }:
                         )}
                     </div>
 
-                    {/* Rail: Connect + Communities + hashtags */}
+                    {/* Rail: Connect + Communities + hashtags. The owner's printable
+                        QR lives in their panel above, so it is never shown twice
+                        and drops out with the rest of their tools in preview. */}
                     <aside className="sc-sticky flex flex-col gap-6">
                         {socials.length > 0 && (
                             <div className="sc-card p-5">

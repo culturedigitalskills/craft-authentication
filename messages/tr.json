@@ -487,7 +487,8 @@
       "guidance": "Bunu yazdır ve işine iliştir. Okutan kişi genel profiline ve hikâyene ulaşır.",
       "download": "Görseli indir",
       "copyLink": "Bağlantıyı kopyala",
-      "linkCopied": "Kopyalandı!"
+      "linkCopied": "Kopyalandı!",
+      "onlyYou": "Bu kartı yalnızca sen görürsün. Profilini ziyaret edenler görmez."
     },
     "suggestedCountries": "Önerilenler",
     "allCountries": "Tüm ülkeler",

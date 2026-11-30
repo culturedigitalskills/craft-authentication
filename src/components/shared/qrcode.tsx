@@ -11,10 +11,15 @@ export type QRCodeProps = HTMLAttributes<HTMLDivElement> & {
     data: string
     foreground?: string
     background?: string
+    /**
+     * Error-correction level. Defaults to M (~15% recoverable): these codes are
+     * printed and attached to handmade work, where a scuffed or creased label
+     * must still scan. L (~7%) saved little on URLs this short.
+     */
     robustness?: 'L' | 'M' | 'Q' | 'H'
     /** Translated label for the download link. Falls back to English. */
     downloadLabel?: string
-    /** Filename for the downloaded SVG, without the extension. */
+    /** Filename for the downloaded PNG, without the extension. */
     downloadName?: string
 }
 
@@ -53,7 +58,7 @@ export const QRCode = ({
     foreground,
     background,
     margin,
-    robustness = 'L',
+    robustness = 'M',
     downloadLabel = 'Download PNG',
     downloadName = 'qrcode',
     className,

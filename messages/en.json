@@ -487,7 +487,8 @@
       "guidance": "Print this and attach it to your work. Anyone who scans it lands on your public profile and your story.",
       "download": "Download image",
       "copyLink": "Copy link",
-      "linkCopied": "Copied!"
+      "linkCopied": "Copied!",
+      "onlyYou": "Only you can see this card. Visitors to your profile don’t."
     },
     "suggestedCountries": "Suggested",
     "allCountries": "All countries",

@@ -487,7 +487,8 @@
       "guidance": "Stampalo e allegalo alle tue creazioni. Chi lo scansiona accederà al tuo profilo pubblico e alla tua storia.",
       "download": "Scarica immagine",
       "copyLink": "Copia link",
-      "linkCopied": "Copiato!"
+      "linkCopied": "Copiato!",
+      "onlyYou": "Solo tu vedi questa scheda. Chi visita il tuo profilo non la vede."
     },
     "suggestedCountries": "Suggeriti",
     "allCountries": "Tutti i paesi",
