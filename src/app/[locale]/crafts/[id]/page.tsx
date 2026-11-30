@@ -33,6 +33,13 @@ import { PortraitFallback } from '@/components/sc/fallbacks'
 import { SectionHeader } from '@/components/sc/SectionHeader'
 import { ConsentedMap } from '@/components/shared/ConsentedMap'
 import { siteBaseUrl } from '@/lib/site-url'
+import { getLocale } from 'next-intl/server'
+import {
+    TranslatedText,
+    TranslationScope,
+    TranslationToggle,
+} from '@/components/shared/TranslatedText'
+import { craftSources, translationsFor, type DisplayTranslation } from '@/lib/translation/service'
 
 interface PageProps {
     params: Promise<{ id: string }>
@@ -60,6 +67,7 @@ export default async function OneCraftPage({ params, searchParams }: PageProps) 
                     yearsOfExperience: true,
                     learningSource: true,
                     deletedAt: true,
+                    autoTranslate: true,
                 },
             },
         },
@@ -111,8 +119,18 @@ export default async function OneCraftPage({ params, searchParams }: PageProps) 
         vcVerified = result.verified
     }
 
+    // The maker's words in the visitor's language; only public products are translated.
+    const translations = await translationsFor(
+        'Craft',
+        craft.id,
+        craftSources(craft),
+        await getLocale(),
+        craft.isPublic && !craft.artisan.deletedAt && craft.artisan.autoTranslate,
+    )
+
     return (
         <RenderOneCraftPage
+            translations={translations}
             craft={{ ...craft, ...sharedCraftLocation(craft) }}
             imageIds={imageIds}
             videoFileIds={videoFileIds}
@@ -164,7 +182,9 @@ function RenderOneCraftPage({
     artisanLearningSource,
     vcRecord,
     vcVerified,
+    translations,
 }: {
+    translations: Record<string, DisplayTranslation>
     craft: any
     imageIds: string[]
     videoFileIds: string[]
@@ -227,8 +247,28 @@ function RenderOneCraftPage({
         weightText ? { Icon: Scale, value: weightText, label: t('crafts.details.weight') } : null,
     ].filter(Boolean) as { Icon: typeof Clock; value: string; label: string }[]
 
+    // The maker's text for a field, translated when a translation exists.
+    const tr = (
+        field: string,
+        original: string,
+        as: 'p' | 'span' | 'h1' | 'div' = 'span',
+        className?: string,
+        style?: React.CSSProperties,
+    ) => (
+        <TranslatedText
+            as={as}
+            className={className}
+            style={style}
+            original={original}
+            translation={translations[field]}
+        />
+    )
+    const lead = 'sc-lead whitespace-pre-line'
+    const body = 'sc-body whitespace-pre-line'
+    const translatedFrom = Object.values(translations)[0]?.sourceLang ?? null
+
     return (
-        <>
+        <TranslationScope>
             {/* ── Split hero: media left, sticky info rail right ── */}
             <div className="sc-container py-8">
                 <Link href={backHref} className="sc-btn sc-btn--ghost mb-6">
@@ -287,9 +327,12 @@ function RenderOneCraftPage({
                                     </span>
                                 )}
                             </div>
-                            <h1 className="sc-h1 mt-2" style={{ fontSize: '40px' }}>
-                                {craft.title}
-                            </h1>
+                            {tr('title', craft.title, 'h1', 'sc-h1 mt-2', { fontSize: '40px' })}
+                            <TranslationToggle
+                                className="mt-2"
+                                active={Object.keys(translations).length > 0}
+                                sourceLang={translatedFrom}
+                            />
                             {artisanName && (
                                 <p className="sc-body mt-2">
                                     {t('crafts.explore.by')}{' '}
@@ -435,7 +478,7 @@ function RenderOneCraftPage({
                             className="sc-quote max-w-3xl whitespace-pre-line"
                             style={{ fontSize: '34px' }}
                         >
-                            {craft.inspiration}
+                            {tr('inspiration', craft.inspiration)}
                         </blockquote>
                     </div>
                 </section>
@@ -445,9 +488,7 @@ function RenderOneCraftPage({
             <div className="sc-container py-12">
                 <div className="sc-split">
                     <div className="flex flex-col gap-8">
-                        {craft.description && (
-                            <p className="sc-lead whitespace-pre-line">{craft.description}</p>
-                        )}
+                        {craft.description && tr('description', craft.description, 'p', lead)}
 
                         {(craft.materials || craft.technique) && (
                             <div>
@@ -461,9 +502,7 @@ function RenderOneCraftPage({
                                             <p className="sc-meta mb-2">
                                                 {t('crafts.details.materials')}
                                             </p>
-                                            <p className="sc-body whitespace-pre-line">
-                                                {craft.materials}
-                                            </p>
+                                            {tr('materials', craft.materials, 'p', body)}
                                         </div>
                                     )}
                                     {craft.technique && (
@@ -471,9 +510,7 @@ function RenderOneCraftPage({
                                             <p className="sc-meta mb-2">
                                                 {t('crafts.details.technique')}
                                             </p>
-                                            <p className="sc-body whitespace-pre-line">
-                                                {craft.technique}
-                                            </p>
+                                            {tr('technique', craft.technique, 'p', body)}
                                         </div>
                                     )}
                                 </div>
@@ -548,7 +585,7 @@ function RenderOneCraftPage({
                                     className="sc-body whitespace-pre-line"
                                     style={{ fontSize: '14px' }}
                                 >
-                                    {craft.careInstructions}
+                                    {tr('careInstructions', craft.careInstructions)}
                                 </p>
                             </div>
                         )}
@@ -636,7 +673,7 @@ function RenderOneCraftPage({
                     </div>
                 </div>
             </section>
-        </>
+        </TranslationScope>
     )
 }
 

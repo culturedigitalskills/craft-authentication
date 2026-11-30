@@ -534,6 +534,21 @@
       "manageMedia": "Manage their photos and video"
     }
   },
+  "contentTranslation": {
+    "translatedFrom": "Machine-translated from {language}",
+    "translated": "Machine-translated",
+    "originalIn": "Original in {language}",
+    "original": "Original",
+    "showOriginal": "Show original",
+    "showTranslation": "Show translation",
+    "setting": {
+      "title": "Automatic translation",
+      "body": "What you publish (your bio, handcrafted products and story) is machine-translated so visitors can read it in their own language. Your original words are always kept and one click away.",
+      "label": "Translate what I publish automatically",
+      "offNote": "Turning this off removes the translations already made.",
+      "failed": "That did not work. Please try again."
+    }
+  },
   "crafts": {
     "notFound": {
       "title": "This handcrafted product isn't available",
@@ -880,7 +895,7 @@
   },
   "privacy": {
     "title": "Privacy Policy",
-    "lastUpdated": "Last updated: 25 November 2026",
+    "lastUpdated": "Last updated: 30 November 2026",
     "intro": "This policy explains what personal information Sustainable Crafting collects, why we collect it, and what rights you have over it. It applies to this website and to the accounts, artisan profiles, handcrafted product records and story films created through it.",
     "sections": [
       {
@@ -905,11 +920,11 @@
       },
       {
         "heading": "Who we share it with",
-        "body": "We do not sell your personal information and we do not use it for advertising.\n\nAutomated transcription. If you request captions, we send the audio of the recordings covered by your request to Groq in the United States. If you request a suggested summary, we send the written answers and available transcript text to Groq.\n\nAI image generation. If you generate an image, OpenRouter and the selected model provider receive your prompt. Signed outputs can retain the prompt and model name.\n\nSign in with Google. If you choose this option, Google processes the sign in under its own privacy policy.\n\nPlace lookup. When you enable craft location sharing, the site sends rounded coordinates to OpenStreetMap’s Nominatim service to find a locality.\n\nMaps and embedded video. Handcrafted product pages can show a map from OpenStreetMap and video embedded from YouTube. Neither loads until you choose to open it. When you do, that provider receives your IP address and may set its own cookies. Some pages also display images hosted by Wikimedia.\n\nHosting. The site, its database and its media storage are operated for the project rather than on a public cloud bucket."
+        "body": "We do not sell your personal information and we do not use it for advertising.\n\nAutomated transcription. If you request captions, we send the audio of the recordings covered by your request to Groq in the United States. If you request a suggested summary, we send the written answers and available transcript text to Groq.\n\nAutomatic translation. So visitors can read artisans in their own language, we send the text an artisan publishes (bio, handcrafted product details, and published story text) to Groq to be machine-translated. Drafts and private products are never sent. Artisans can turn this off in account settings, which also deletes the stored translations.\n\nAI image generation. If you generate an image, OpenRouter and the selected model provider receive your prompt. Signed outputs can retain the prompt and model name.\n\nSign in with Google. If you choose this option, Google processes the sign in under its own privacy policy.\n\nPlace lookup. When you enable craft location sharing, the site sends rounded coordinates to OpenStreetMap’s Nominatim service to find a locality.\n\nMaps and embedded video. Handcrafted product pages can show a map from OpenStreetMap and video embedded from YouTube. Neither loads until you choose to open it. When you do, that provider receives your IP address and may set its own cookies. Some pages also display images hosted by Wikimedia.\n\nHosting. The site, its database and its media storage are operated for the project rather than on a public cloud bucket."
       },
       {
         "heading": "Information leaving the UK",
-        "body": "Groq processes recordings in the United States. Where personal information leaves the UK we rely on the safeguards required by UK data protection law, including the International Data Transfer Agreement or Addendum where these apply."
+        "body": "Groq processes recordings and text for translation in the United States. Where personal information leaves the UK we rely on the safeguards required by UK data protection law, including the International Data Transfer Agreement or Addendum where these apply."
       },
       {
         "heading": "How long we keep it",

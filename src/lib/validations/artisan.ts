@@ -52,6 +52,8 @@ export const UpdateArtisanSchema = z.object({
     learningSource: z.string().max(255).optional(),
     country: z.string().max(100).nullish(),
     region: z.string().max(100).nullish(),
+    // Machine translation of what the artisan publishes; on by default.
+    autoTranslate: z.boolean().optional(),
     ...socialFields,
 })
 

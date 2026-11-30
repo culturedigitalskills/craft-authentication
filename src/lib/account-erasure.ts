@@ -90,6 +90,15 @@ export function eraseAccount(userId: string, sessionId: string): Promise<Result>
                 select: { audioMediaId: true },
             })
             await tx.mediaAttachment.deleteMany({ where: { OR: links } })
+            // Machine translations of their bio, products and story are their words too.
+            await tx.contentTranslation.deleteMany({
+                where: {
+                    OR: links.map((l) => ({
+                        entityType: l.entityType as string,
+                        entityId: l.entityId as string | Prisma.StringFilter,
+                    })),
+                },
+            })
             await tx.$executeRaw`DELETE FROM "VerifiableCredential" WHERE "credentialType" = 'CraftCredential'
             AND regexp_replace("credentialId", '^.*/credentials/crafts/', '') = ANY(${craftIds}::text[])`
             await tx.dataRecord.deleteMany({ where: { id: { in: legacy.map((r) => r.id) } } })

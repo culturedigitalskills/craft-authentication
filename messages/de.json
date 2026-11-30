@@ -523,6 +523,21 @@
       "manageMedia": "Fotos und Videos verwalten"
     }
   },
+  "contentTranslation": {
+    "translatedFrom": "Maschinell übersetzt · Originalsprache: {language}",
+    "translated": "Maschinell übersetzt",
+    "originalIn": "Original · Sprache: {language}",
+    "original": "Original",
+    "showOriginal": "Original anzeigen",
+    "showTranslation": "Übersetzung anzeigen",
+    "setting": {
+      "title": "Automatische Übersetzung",
+      "body": "Was du veröffentlichst (deine Vorstellung, deine handgefertigten Produkte und deine Geschichte), wird maschinell übersetzt, damit Besucher es in ihrer eigenen Sprache lesen können. Deine Originalworte bleiben immer erhalten und sind nur einen Klick entfernt.",
+      "label": "Was ich veröffentliche, automatisch übersetzen",
+      "offNote": "Wenn du das ausschaltest, werden die bereits erstellten Übersetzungen entfernt.",
+      "failed": "Das hat nicht funktioniert. Bitte versuche es erneut."
+    }
+  },
   "artisans": {
     "title": "Kunsthandwerker",
     "description": "Entdecken Sie erfahrene Kunsthandwerker aus der ganzen Welt, jeder mit einer einzigartigen Geschichte.",

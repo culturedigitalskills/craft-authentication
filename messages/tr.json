@@ -534,6 +534,21 @@
       "manageMedia": "Fotoğraf ve videolarını yönet"
     }
   },
+  "contentTranslation": {
+    "translatedFrom": "Şu dilden makine çevirisi: {language}",
+    "translated": "Makine çevirisi",
+    "originalIn": "Orijinali: {language}",
+    "original": "Orijinal",
+    "showOriginal": "Orijinali göster",
+    "showTranslation": "Çeviriyi göster",
+    "setting": {
+      "title": "Otomatik çeviri",
+      "body": "Yayımladıkların (tanıtımın, el yapımı ürünlerin ve hikâyen) makine tarafından çevrilir, böylece ziyaretçiler kendi dillerinde okuyabilir. Orijinal sözlerin her zaman korunur ve bir tık uzaklıktadır.",
+      "label": "Yayımladıklarımı otomatik olarak çevir",
+      "offNote": "Bunu kapatırsan daha önce yapılan çeviriler silinir.",
+      "failed": "Bu işe yaramadı. Lütfen tekrar dene."
+    }
+  },
   "crafts": {
     "notFound": {
       "title": "Bu el yapımı ürün mevcut değil",

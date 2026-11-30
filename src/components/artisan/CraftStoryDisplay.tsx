@@ -1,6 +1,8 @@
 import { useTranslations } from 'next-intl'
 import { ANSWER_KEYS } from '@/lib/validations/craftStory'
 import { CaptionedVideo } from '@/components/shared/CaptionedVideo'
+import { TranslatedText } from '@/components/shared/TranslatedText'
+import type { DisplayTranslation } from '@/lib/translation/service'
 
 export interface PublishedCraftStory {
     answerSelfText: string | null
@@ -27,6 +29,8 @@ interface CraftStoryDisplayProps {
     workshop: WorkshopMediaItem[]
     answerMediaMimeTypes: Record<string, string>
     captionedMediaIds?: string[]
+    // Machine translations of the written answers, keyed by answer field.
+    translations?: Record<string, DisplayTranslation>
 }
 
 export function CraftStoryDisplay({
@@ -34,6 +38,7 @@ export function CraftStoryDisplay({
     workshop,
     answerMediaMimeTypes,
     captionedMediaIds = [],
+    translations = {},
 }: CraftStoryDisplayProps) {
     const t = useTranslations('craftStory')
     const captioned = new Set(captionedMediaIds)
@@ -72,9 +77,12 @@ export function CraftStoryDisplay({
                                 {t(`step${i + 1}.title`)}
                             </h3>
                             {text?.trim() && (
-                                <p dir="auto" className="sc-body mb-4 whitespace-pre-wrap">
-                                    {text}
-                                </p>
+                                <TranslatedText
+                                    as="p"
+                                    className="sc-body mb-4 whitespace-pre-wrap"
+                                    original={text}
+                                    translation={translations[`answer${key}Text`]}
+                                />
                             )}
                             {mediaId && (
                                 <div

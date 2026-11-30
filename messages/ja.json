@@ -534,6 +534,21 @@
       "manageMedia": "写真や動画を管理"
     }
   },
+  "contentTranslation": {
+    "translatedFrom": "{language}から機械翻訳",
+    "translated": "機械翻訳",
+    "originalIn": "原文（{language}）",
+    "original": "原文",
+    "showOriginal": "原文を表示",
+    "showTranslation": "翻訳を表示",
+    "setting": {
+      "title": "自動翻訳",
+      "body": "公開した内容（自己紹介、手工芸品、ストーリー）は機械翻訳され、訪問者が自分の言語で読めるようになります。あなたの原文は常に保存され、ワンクリックで表示できます。",
+      "label": "公開する内容を自動的に翻訳する",
+      "offNote": "オフにすると、作成済みの翻訳は削除されます。",
+      "failed": "うまくいきませんでした。もう一度お試しください。"
+    }
+  },
   "crafts": {
     "notFound": {
       "title": "この手工芸品は表示できません",

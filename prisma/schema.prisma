@@ -215,6 +215,9 @@ model Artisan {
     socialYoutube     String?                      @db.VarChar(100)
     website           String?                      @db.VarChar(255)
     hashtags          String[]                     @default([])
+    // Whether what this artisan publishes is machine-translated into the site's
+    // languages. On by default; turning it off deletes stored translations.
+    autoTranslate     Boolean                      @default(true)
     createdAt         DateTime                     @default(now())
     updatedAt         DateTime                     @updatedAt
     deletedAt         DateTime?
@@ -404,6 +407,31 @@ model MediaAttachment {
 
     @@index([entityType, entityId])
     @@index([mediaId])
+}
+
+// Machine translations of what artisans write, one row per field and target
+// language. Polymorphic like MediaAttachment: entityType is 'Artisan', 'Craft'
+// or 'CraftStory'. sourceHash ties a row to the exact text it was made from, so
+// an edit makes it stale rather than wrong. The original is never stored here.
+model ContentTranslation {
+    id           String   @id @default(uuid())
+    entityType   String
+    entityId     String
+    field        String
+    targetLang   String
+    sourceHash   String
+    // Detected language of the original (BCP 47), when the provider reports it.
+    sourceLang   String?
+    // True when the original is already in targetLang: shown as-is, unlabelled.
+    sameLanguage Boolean  @default(false)
+    text         String
+    provider     String
+    model        String
+    createdAt    DateTime @default(now())
+    updatedAt    DateTime @updatedAt
+
+    @@unique([entityType, entityId, field, targetLang])
+    @@index([entityType, entityId])
 }
 
 // Media Transcripts (auto-captions)

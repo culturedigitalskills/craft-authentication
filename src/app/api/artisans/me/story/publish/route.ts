@@ -9,6 +9,7 @@ import { editionAnswers, editionMediaIds } from '@/lib/story-publication'
 import { canMakeFilm, getFilmIngredients } from '@/lib/film/eligibility'
 import { enqueueFilm } from '@/lib/film/jobs'
 import { deleteMediaFiles } from '@/lib/media-delete'
+import { scheduleTranslation } from '@/lib/translation/service'
 
 export async function POST(request: Request) {
     const { session, unauthorized } = await requireActiveArtisan()
@@ -110,6 +111,7 @@ export async function POST(request: Request) {
             }
         }
         if (result.retired.length) await deleteMediaFiles(result.retired)
+        scheduleTranslation('CraftStory', result.story.id)
         return NextResponse.json({ story: result.story })
     } catch (error) {
         if (error instanceof ZodError) return handleValidationError(error)

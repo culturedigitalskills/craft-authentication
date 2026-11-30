@@ -534,6 +534,21 @@
       "manageMedia": "Gerenciar fotos e vídeos"
     }
   },
+  "contentTranslation": {
+    "translatedFrom": "Traduzido automaticamente de: {language}",
+    "translated": "Traduzido automaticamente",
+    "originalIn": "Original em {language}",
+    "original": "Original",
+    "showOriginal": "Ver original",
+    "showTranslation": "Ver tradução",
+    "setting": {
+      "title": "Tradução automática",
+      "body": "O que você publica (sua apresentação, seus produtos artesanais e sua história) é traduzido automaticamente para que os visitantes possam ler no próprio idioma. Suas palavras originais são sempre mantidas e estão a um clique.",
+      "label": "Traduzir automaticamente o que eu publico",
+      "offNote": "Ao desativar, as traduções já feitas são removidas.",
+      "failed": "Não funcionou. Tente novamente."
+    }
+  },
   "crafts": {
     "notFound": {
       "title": "Este produto artesanal não está disponível",

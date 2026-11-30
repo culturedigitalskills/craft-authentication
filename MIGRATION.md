@@ -4,6 +4,20 @@ Apply `20261125000000_account_erasure` and `20261125000100_track_inflight_erasur
 
 This clears the active service. Apply the University-approved backup expiry schedule, keep backup copies beyond ordinary use, and reconcile subsequent erasures before reopening a restored backup. The temporary receipt does not identify the account and cannot serve as a backup erasure ledger. Handle external-provider deletion and downloaded copies through the existing rights-request process.
 
+## Automatic translation of artisan content
+
+Apply the Prisma migration `20261130000000_content_translation` and regenerate the client before starting the release. It adds the `ContentTranslation` table and `Artisan.autoTranslate` (default on). No existing content changes.
+
+What artisans publish (bio, "learned from", public handcrafted product details, published story summary and written answers) is machine-translated in the background into every site language and shown to visitors in their language, labelled, with the original one click away. Drafts and private products are never sent. Existing content is backfilled the first time each page is viewed. Artisans can switch it off under Account settings, which deletes their stored translations; account erasure deletes them too. Canonical URLs are unchanged.
+
+Configuration (`.env.production`):
+
+- `GROQ_API_KEY`: the existing key is reused. Without it, translation is off and pages show originals.
+- `TRANSLATION_PROVIDER`: optional. `groq` (default) or `off`. `pseudo` marks text instead of translating it, for local development and tests only, and is ignored in production.
+- `GROQ_TRANSLATE_MODEL`: optional. Defaults to `GROQ_CHAT_MODEL`, then `llama-3.3-70b-versatile`.
+
+Before release: switch on Zero Data Retention in Groq's Data Controls, and confirm the updated privacy policy text (new "Automatic translation" paragraph). See `docs/ARTISAN-CONTENT-TRANSLATION-PLAN.md`.
+
 # Unreleased — language URLs, interface localization and verification
 
 ## Craft location and external captions

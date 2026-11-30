@@ -6,6 +6,7 @@ import { canReadCraft, requireActiveArtisan } from '@/lib/auth-guard'
 import { UpdateCraftSchema } from '@/lib/validations/craft'
 import { handleValidationError, errorResponse } from '@/lib/validations/types'
 import { deleteMediaFiles } from '@/lib/media-delete'
+import { scheduleTranslation } from '@/lib/translation/service'
 import {
     issueCraftVC,
     deleteCraftVC,
@@ -128,6 +129,9 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
             console.error('VC re-issuance failed for craft', id, vcError)
         }
 
+        // Refreshes translations, or removes them if the product was made private.
+        scheduleTranslation('Craft', id)
+
         return NextResponse.json({ ...updated, ...sharedCraftLocation(updated) })
     } catch (error) {
         if (error instanceof ZodError) return handleValidationError(error)
@@ -157,6 +161,7 @@ export async function DELETE(_request: NextRequest, { params }: { params: Promis
             where: { entityType: CRAFT_ENTITY_TYPE, entityId: id },
         })
         await prisma.craft.delete({ where: { id } })
+        await prisma.contentTranslation.deleteMany({ where: { entityType: 'Craft', entityId: id } })
 
         await deleteCraftVC(id)
         if (mediaIds.length > 0) await deleteMediaFiles(mediaIds)

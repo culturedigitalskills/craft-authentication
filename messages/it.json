@@ -534,6 +534,21 @@
       "manageMedia": "Gestisci le sue foto e i video"
     }
   },
+  "contentTranslation": {
+    "translatedFrom": "Tradotto automaticamente da: {language}",
+    "translated": "Tradotto automaticamente",
+    "originalIn": "Originale in {language}",
+    "original": "Originale",
+    "showOriginal": "Mostra originale",
+    "showTranslation": "Mostra traduzione",
+    "setting": {
+      "title": "Traduzione automatica",
+      "body": "Ciò che pubblichi (la tua presentazione, i tuoi prodotti artigianali e la tua storia) viene tradotto automaticamente così i visitatori possono leggerlo nella propria lingua. Le tue parole originali restano sempre conservate e a un clic di distanza.",
+      "label": "Traduci automaticamente ciò che pubblico",
+      "offNote": "Disattivandola, le traduzioni già fatte vengono rimosse.",
+      "failed": "Non ha funzionato. Riprova."
+    }
+  },
   "crafts": {
     "notFound": {
       "title": "Questo prodotto artigianale non è disponibile",

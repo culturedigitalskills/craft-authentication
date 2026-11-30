@@ -1,4 +1,5 @@
 import { sharedCraftLocation } from '@/lib/craft-location'
+import { scheduleTranslation } from '@/lib/translation/service'
 import { NextRequest, NextResponse } from 'next/server'
 import { ZodError } from 'zod'
 import { prisma } from '@/lib/prisma'
@@ -136,6 +137,9 @@ export async function POST(request: NextRequest) {
         } catch (vcError) {
             console.error('VC issuance failed for craft', craft.id, vcError)
         }
+
+        // Public products are translated in the background; private ones are not sent.
+        scheduleTranslation('Craft', craft.id)
 
         return NextResponse.json(craft, { status: 201 })
     } catch (error) {
