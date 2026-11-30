@@ -154,6 +154,7 @@ model MediaFile {
     taskEvents       TaskEvent[]
     transcript          MediaTranscript?  @relation("SourceMedia")
     audioForTranscripts MediaTranscript[] @relation("AudioMedia")
+    captionTranslations CaptionTranslation[]
     filmOutput          StoryFilm?        @relation("StoryFilmOutput")
 
     @@index([createdAt], name: "idx_media_files_created_at")
@@ -441,9 +442,12 @@ model MediaTranscript {
     mediaId        String           @unique // source video MediaFile
     audioMediaId   String? // legacy stored extraction, retained for cleanup
     status         TranscriptStatus @default(PENDING)
-    sourceLanguage String? // NOTE: Groq's translations endpoint reports the OUTPUT language ("English"), not the detected source
+    sourceLanguage String? // Legacy: the old English-only job stored its OUTPUT language here. Use `language`.
+    // BCP 47 language of `segments`, the words actually spoken (or written by
+    // the maker). Null until known; captions made before this was added are "en".
+    language       String?
     requestedAt    DateTime? // Maker requested external captions for this recording.
-    segments       Json? // [{ start, end, text }] translated to English
+    segments       Json? // [{ start, end, text }] in `language`, as spoken
     error          String?
     createdAt      DateTime         @default(now())
     updatedAt      DateTime         @updatedAt
@@ -451,6 +455,23 @@ model MediaTranscript {
     audio          MediaFile?       @relation("AudioMedia", fields: [audioMediaId], references: [id], onDelete: SetNull)
 
     @@index([status])
+}
+
+// Machine translation of a caption track into one site language. Same cue
+// timings as the transcript; sourceHash ties it to the exact caption text.
+model CaptionTranslation {
+    id         String    @id @default(uuid())
+    mediaId    String
+    targetLang String
+    sourceHash String
+    segments   Json
+    provider   String
+    model      String
+    createdAt  DateTime  @default(now())
+    updatedAt  DateTime  @updatedAt
+    media      MediaFile @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+
+    @@unique([mediaId, targetLang])
 }
 
 // Vault Models

@@ -18,6 +18,12 @@ Configuration (`.env.production`):
 
 Before release: switch on Zero Data Retention in Groq's Data Controls, and confirm the updated privacy policy text (new "Automatic translation" paragraph). See `docs/ARTISAN-CONTENT-TRANSLATION-PLAN.md`.
 
+### Captions in the language spoken
+
+Apply `20261130000100_caption_languages` with the release. It adds `MediaTranscript.language` and the `CaptionTranslation` table, and marks every existing READY caption as English (`en`), which is what the old job produced.
+
+New caption requests now use Groq's `audio/transcriptions` endpoint (same model and price) instead of `audio/translations`: captions keep the artisan's own words and record the detected language. For published media of artisans who have not opted out, the caption text is then machine-translated, cue by cue with the same timings, into every site language. Public players offer the visitor's language by default plus the original. `GET /api/media/[id]/subtitles` takes an optional `?lang=<site locale>`; without it, or with `lang=original`, it serves the original as before. Existing English captions are translated from English; an artisan can request captions again to get their original words. The suggested story summary is now drafted in the language the artisan used. Caption requests still need the maker's explicit request, as before.
+
 # Unreleased — language URLs, interface localization and verification
 
 ## Craft location and external captions

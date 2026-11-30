@@ -197,16 +197,18 @@ let chain: Promise<void> = Promise.resolve()
 const queued = new Set<string>()
 const failedAt = new Map<string, number>()
 
-/** Queue a background translation; returns immediately. */
-export function scheduleTranslation(type: TranslatableEntity, id: string): void {
-    const key = `${type}:${id}`
+/**
+ * Runs translation work one job at a time, de-duplicated by key, recording
+ * failures so page views do not retry a failing job on every request.
+ */
+export function enqueueTranslationJob(key: string, job: () => Promise<void>): void {
     if (queued.has(key)) return
     queued.add(key)
     chain = chain
         .then(async () => {
             queued.delete(key)
             try {
-                await translateEntity(type, id)
+                await job()
                 failedAt.delete(key)
             } catch (err) {
                 failedAt.set(key, Date.now())
@@ -214,6 +216,17 @@ export function scheduleTranslation(type: TranslatableEntity, id: string): void 
             }
         })
         .catch(() => {})
+}
+
+/** Whether a page view may queue this job now (not soon after a failure). */
+export function mayRetry(key: string): boolean {
+    const last = failedAt.get(key)
+    return !(last && Date.now() - last < RETRY_AFTER_MS)
+}
+
+/** Queue a background translation; returns immediately. */
+export function scheduleTranslation(type: TranslatableEntity, id: string): void {
+    enqueueTranslationJob(`${type}:${id}`, () => translateEntity(type, id))
 }
 
 /**
@@ -245,13 +258,7 @@ export async function translationsFor(
         if (!row.sameLanguage && row.text)
             out[s.field] = { text: row.text, sourceLang: row.sourceLang }
     }
-    const key = `${type}:${id}`
-    const lastFailure = failedAt.get(key)
-    if (
-        missing &&
-        getTranslationProvider() &&
-        !(lastFailure && Date.now() - lastFailure < RETRY_AFTER_MS)
-    )
+    if (missing && getTranslationProvider() && mayRetry(`${type}:${id}`))
         scheduleTranslation(type, id)
     return out
 }

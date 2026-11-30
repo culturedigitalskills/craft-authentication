@@ -3,6 +3,7 @@ import { ANSWER_KEYS } from '@/lib/validations/craftStory'
 import { CaptionedVideo } from '@/components/shared/CaptionedVideo'
 import { TranslatedText } from '@/components/shared/TranslatedText'
 import type { DisplayTranslation } from '@/lib/translation/service'
+import type { CaptionTracks } from '@/lib/translation/captions'
 
 export interface PublishedCraftStory {
     answerSelfText: string | null
@@ -28,7 +29,8 @@ interface CraftStoryDisplayProps {
     story: PublishedCraftStory
     workshop: WorkshopMediaItem[]
     answerMediaMimeTypes: Record<string, string>
-    captionedMediaIds?: string[]
+    // Caption tracks per media id; absent ids have no captions.
+    captionTracks?: Record<string, CaptionTracks>
     // Machine translations of the written answers, keyed by answer field.
     translations?: Record<string, DisplayTranslation>
 }
@@ -37,11 +39,10 @@ export function CraftStoryDisplay({
     story,
     workshop,
     answerMediaMimeTypes,
-    captionedMediaIds = [],
+    captionTracks = {},
     translations = {},
 }: CraftStoryDisplayProps) {
     const t = useTranslations('craftStory')
-    const captioned = new Set(captionedMediaIds)
 
     const hasAny =
         ANSWER_KEYS.some((k) => {
@@ -95,12 +96,11 @@ export function CraftStoryDisplay({
                                     {isVideo ? (
                                         <CaptionedVideo
                                             src={`/api/media/${mediaId}`}
-                                            captionsSrc={
-                                                captioned.has(mediaId)
-                                                    ? `/api/media/${mediaId}/subtitles`
+                                            captions={
+                                                captionTracks[mediaId]
+                                                    ? { mediaId, ...captionTracks[mediaId] }
                                                     : undefined
                                             }
-                                            captionsLabel={t('captionsLabel')}
                                             className="mx-auto w-auto max-w-full max-h-[480px] rounded-[var(--sc-r-btn)]"
                                         />
                                     ) : (
@@ -144,12 +144,14 @@ export function CraftStoryDisplay({
                                     {item.isVideo ? (
                                         <CaptionedVideo
                                             src={`/api/media/${item.mediaId}`}
-                                            captionsSrc={
-                                                captioned.has(item.mediaId)
-                                                    ? `/api/media/${item.mediaId}/subtitles`
+                                            captions={
+                                                captionTracks[item.mediaId]
+                                                    ? {
+                                                          mediaId: item.mediaId,
+                                                          ...captionTracks[item.mediaId],
+                                                      }
                                                     : undefined
                                             }
-                                            captionsLabel={t('captionsLabel')}
                                             className="aspect-square w-full object-cover"
                                         />
                                     ) : (

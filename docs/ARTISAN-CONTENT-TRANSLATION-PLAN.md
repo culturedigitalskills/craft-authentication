@@ -48,6 +48,8 @@ The interface is translated into 11 languages (see `LANGUAGE-AND-SEO-PLAN.md`), 
 
 ## Phase 2: keep the original spoken words (captions)
 
+Status: built (steps 1 to 5). The move from a per-recording caption request to the account-level setting is still open; captions are still sent only after the maker asks.
+
 The caption job currently calls Groq's `audio/translations` endpoint, which returns English only and discards the artisan's own words. It will:
 
 1. Call `audio/transcriptions` (same model and price) with a language hint from the artisan's country or site language, and store the original-language segments and the detected language.

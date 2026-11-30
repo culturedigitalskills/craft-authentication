@@ -16,7 +16,7 @@ import { getTranslations } from 'next-intl/server'
 import type { Metadata } from 'next'
 import { CraftStoryDisplay, type WorkshopMediaItem } from '@/components/artisan/CraftStoryDisplay'
 import { editionAnswers } from '@/lib/story-publication'
-import { validCues } from '@/lib/vtt'
+import { captionTracksFor, type CaptionTracks } from '@/lib/translation/captions'
 import { readChapterMarks } from '@/lib/film/markers'
 import { StoryFilmHero } from '@/components/artisan/StoryFilmHero'
 import { AdminArtisanActions } from '@/components/artisan/AdminArtisanActions'
@@ -218,19 +218,16 @@ export default async function ArtisanPublicProfilePage({ params }: PageProps) {
     const publicFilmId = edition?.filmMediaId ?? null
     let workshopMedia: WorkshopMediaItem[] = []
     let answerMediaMimeTypes: Record<string, string> = {}
-    let captionedMediaIds: string[] = []
     if (edition) {
         const ids = [...edition.mediaIds, ...(publicFilmId ? [publicFilmId] : [])]
-        const [files, transcripts] = await Promise.all([
-            prisma.mediaFile.findMany({ where: { id: { in: ids } }, select: { id: true, mimeType: true } }),
-            prisma.mediaTranscript.findMany({ where: { mediaId: { in: ids }, status: 'READY' },
-                select: { mediaId: true, segments: true } }),
-        ])
+        const files = await prisma.mediaFile.findMany({
+            where: { id: { in: ids } },
+            select: { id: true, mimeType: true },
+        })
         answerMediaMimeTypes = Object.fromEntries(files.map(f => [f.id, f.mimeType]))
         workshopMedia = edition.workshopIds.filter(id => answerMediaMimeTypes[id]).map(mediaId => ({
             mediaId, isVideo: answerMediaMimeTypes[mediaId].startsWith('video/'),
         }))
-        captionedMediaIds = transcripts.filter(t => validCues(t.segments).length).map(t => t.mediaId)
     }
 
     const locale = await getLocale()
@@ -252,6 +249,14 @@ export default async function ArtisanPublicProfilePage({ params }: PageProps) {
             'CraftStory',
             edition.storyId,
             storySources(edition),
+            locale,
+            translate,
+        )
+    // Captions as spoken, plus the visitor's language once it is translated.
+    let captionTracks: Record<string, CaptionTracks> = {}
+    if (edition)
+        captionTracks = await captionTracksFor(
+            [...edition.mediaIds, ...(publicFilmId ? [publicFilmId] : [])],
             locale,
             translate,
         )
@@ -433,10 +438,10 @@ export default async function ArtisanPublicProfilePage({ params }: PageProps) {
                                     />
                                 )}
                                 {publicFilmId && <StoryFilmHero outputMediaId={publicFilmId}
-                                    hasCaptions={captionedMediaIds.includes(publicFilmId)}
+                                    captions={captionTracks[publicFilmId]}
                                     chapters={readChapterMarks(edition.filmChapters)} />}
                                 <CraftStoryDisplay story={story} workshop={workshopMedia} translations={storyText}
-                                    answerMediaMimeTypes={answerMediaMimeTypes} captionedMediaIds={captionedMediaIds} />
+                                    answerMediaMimeTypes={answerMediaMimeTypes} captionTracks={captionTracks} />
                             </section>
                         )}
 

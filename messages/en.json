@@ -113,7 +113,7 @@
         },
         {
           "title": "Watch the story",
-          "body": "Many artisans record a short film about their craft: where they learned it, what it means to them, and how a piece is made. English captions are generated automatically, whatever language they speak."
+          "body": "Many artisans record a short film about their craft: where they learned it, what it means to them, and how a piece is made. Captions keep their own words, in their own language, and are machine-translated for every visitor."
         },
         {
           "title": "Check the credential",
@@ -209,21 +209,21 @@
       "automatic": "Mix my workshop images",
       "shot": "Workshop visual {n}",
       "captions": "Edit film captions",
-      "captionHint": "Enter the exact words in English, one short line per caption. Line timings are estimated; review them in the film.",
+      "captionHint": "Enter the exact words spoken, in the language you spoke, one short line per caption. Line timings are estimated; review them in the film.",
       "filmHint": "Your voice and workshop images become a short film. You can publish the page while the film is being made.",
       "featureAfter": "Review the film, then choose whether to show it on your published page.",
       "featureFailed": "The film could not be updated. Refresh and review the current film.",
       "reload": "Discard my local edits and reload"
     },
-    "captionsLabel": "English",
+    "captionsLabel": "Captions",
     "captions": {
-      "processing": "Generating English captions…",
-      "ready": "English captions ready",
+      "processing": "Generating captions…",
+      "ready": "Captions ready",
       "failed": "Captions couldn't be generated for this recording",
       "someProcessing": "Captions are still generating in the background. You can publish now, and they'll appear on your story automatically when ready.",
       "someFailed": "Captions couldn't be generated for some recordings.",
       "retry": "Try again",
-      "disclosure": "For English captions, Groq in the US receives audio from your current story recordings and uploaded film that still need captions. You can publish without captions.",
+      "disclosure": "For captions, Groq in the US receives audio from your current story recordings and uploaded film that still need captions. Captions keep the words you speak, in your language, and are machine-translated for visitors. You can publish without captions.",
       "request": "Send audio to Groq for captions",
       "requestError": "The caption request failed. Please try again."
     },
@@ -277,7 +277,7 @@
       "formatVideo": "Video recording",
       "encouragement": "Please answer in your own words, like you are telling your story to someone who wants to understand your craft.",
       "alreadyHaveFilmTitle": "Already have a film of your own?",
-      "alreadyHaveFilmBody": "Upload your own film as your story film. You can request English captions during review."
+      "alreadyHaveFilmBody": "Upload your own film as your story film. You can request captions during review."
     },
     "step1": {
       "title": "About Yourself",
@@ -363,7 +363,7 @@
       "uploadOwn": "Upload my own film",
       "uploadReplace": "Replace with my own film",
       "uploadProgress": "Uploading {percent}%",
-      "uploadHint": "You can upload a film you made yourself. You can request English captions during review.",
+      "uploadHint": "You can upload a film you made yourself. You can request captions during review.",
       "uploadedBadge": "This is your own film, uploaded by you.",
       "generateInstead": "Create one from my answers instead",
       "uploadFailed": "We could not save that film. Please try again.",
@@ -547,6 +547,11 @@
       "label": "Translate what I publish automatically",
       "offNote": "Turning this off removes the translations already made.",
       "failed": "That did not work. Please try again."
+    },
+    "captionTrack": {
+      "original": "{language} (original)",
+      "originalUnknown": "Original",
+      "translated": "{language} (machine translation)"
     }
   },
   "crafts": {
@@ -908,7 +913,7 @@
       },
       {
         "heading": "The information we collect",
-        "body": "Account information. When you create an account we store your name, your email address and a hash of your password. If you sign in with Google we store the account identifier, name, email address and profile image that Google provides. We never receive or store your Google password.\n\nArtisan profile. If you create an artisan profile we store the first and last name, country and region you enter, together with anything else you choose to add: a biography, years of experience, how you learned your craft, a website, social media handles and hashtags.\n\nHandcrafted product records. Titles, descriptions, materials, techniques, measurements, photographs and videos of the pieces you document, and optionally the place where a piece was made. If you turn on location sharing, your browser rounds the coordinates to the nearest tenth of a degree before the site looks up a place name or stores the new location.\n\nMy Story. Your written answers to the story questions, the audio and video you record or upload, photographs and videos of your workshop, tools, materials and process, and the short summary that introduces your story. You can create a story film and separately request English captions and a transcript.\n\nCommunities. Your membership of any community on the site, and the role you hold in it.\n\nTechnical information. A session cookie that keeps you signed in, ordinary server logs recording requests made to the site."
+        "body": "Account information. When you create an account we store your name, your email address and a hash of your password. If you sign in with Google we store the account identifier, name, email address and profile image that Google provides. We never receive or store your Google password.\n\nArtisan profile. If you create an artisan profile we store the first and last name, country and region you enter, together with anything else you choose to add: a biography, years of experience, how you learned your craft, a website, social media handles and hashtags.\n\nHandcrafted product records. Titles, descriptions, materials, techniques, measurements, photographs and videos of the pieces you document, and optionally the place where a piece was made. If you turn on location sharing, your browser rounds the coordinates to the nearest tenth of a degree before the site looks up a place name or stores the new location.\n\nMy Story. Your written answers to the story questions, the audio and video you record or upload, photographs and videos of your workshop, tools, materials and process, and the short summary that introduces your story. You can create a story film and separately request captions and a transcript in the language you speak; once published, these are machine-translated for visitors.\n\nCommunities. Your membership of any community on the site, and the role you hold in it.\n\nTechnical information. A session cookie that keeps you signed in, ordinary server logs recording requests made to the site."
       },
       {
         "heading": "Recordings and sensitive information",
