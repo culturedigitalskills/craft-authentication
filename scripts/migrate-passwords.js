@@ -10,7 +10,6 @@ dotenv.config({ path: envFile })
 
 console.log(`Loading env from ${envFile}`)
 const dbUrl = process.env.DATABASE_URL_APP || process.env.DATABASE_URL
-console.log(`Using DB URL: ${dbUrl}`)
 
 const pool = new Pool({ connectionString: dbUrl })
 const prisma = new PrismaClient({
