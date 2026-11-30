@@ -24,6 +24,8 @@ import { getCraftPrimaryImageMap } from '@/lib/craft'
 import { ScMedia } from '@/components/sc/ScMedia'
 import { PortraitFallback, IndigoDotsCover } from '@/components/sc/fallbacks'
 import { SectionHeader } from '@/components/sc/SectionHeader'
+import { ArtisanQRCard } from '@/components/profile/ArtisanQRCard'
+import { siteBaseUrl } from '@/lib/site-url'
 
 interface PageProps {
     params: Promise<{ slug: string }>
@@ -189,8 +191,8 @@ export default async function ArtisanPublicProfilePage({ params }: PageProps) {
         mimeType: a.media.mimeType,
     }))
 
-    // Only used to offer the owner a way through to their editable gallery; the
-    // page itself renders the same for everyone.
+    // Used to offer the owner a way through to their editable gallery and their
+    // printable QR code; visitors see the page without either.
     const isOwner = session?.user?.id === artisan.userId
 
     // A removed artisan is visible to admins alone, and their media is served
@@ -447,8 +449,19 @@ export default async function ArtisanPublicProfilePage({ params }: PageProps) {
                         )}
                     </div>
 
-                    {/* Rail: Connect + Communities + hashtags */}
+                    {/* Rail: owner's QR + Connect + Communities + hashtags */}
                     <aside className="sc-sticky flex flex-col gap-6">
+                        {/* The artisan's printable QR, here as well as on /profile so
+                            it's at hand while they look at what a scan opens. A
+                            visitor is already on the page it points to, so they
+                            don't get it. */}
+                        {isOwner && (
+                            <ArtisanQRCard
+                                profileUrl={`${siteBaseUrl()}/artisans/${artisan.slug}`}
+                                privateNote
+                            />
+                        )}
+
                         {socials.length > 0 && (
                             <div className="sc-card p-5">
                                 <p className="sc-eyebrow mb-3">{t('connectWith')}</p>

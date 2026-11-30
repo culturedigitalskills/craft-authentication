@@ -485,7 +485,8 @@
       "guidance": "Drucke ihn aus und bringe ihn an deiner Arbeit an. Wer ihn scannt, landet auf deinem öffentlichen Profil und deiner Geschichte.",
       "download": "Bild herunterladen",
       "copyLink": "Link kopieren",
-      "linkCopied": "Kopiert!"
+      "linkCopied": "Kopiert!",
+      "onlyYou": "Nur du siehst diese Karte. Besucher deines Profils sehen sie nicht."
     },
     "suggestedCountries": "Vorschläge",
     "allCountries": "Alle Länder",

@@ -485,7 +485,8 @@
       "guidance": "Imprimez-le et joignez-le à vos créations. Les personnes qui le scannent accèdent à votre profil public et à votre histoire.",
       "download": "Télécharger l’image",
       "copyLink": "Copier le lien",
-      "linkCopied": "Copié !"
+      "linkCopied": "Copié !",
+      "onlyYou": "Cette carte n’est visible que par vous. Les visiteurs de votre profil ne la voient pas."
     },
     "suggestedCountries": "Suggestions",
     "allCountries": "Tous les pays",
