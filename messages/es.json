@@ -223,7 +223,7 @@
       "someProcessing": "Los subtítulos aún se generan en segundo plano: puedes publicar ahora y aparecerán automáticamente en tu historia cuando estén listos.",
       "someFailed": "No se pudieron generar los subtítulos de algunas grabaciones.",
       "retry": "Intentar de nuevo",
-      "disclosure": "Para crear subtítulos, Groq (EE. UU.) recibe el audio de las grabaciones de tu historia y del vídeo subido que aún necesiten subtítulos. Los subtítulos conservan tus palabras, en tu idioma, y se traducen automáticamente para los visitantes. Puedes publicar sin ellos.",
+      "disclosure": "Cuando publicas, tus grabaciones y tu película reciben subtítulos automáticamente: Groq (EE. UU.) recibe su audio. Los subtítulos conservan tus palabras, en tu idioma, y se traducen automáticamente para los visitantes. Puedes desactivarlo en la configuración de la cuenta o solicitar subtítulos ahora para revisarlos antes de publicar.",
       "request": "Enviar audio a Groq para crear subtítulos",
       "requestError": "No se pudo solicitar los subtítulos. Inténtalo de nuevo."
     },
@@ -542,10 +542,10 @@
     "showOriginal": "Ver original",
     "showTranslation": "Ver traducción",
     "setting": {
-      "title": "Traducción automática",
-      "body": "Lo que publicas (tu presentación, tus productos artesanales y tu historia) se traduce automáticamente para que los visitantes puedan leerlo en su propio idioma. Tus palabras originales siempre se conservan y están a un clic.",
-      "label": "Traducir automáticamente lo que publico",
-      "offNote": "Si lo desactivas, se eliminan las traducciones ya hechas.",
+      "title": "Traducción y subtítulos automáticos",
+      "body": "Cuando publicas, tu presentación, tus productos artesanales y tu historia se traducen automáticamente para que los visitantes puedan leerlos en su idioma, y tus grabaciones reciben subtítulos en el idioma que hablas. Tus palabras originales siempre se conservan y están a un clic.",
+      "label": "Traducir y subtitular automáticamente lo que publico",
+      "offNote": "Si lo desactivas, dejan de enviarse tus textos y grabaciones publicados y se eliminan las traducciones ya hechas.",
       "failed": "No ha funcionado. Inténtalo de nuevo."
     },
     "captionTrack": {

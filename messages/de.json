@@ -223,7 +223,7 @@
       "someProcessing": "Untertitel werden noch im Hintergrund erstellt – du kannst jetzt veröffentlichen, sie erscheinen automatisch in deiner Geschichte, sobald sie fertig sind.",
       "someFailed": "Für einige Aufnahmen konnten keine Untertitel erstellt werden.",
       "retry": "Erneut versuchen",
-      "disclosure": "Für Untertitel erhält Groq in den USA den Ton deiner Aufnahmen und deines hochgeladenen Films, soweit noch Untertitel fehlen. Die Untertitel behalten deine gesprochenen Worte in deiner Sprache und werden für Besucher maschinell übersetzt. Du kannst ohne Untertitel veröffentlichen.",
+      "disclosure": "Wenn du veröffentlichst, erhalten deine Aufnahmen und dein Film automatisch Untertitel: Groq in den USA erhält dafür den Ton. Die Untertitel behalten deine gesprochenen Worte in deiner Sprache und werden für Besucher maschinell übersetzt. Du kannst das in den Kontoeinstellungen ausschalten oder jetzt Untertitel anfordern, um sie vor dem Veröffentlichen zu prüfen.",
       "request": "Audio für Untertitel an Groq senden",
       "requestError": "Die Anfrage ist fehlgeschlagen. Bitte erneut versuchen."
     },
@@ -531,10 +531,10 @@
     "showOriginal": "Original anzeigen",
     "showTranslation": "Übersetzung anzeigen",
     "setting": {
-      "title": "Automatische Übersetzung",
-      "body": "Was du veröffentlichst (deine Vorstellung, deine handgefertigten Produkte und deine Geschichte), wird maschinell übersetzt, damit Besucher es in ihrer eigenen Sprache lesen können. Deine Originalworte bleiben immer erhalten und sind nur einen Klick entfernt.",
-      "label": "Was ich veröffentliche, automatisch übersetzen",
-      "offNote": "Wenn du das ausschaltest, werden die bereits erstellten Übersetzungen entfernt.",
+      "title": "Automatische Übersetzung und Untertitel",
+      "body": "Wenn du veröffentlichst, werden deine Vorstellung, deine handgefertigten Produkte und deine Geschichte maschinell übersetzt, damit Besucher sie in ihrer Sprache lesen können, und deine Aufnahmen erhalten Untertitel in der Sprache, die du sprichst. Deine Originalworte bleiben immer erhalten und sind nur einen Klick entfernt.",
+      "label": "Was ich veröffentliche, automatisch übersetzen und untertiteln",
+      "offNote": "Wenn du das ausschaltest, werden deine veröffentlichten Texte und Aufnahmen nicht mehr gesendet und die bereits erstellten Übersetzungen entfernt.",
       "failed": "Das hat nicht funktioniert. Bitte versuche es erneut."
     },
     "captionTrack": {

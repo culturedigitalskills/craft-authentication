@@ -48,7 +48,7 @@ The interface is translated into 11 languages (see `LANGUAGE-AND-SEO-PLAN.md`), 
 
 ## Phase 2: keep the original spoken words (captions)
 
-Status: built (steps 1 to 5). The move from a per-recording caption request to the account-level setting is still open; captions are still sent only after the maker asks.
+Status: built. Captions are now made automatically when a story is published or its film featured, under the account-level setting (on by default); the per-recording request remains for checking captions before publishing.
 
 The caption job currently calls Groq's `audio/translations` endpoint, which returns English only and discards the artisan's own words. It will:
 

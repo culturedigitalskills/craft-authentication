@@ -223,7 +223,7 @@
       "someProcessing": "Altyazılar hâlâ arka planda oluşturuluyor. Şimdi yayımlayabilirsin, hazır olduklarında hikâyende otomatik olarak görünecekler.",
       "someFailed": "Bazı kayıtlar için altyazı oluşturulamadı.",
       "retry": "Tekrar dene",
-      "disclosure": "Altyazı oluşturmak için hikâye kayıtlarınızın ve yüklediğiniz filmin henüz altyazısı olmayan kısımlarının sesi ABD’deki Groq’a gönderilir. Altyazılar söylediğiniz sözleri kendi dilinizde korur ve ziyaretçiler için makineyle çevrilir. Altyazısız da yayımlayabilirsiniz.",
+      "disclosure": "Yayımladığınızda kayıtlarınız ve filminiz otomatik olarak altyazı alır: sesleri ABD’deki Groq’a gönderilir. Altyazılar söylediğiniz sözleri kendi dilinizde korur ve ziyaretçiler için makineyle çevrilir. Bunu hesap ayarlarından kapatabilir ya da yayımlamadan önce kontrol etmek için şimdi altyazı isteyebilirsiniz.",
       "request": "Altyazı için sesi Groq’a gönder",
       "requestError": "Altyazı isteği başarısız oldu. Tekrar deneyin."
     },
@@ -542,10 +542,10 @@
     "showOriginal": "Orijinali göster",
     "showTranslation": "Çeviriyi göster",
     "setting": {
-      "title": "Otomatik çeviri",
-      "body": "Yayımladıkların (tanıtımın, el yapımı ürünlerin ve hikâyen) makine tarafından çevrilir, böylece ziyaretçiler kendi dillerinde okuyabilir. Orijinal sözlerin her zaman korunur ve bir tık uzaklıktadır.",
-      "label": "Yayımladıklarımı otomatik olarak çevir",
-      "offNote": "Bunu kapatırsan daha önce yapılan çeviriler silinir.",
+      "title": "Otomatik çeviri ve altyazı",
+      "body": "Yayımladığında tanıtımın, el yapımı ürünlerin ve hikâyen makine tarafından çevrilir, böylece ziyaretçiler kendi dillerinde okuyabilir; kayıtların da konuştuğun dilde altyazı alır. Orijinal sözlerin her zaman korunur ve bir tık uzaklıktadır.",
+      "label": "Yayımladıklarımı otomatik olarak çevir ve altyazıla",
+      "offNote": "Bunu kapatırsan yayımlanan metinlerin ve kayıtların artık gönderilmez ve daha önce yapılan çeviriler silinir.",
       "failed": "Bu işe yaramadı. Lütfen tekrar dene."
     },
     "captionTrack": {

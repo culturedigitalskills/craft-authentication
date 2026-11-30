@@ -112,10 +112,15 @@ export async function captionPublishedStory(artisanId: string): Promise<void> {
     if (!story || story.status !== 'PUBLISHED' || !edition) return
     if (!story.artisan.autoTranslate || story.artisan.deletedAt) return
 
-    const ids = [...new Set([...edition.mediaIds, ...(edition.filmMediaId ? [edition.filmMediaId] : [])])]
+    const film = edition.filmMediaId ? [edition.filmMediaId] : []
+    const ids = [...new Set([...edition.mediaIds, ...film])]
     if (ids.length === 0) return
     const done = await prisma.mediaTranscript.findMany({
-        where: { mediaId: { in: ids }, status: { in: ['READY', 'PENDING', 'PROCESSING'] }, requestedAt: { not: null } },
+        where: {
+            mediaId: { in: ids },
+            status: { in: ['READY', 'PENDING', 'PROCESSING'] },
+            requestedAt: { not: null },
+        },
         select: { mediaId: true },
     })
     // A rendered film's captions are made from its answers, so it is READY

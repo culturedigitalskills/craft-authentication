@@ -223,7 +223,7 @@
       "someProcessing": "Captions are still generating in the background. You can publish now, and they'll appear on your story automatically when ready.",
       "someFailed": "Captions couldn't be generated for some recordings.",
       "retry": "Try again",
-      "disclosure": "For captions, Groq in the US receives audio from your current story recordings and uploaded film that still need captions. Captions keep the words you speak, in your language, and are machine-translated for visitors. You can publish without captions.",
+      "disclosure": "When you publish, your recordings and film get captions automatically: Groq in the US receives their audio. Captions keep the words you speak, in your language, and are machine-translated for visitors. You can switch this off in account settings, or request captions now to check them before you publish.",
       "request": "Send audio to Groq for captions",
       "requestError": "The caption request failed. Please try again."
     },
@@ -542,10 +542,10 @@
     "showOriginal": "Show original",
     "showTranslation": "Show translation",
     "setting": {
-      "title": "Automatic translation",
-      "body": "What you publish (your bio, handcrafted products and story) is machine-translated so visitors can read it in their own language. Your original words are always kept and one click away.",
-      "label": "Translate what I publish automatically",
-      "offNote": "Turning this off removes the translations already made.",
+      "title": "Automatic translation and captions",
+      "body": "When you publish, your bio, handcrafted products and story are machine-translated so visitors can read them in their own language, and your recordings get captions in the language you speak. Your original words are always kept and one click away.",
+      "label": "Translate and caption what I publish automatically",
+      "offNote": "Turning this off stops sending your published text and recordings, and removes the translations already made.",
       "failed": "That did not work. Please try again."
     },
     "captionTrack": {
@@ -925,7 +925,7 @@
       },
       {
         "heading": "Who we share it with",
-        "body": "We do not sell your personal information and we do not use it for advertising.\n\nAutomated transcription. If you request captions, we send the audio of the recordings covered by your request to Groq in the United States. If you request a suggested summary, we send the written answers and available transcript text to Groq.\n\nAutomatic translation. So visitors can read artisans in their own language, we send the text an artisan publishes (bio, handcrafted product details, and published story text) to Groq to be machine-translated. Drafts and private products are never sent. Artisans can turn this off in account settings, which also deletes the stored translations.\n\nAI image generation. If you generate an image, OpenRouter and the selected model provider receive your prompt. Signed outputs can retain the prompt and model name.\n\nSign in with Google. If you choose this option, Google processes the sign in under its own privacy policy.\n\nPlace lookup. When you enable craft location sharing, the site sends rounded coordinates to OpenStreetMap’s Nominatim service to find a locality.\n\nMaps and embedded video. Handcrafted product pages can show a map from OpenStreetMap and video embedded from YouTube. Neither loads until you choose to open it. When you do, that provider receives your IP address and may set its own cookies. Some pages also display images hosted by Wikimedia.\n\nHosting. The site, its database and its media storage are operated for the project rather than on a public cloud bucket."
+        "body": "We do not sell your personal information and we do not use it for advertising.\n\nAutomated transcription. When an artisan publishes their story or features their film, we send the audio of the published recordings and film to Groq in the United States to create captions in the language spoken, unless they have switched off automatic translation and captions in account settings. Artisans can also request captions for their recordings before publishing. If you request a suggested summary, we send the written answers and available transcript text to Groq.\n\nAutomatic translation. So visitors can read artisans in their own language, we send the text an artisan publishes (bio, handcrafted product details, and published story text) to Groq to be machine-translated. Drafts and private products are never sent. Artisans can turn this off in account settings, which also deletes the stored translations.\n\nAI image generation. If you generate an image, OpenRouter and the selected model provider receive your prompt. Signed outputs can retain the prompt and model name.\n\nSign in with Google. If you choose this option, Google processes the sign in under its own privacy policy.\n\nPlace lookup. When you enable craft location sharing, the site sends rounded coordinates to OpenStreetMap’s Nominatim service to find a locality.\n\nMaps and embedded video. Handcrafted product pages can show a map from OpenStreetMap and video embedded from YouTube. Neither loads until you choose to open it. When you do, that provider receives your IP address and may set its own cookies. Some pages also display images hosted by Wikimedia.\n\nHosting. The site, its database and its media storage are operated for the project rather than on a public cloud bucket."
       },
       {
         "heading": "Information leaving the UK",

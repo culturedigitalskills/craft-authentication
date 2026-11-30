@@ -223,7 +223,7 @@
       "someProcessing": "As legendas estão sendo geradas em segundo plano. Você pode publicar agora, e elas aparecerão automaticamente na sua história quando estiverem prontas.",
       "someFailed": "Não foi possível gerar legendas para algumas gravações.",
       "retry": "Tentar novamente",
-      "disclosure": "Para gerar legendas, a Groq, nos EUA, recebe o áudio das gravações da história e do filme enviado que ainda precisam de legendas. As legendas mantêm suas palavras, no seu idioma, e são traduzidas automaticamente para os visitantes. Você pode publicar sem elas.",
+      "disclosure": "Quando você publica, suas gravações e seu filme recebem legendas automaticamente: a Groq, nos EUA, recebe o áudio. As legendas mantêm suas palavras, no seu idioma, e são traduzidas automaticamente para os visitantes. Você pode desativar isso nas configurações da conta ou solicitar legendas agora para conferi-las antes de publicar.",
       "request": "Enviar áudio à Groq para legendar",
       "requestError": "Não foi possível solicitar as legendas. Tente novamente."
     },
@@ -542,10 +542,10 @@
     "showOriginal": "Ver original",
     "showTranslation": "Ver tradução",
     "setting": {
-      "title": "Tradução automática",
-      "body": "O que você publica (sua apresentação, seus produtos artesanais e sua história) é traduzido automaticamente para que os visitantes possam ler no próprio idioma. Suas palavras originais são sempre mantidas e estão a um clique.",
-      "label": "Traduzir automaticamente o que eu publico",
-      "offNote": "Ao desativar, as traduções já feitas são removidas.",
+      "title": "Tradução e legendas automáticas",
+      "body": "Quando você publica, sua apresentação, seus produtos artesanais e sua história são traduzidos automaticamente para que os visitantes possam ler no próprio idioma, e suas gravações recebem legendas no idioma que você fala. Suas palavras originais são sempre mantidas e estão a um clique.",
+      "label": "Traduzir e legendar automaticamente o que eu publico",
+      "offNote": "Ao desativar, seus textos e gravações publicados deixam de ser enviados e as traduções já feitas são removidas.",
       "failed": "Não funcionou. Tente novamente."
     },
     "captionTrack": {
