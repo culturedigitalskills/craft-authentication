@@ -5,6 +5,7 @@ import { prisma } from '@/lib/prisma'
 import { deletionCredentials, REAUTH_WINDOW_MS } from '@/lib/account-deletion-auth'
 import { redirect } from '@/i8n/navigation'
 import { HideProfile } from '@/components/account/HideProfile'
+import { AutoTranslateSetting } from '@/components/account/AutoTranslateSetting'
 import { DeleteAccountForm } from '@/components/account/DeleteAccountForm'
 import { publicContacts } from '@/lib/public-contacts'
 
@@ -21,11 +22,17 @@ export default async function AccountPage() {
         prisma.craft.count({ where: { artisan: { userId } } }),
         prisma.mediaFile.count({ where: { uploaderId: userId } }),
         prisma.craftStory.count({ where: { artisan: { userId } } }),
-        prisma.artisan.findUnique({ where: { userId }, select: { id: true, deletedAt: true } }),
+        prisma.artisan.findUnique({
+            where: { userId },
+            select: { id: true, deletedAt: true, autoTranslate: true },
+        }),
     ])
     return (
         <div className="sc-container max-w-2xl space-y-6 py-12">
             <h1 className="sc-h2">{t('settings')}</h1>
+            {artisan && !artisan.deletedAt && (
+                <AutoTranslateSetting id={artisan.id} enabled={artisan.autoTranslate} />
+            )}
             {artisan && <HideProfile id={artisan.id} hidden={!!artisan.deletedAt} />}
             <section className="space-y-4 rounded-xl border border-border p-6">
                 <h2 className="text-xl font-semibold">{t('title')}</h2>

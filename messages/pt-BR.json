@@ -113,7 +113,7 @@
         },
         {
           "title": "Assista à história",
-          "body": "Muitos artesãos gravam um vídeo curto sobre seu ofício: onde aprenderam, o que ele significa e como uma peça é feita. As legendas em inglês são geradas automaticamente, independentemente do idioma falado."
+          "body": "Muitos artesãos gravam um vídeo curto sobre seu ofício: onde aprenderam, o que ele significa e como uma peça é feita. As legendas mantêm as próprias palavras, no idioma de quem fala, e são traduzidas automaticamente para cada visitante."
         },
         {
           "title": "Confira a credencial",
@@ -209,21 +209,21 @@
       "automatic": "Alternar imagens do ateliê",
       "shot": "Imagem do ateliê {n}",
       "captions": "Editar legendas",
-      "captionHint": "Digite as palavras exatas em inglês, uma linha curta por legenda. Confira os tempos estimados no filme.",
+      "captionHint": "Digite as palavras exatas no idioma em que você falou, uma linha curta por legenda. Confira os tempos estimados no filme.",
       "filmHint": "Sua voz e suas imagens viram um curta. Você pode publicar a página enquanto o filme é preparado.",
       "featureAfter": "Assista ao filme e escolha se quer exibi-lo na sua página publicada.",
       "featureFailed": "Não foi possível atualizar o filme. Recarregue e confira a versão atual.",
       "reload": "Descartar minhas alterações locais e recarregar"
     },
-    "captionsLabel": "Inglês",
+    "captionsLabel": "Legendas",
     "captions": {
-      "processing": "Gerando legendas em inglês…",
-      "ready": "Legendas em inglês prontas",
+      "processing": "Gerando legendas…",
+      "ready": "Legendas prontas",
       "failed": "Não foi possível gerar legendas para esta gravação",
       "someProcessing": "As legendas estão sendo geradas em segundo plano. Você pode publicar agora, e elas aparecerão automaticamente na sua história quando estiverem prontas.",
       "someFailed": "Não foi possível gerar legendas para algumas gravações.",
       "retry": "Tentar novamente",
-      "disclosure": "Para gerar legendas em inglês, a Groq, nos EUA, recebe o áudio das gravações da história e do filme enviado que ainda precisam de legendas. Você pode publicar sem elas.",
+      "disclosure": "Quando você publica, suas gravações e seu filme recebem legendas automaticamente: a Groq, nos EUA, recebe o áudio. As legendas mantêm suas palavras, no seu idioma, e são traduzidas automaticamente para os visitantes. Você pode desativar isso nas configurações da conta ou solicitar legendas agora para conferi-las antes de publicar.",
       "request": "Enviar áudio à Groq para legendar",
       "requestError": "Não foi possível solicitar as legendas. Tente novamente."
     },
@@ -277,7 +277,7 @@
       "formatVideo": "Gravação de vídeo",
       "encouragement": "Responda com suas próprias palavras, como se contasse sua história a alguém que quer entender seu ofício.",
       "alreadyHaveFilmTitle": "Já tem um vídeo próprio?",
-      "alreadyHaveFilmBody": "Você pode solicitar legendas em inglês durante a revisão."
+      "alreadyHaveFilmBody": "Você pode solicitar legendas durante a revisão."
     },
     "step1": {
       "title": "Sobre você",
@@ -363,7 +363,7 @@
       "uploadOwn": "Enviar meu próprio vídeo",
       "uploadReplace": "Substituir pelo meu próprio vídeo",
       "uploadProgress": "Enviando: {percent}%",
-      "uploadHint": "Você pode solicitar legendas em inglês durante a revisão.",
+      "uploadHint": "Você pode solicitar legendas durante a revisão.",
       "uploadedBadge": "Este é o seu próprio vídeo, enviado por você.",
       "generateInstead": "Criar um vídeo a partir das minhas respostas",
       "uploadFailed": "Não foi possível salvar este vídeo. Tente novamente.",
@@ -532,6 +532,26 @@
       "cancel": "Cancelar",
       "failed": "Não foi possível concluir a ação. Tente novamente.",
       "manageMedia": "Gerenciar fotos e vídeos"
+    }
+  },
+  "contentTranslation": {
+    "translatedFrom": "Traduzido automaticamente de: {language}",
+    "translated": "Traduzido automaticamente",
+    "originalIn": "Original em {language}",
+    "original": "Original",
+    "showOriginal": "Ver original",
+    "showTranslation": "Ver tradução",
+    "setting": {
+      "title": "Tradução e legendas automáticas",
+      "body": "Quando você publica, sua apresentação, seus produtos artesanais e sua história são traduzidos automaticamente para que os visitantes possam ler no próprio idioma, e suas gravações recebem legendas no idioma que você fala. Suas palavras originais são sempre mantidas e estão a um clique.",
+      "label": "Traduzir e legendar automaticamente o que eu publico",
+      "offNote": "Ao desativar, seus textos e gravações publicados deixam de ser enviados e as traduções já feitas são removidas.",
+      "failed": "Não funcionou. Tente novamente."
+    },
+    "captionTrack": {
+      "original": "{language} (original)",
+      "originalUnknown": "Original",
+      "translated": "{language} (tradução automática)"
     }
   },
   "crafts": {

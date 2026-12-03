@@ -66,18 +66,18 @@ Generic starter CRUD over the `DataRecord` table (not used by the craft feature)
 
 - `GET /api/media` - List all media files (with pagination)
 - `GET /api/media/:id` - Retrieve media file
-- `GET /api/media/:id/subtitles` - English WebVTT captions for a story video (auto-generated; 404 until ready)
+- `GET /api/media/:id/subtitles` - WebVTT captions for a story video in the language spoken; `?lang=<site locale>` returns the machine translation into that language once ready (404 until ready)
 - `POST /api/media/upload` - Upload image or video file
 - `POST /api/media/attachments` - Link media to an entity (authenticated)
 - `DELETE /api/media/:id` - Delete media file
 
-Story videos (My Story answers and workshop clips) are automatically transcribed and translated to English
-captions via Groq Whisper. Requires `GROQ_API_KEY` and ffmpeg (bundled via `ffmpeg-static` for local dev,
+Story videos (My Story answers and workshop clips) are transcribed via Groq Whisper in the language
+spoken, then machine-translated cue by cue into every site language once published. Requires `GROQ_API_KEY` and ffmpeg (bundled via `ffmpeg-static` for local dev,
 installed in the production image).
 
 Craft location sharing defaults to off. The browser, place lookup, storage and public views use coordinates rounded to 0.1 degrees. Disabling sharing clears the location on save.
 
-Story uploads are saved without external transcription. GET /api/artisans/me/story/transcripts lists caption status for the maker's current recordings. POST to the same endpoint with `{ "sendAudioToGroq": true, "mediaIds": ["<uuid>"] }` to request English captions for the selected recordings. Audio extraction uses temporary storage.
+Story uploads are saved without external transcription. GET /api/artisans/me/story/transcripts lists caption status for the maker's current recordings. POST to the same endpoint with `{ "sendAudioToGroq": true, "mediaIds": ["<uuid>"] }` to request captions for the selected recordings. Audio extraction uses temporary storage.
 
 ### Permanent account deletion
 

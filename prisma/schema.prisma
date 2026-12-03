@@ -154,6 +154,7 @@ model MediaFile {
     taskEvents       TaskEvent[]
     transcript          MediaTranscript?  @relation("SourceMedia")
     audioForTranscripts MediaTranscript[] @relation("AudioMedia")
+    captionTranslations CaptionTranslation[]
     filmOutput          StoryFilm?        @relation("StoryFilmOutput")
 
     @@index([createdAt], name: "idx_media_files_created_at")
@@ -215,6 +216,9 @@ model Artisan {
     socialYoutube     String?                      @db.VarChar(100)
     website           String?                      @db.VarChar(255)
     hashtags          String[]                     @default([])
+    // Whether what this artisan publishes is machine-translated into the site's
+    // languages. On by default; turning it off deletes stored translations.
+    autoTranslate     Boolean                      @default(true)
     createdAt         DateTime                     @default(now())
     updatedAt         DateTime                     @updatedAt
     deletedAt         DateTime?
@@ -406,6 +410,31 @@ model MediaAttachment {
     @@index([mediaId])
 }
 
+// Machine translations of what artisans write, one row per field and target
+// language. Polymorphic like MediaAttachment: entityType is 'Artisan', 'Craft'
+// or 'CraftStory'. sourceHash ties a row to the exact text it was made from, so
+// an edit makes it stale rather than wrong. The original is never stored here.
+model ContentTranslation {
+    id           String   @id @default(uuid())
+    entityType   String
+    entityId     String
+    field        String
+    targetLang   String
+    sourceHash   String
+    // Detected language of the original (BCP 47), when the provider reports it.
+    sourceLang   String?
+    // True when the original is already in targetLang: shown as-is, unlabelled.
+    sameLanguage Boolean  @default(false)
+    text         String
+    provider     String
+    model        String
+    createdAt    DateTime @default(now())
+    updatedAt    DateTime @updatedAt
+
+    @@unique([entityType, entityId, field, targetLang])
+    @@index([entityType, entityId])
+}
+
 // Media Transcripts (auto-captions)
 
 model MediaTranscript {
@@ -413,9 +442,12 @@ model MediaTranscript {
     mediaId        String           @unique // source video MediaFile
     audioMediaId   String? // legacy stored extraction, retained for cleanup
     status         TranscriptStatus @default(PENDING)
-    sourceLanguage String? // NOTE: Groq's translations endpoint reports the OUTPUT language ("English"), not the detected source
+    sourceLanguage String? // Legacy: the old English-only job stored its OUTPUT language here. Use `language`.
+    // BCP 47 language of `segments`, the words actually spoken (or written by
+    // the maker). Null until known; captions made before this was added are "en".
+    language       String?
     requestedAt    DateTime? // Maker requested external captions for this recording.
-    segments       Json? // [{ start, end, text }] translated to English
+    segments       Json? // [{ start, end, text }] in `language`, as spoken
     error          String?
     createdAt      DateTime         @default(now())
     updatedAt      DateTime         @updatedAt
@@ -423,6 +455,23 @@ model MediaTranscript {
     audio          MediaFile?       @relation("AudioMedia", fields: [audioMediaId], references: [id], onDelete: SetNull)
 
     @@index([status])
+}
+
+// Machine translation of a caption track into one site language. Same cue
+// timings as the transcript; sourceHash ties it to the exact caption text.
+model CaptionTranslation {
+    id         String    @id @default(uuid())
+    mediaId    String
+    targetLang String
+    sourceHash String
+    segments   Json
+    provider   String
+    model      String
+    createdAt  DateTime  @default(now())
+    updatedAt  DateTime  @updatedAt
+    media      MediaFile @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+
+    @@unique([mediaId, targetLang])
 }
 
 // Vault Models
