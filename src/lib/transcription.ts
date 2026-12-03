@@ -6,14 +6,17 @@ import { prisma } from '@/lib/prisma'
 import { initGarage } from '@/lib/object-store'
 import { runFfmpeg } from '@/lib/ffmpeg'
 import { downloadObjectToFile } from '@/lib/media-io'
-import type { TranscriptSegment } from '@/lib/vtt'
+import { whisperLanguageCode, type TranscriptSegment } from '@/lib/vtt'
+import { scheduleCaptionTranslation } from '@/lib/translation/captions'
 
 export type { TranscriptSegment } from '@/lib/vtt'
 export { segmentsToVtt, vttTimestamp } from '@/lib/vtt'
 
 // Groq Whisper rejects audio above 25 MB; stay safely under it.
 const MAX_AUDIO_BYTES = 24 * 1024 * 1024
-const GROQ_TRANSLATIONS_URL = 'https://api.groq.com/openai/v1/audio/translations'
+// Transcription, not translation: captions keep the words actually spoken, in
+// the speaker's language. Other languages are made from this text afterwards.
+const GROQ_TRANSCRIPTIONS_URL = 'https://api.groq.com/openai/v1/audio/transcriptions'
 // A hung upstream call must not hold a claim forever.
 const GROQ_TIMEOUT_MS = 120_000
 // A PENDING/PROCESSING row untouched for this long is presumed orphaned by a
@@ -90,6 +93,48 @@ export async function enqueueTranscription(mediaId: string): Promise<void> {
 }
 
 /**
+ * Captions without asking: once a story is published, every spoken recording
+ * in it and its featured film are captioned, unless the artisan has switched
+ * off automatic translation and captions in account settings. Recordings that
+ * already have captions, or are being captioned, are left alone; a failed one
+ * gets another try. Drafts are never sent: only the published edition.
+ */
+export async function captionPublishedStory(artisanId: string): Promise<void> {
+    const story = await prisma.craftStory.findUnique({
+        where: { artisanId },
+        select: {
+            status: true,
+            artisan: { select: { autoTranslate: true, deletedAt: true } },
+            publication: { select: { mediaIds: true, filmMediaId: true } },
+        },
+    })
+    const edition = story?.publication
+    if (!story || story.status !== 'PUBLISHED' || !edition) return
+    if (!story.artisan.autoTranslate || story.artisan.deletedAt) return
+
+    const film = edition.filmMediaId ? [edition.filmMediaId] : []
+    const ids = [...new Set([...edition.mediaIds, ...film])]
+    if (ids.length === 0) return
+    const done = await prisma.mediaTranscript.findMany({
+        where: {
+            mediaId: { in: ids },
+            status: { in: ['READY', 'PENDING', 'PROCESSING'] },
+            requestedAt: { not: null },
+        },
+        select: { mediaId: true },
+    })
+    // A rendered film's captions are made from its answers, so it is READY
+    // without a request; count any READY row as done.
+    const ready = await prisma.mediaTranscript.findMany({
+        where: { mediaId: { in: ids }, status: 'READY' },
+        select: { mediaId: true },
+    })
+    const skip = new Set([...done, ...ready].map((t) => t.mediaId))
+    // enqueueTranscription ignores anything that is not audio or video.
+    for (const id of ids) if (!skip.has(id)) await enqueueTranscription(id)
+}
+
+/**
  * Re-queue jobs orphaned by a crash or redeploy (rows stuck in PENDING or
  * PROCESSING past the staleness window). Called from instrumentation on
  * server boot and on a slow heartbeat. FAILED rows are deliberately not
@@ -129,8 +174,8 @@ async function setStatus(
 /**
  * Worker body — assumes the claim is already held (status PROCESSING).
  * Extracts audio from the source video, sends it to Groq Whisper to be
- * transcribed-and-translated to English with timestamps, and persists the
- * result. Temporary audio is removed after the request. Errors are recorded on
+ * transcribed with timestamps in the language spoken, and persists the
+ * result with that language. Translations into the site languages follow. Temporary audio is removed after the request. Errors are recorded on
  * the transcript row.
  */
 async function processTranscription(mediaId: string): Promise<void> {
@@ -187,7 +232,7 @@ async function processTranscription(mediaId: string): Promise<void> {
         form.append('model', whisperModel())
         form.append('response_format', 'verbose_json')
 
-        const res = await fetch(GROQ_TRANSLATIONS_URL, {
+        const res = await fetch(GROQ_TRANSCRIPTIONS_URL, {
             method: 'POST',
             headers: { Authorization: `Bearer ${apiKey}` },
             body: form,
@@ -211,12 +256,13 @@ async function processTranscription(mediaId: string): Promise<void> {
 
         await setStatus(mediaId, 'READY', {
             segments,
-            // Verified in testing: the translations endpoint reports the OUTPUT
-            // language ("English"), not the detected source. True source-language
-            // detection needs a separate `transcriptions` pass if ever required.
+            // The detected spoken language; null when Whisper names one we do
+            // not map, in which case translation detects it from the text.
+            language: whisperLanguageCode(data.language),
             sourceLanguage: data.language ?? null,
             error: null,
         })
+        scheduleCaptionTranslation(mediaId)
     } catch (error) {
         const message = error instanceof Error ? error.message : 'Unknown transcription error'
         console.error(`Transcription failed for media ${mediaId}:`, error)
