@@ -14,6 +14,8 @@
     "login": "Anmelden",
     "logout": "Abmelden",
     "profile": "Profil",
+    "myPage": "Meine Seite",
+    "editProfile": "Profil bearbeiten",
     "myitems": "Meine handgefertigten Produkte",
     "mygroups": "Meine Gemeinschaften",
     "addcraft": "Neues handgefertigtes Produkt hinzufügen",
@@ -485,7 +487,8 @@
       "guidance": "Drucke ihn aus und bringe ihn an deiner Arbeit an. Wer ihn scannt, landet auf deinem öffentlichen Profil und deiner Geschichte.",
       "download": "Bild herunterladen",
       "copyLink": "Link kopieren",
-      "linkCopied": "Kopiert!"
+      "linkCopied": "Kopiert!",
+      "onlyYou": "Nur du siehst diese Karte. Besucher deines Profils sehen sie nicht."
     },
     "suggestedCountries": "Vorschläge",
     "allCountries": "Alle Länder",
@@ -521,6 +524,69 @@
       "cancel": "Abbrechen",
       "failed": "Das hat nicht funktioniert. Bitte versuche es erneut.",
       "manageMedia": "Fotos und Videos verwalten"
+    }
+  },
+  "ownerPage": {
+    "eyebrow": "Deine Seite",
+    "welcomeBack": "Willkommen zurück, {name}!",
+    "title": "Bring deine Seite zum Strahlen",
+    "onlyYou": "Nur du siehst diesen Bereich. Besucher sehen deine Seite unten ohne ihn.",
+    "onlyYouSeeThis": "Nur du siehst das.",
+    "completeTitle": "Deine Seite ist vollständig",
+    "completeBody": "Großartig. Halte sie aktuell, indem du deine neuesten Stücke hinzufügst.",
+    "progress": "{done} von {total} Schritten erledigt",
+    "nextUp": "Nächster Schritt",
+    "showSteps": "Alle Schritte anzeigen",
+    "hideSteps": "Schritte ausblenden",
+    "done": "erledigt",
+    "editProfile": "Profil bearbeiten",
+    "preview": "Als Besucher ansehen",
+    "showQr": "Mein QR-Code",
+    "hideQr": "QR-Code ausblenden",
+    "previewing": "Du siehst deine Seite genau so, wie Besucher sie sehen.",
+    "backToPage": "Zurück zu meiner Seite",
+    "viewMyPage": "Meine Seite ansehen",
+    "steps": {
+      "story": {
+        "title": "Erzähle deine Handwerksgeschichte",
+        "body": "Besucher wollen den Menschen hinter dem Werk kennenlernen. Deine Geschichte ist das Herz deiner Seite.",
+        "cta": "Geschichte beginnen"
+      },
+      "storyDraft": {
+        "title": "Stelle deine Handwerksgeschichte fertig",
+        "body": "Du bist bei Schritt {step} von {total}. Mach dort weiter, wo du aufgehört hast.",
+        "cta": "Geschichte fortsetzen"
+      },
+      "craft": {
+        "title": "Füge dein erstes handgefertigtes Produkt hinzu",
+        "body": "Zeig, was du herstellst. Jedes Produkt bekommt eine eigene Seite und einen QR-Code.",
+        "cta": "Produkt hinzufügen"
+      },
+      "photo": {
+        "title": "Füge ein Profilfoto hinzu",
+        "body": "Ein freundliches Gesicht schafft Vertrauen und bleibt in Erinnerung.",
+        "cta": "Foto hinzufügen"
+      },
+      "bio": {
+        "title": "Schreibe eine kurze Vorstellung",
+        "body": "Ein paar Sätze darüber, wer du bist und was du herstellst.",
+        "cta": "Vorstellung schreiben"
+      },
+      "location": {
+        "title": "Gib an, wo du arbeitest",
+        "body": "Zeig, woher dein Handwerk stammt.",
+        "cta": "Ort hinzufügen"
+      },
+      "experience": {
+        "title": "Teile deine Erfahrung",
+        "body": "Wie lange du dein Handwerk schon ausübst und wer es dir beigebracht hat.",
+        "cta": "Erfahrung hinzufügen"
+      },
+      "cover": {
+        "title": "Füge ein Titelbild hinzu",
+        "body": "Ein breites Foto deiner Werkstatt oder deiner Materialien setzt die Szene.",
+        "cta": "Titelbild hinzufügen"
+      }
     }
   },
   "contentTranslation": {

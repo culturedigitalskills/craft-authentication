@@ -16,6 +16,8 @@
     "login": "Giriş Yap",
     "logout": "Çıkış Yap",
     "profile": "Profil",
+    "myPage": "Sayfam",
+    "editProfile": "Profili düzenle",
     "myitems": "El Yapımı Ürünlerim",
     "mygroups": "Topluluklarım",
     "createGroup": "Yeni Topluluk Ekle",
@@ -485,7 +487,8 @@
       "guidance": "Bunu yazdır ve işine iliştir. Okutan kişi genel profiline ve hikâyene ulaşır.",
       "download": "Görseli indir",
       "copyLink": "Bağlantıyı kopyala",
-      "linkCopied": "Kopyalandı!"
+      "linkCopied": "Kopyalandı!",
+      "onlyYou": "Bu kartı yalnızca sen görürsün. Profilini ziyaret edenler görmez."
     },
     "suggestedCountries": "Önerilenler",
     "allCountries": "Tüm ülkeler",
@@ -532,6 +535,69 @@
       "cancel": "İptal",
       "failed": "Bu işlem gerçekleşmedi. Lütfen tekrar deneyin.",
       "manageMedia": "Fotoğraf ve videolarını yönet"
+    }
+  },
+  "ownerPage": {
+    "eyebrow": "Sayfan",
+    "welcomeBack": "Tekrar hoş geldin, {name}!",
+    "title": "Sayfanı parlat",
+    "onlyYou": "Bu paneli yalnızca sen görüyorsun. Ziyaretçiler aşağıdaki sayfanı bu panel olmadan görür.",
+    "onlyYouSeeThis": "Bunu yalnızca sen görüyorsun.",
+    "completeTitle": "Sayfan tamamlandı",
+    "completeBody": "Harika iş. En yeni parçalarını ekleyerek sayfanı güncel tut.",
+    "progress": "{total} adımdan {done} tanesi tamamlandı",
+    "nextUp": "Sıradaki adım",
+    "showSteps": "Tüm adımları gör",
+    "hideSteps": "Adımları gizle",
+    "done": "tamamlandı",
+    "editProfile": "Profili düzenle",
+    "preview": "Ziyaretçi olarak gör",
+    "showQr": "QR kodum",
+    "hideQr": "QR kodu gizle",
+    "previewing": "Sayfanı tam olarak ziyaretçilerin gördüğü gibi görüyorsun.",
+    "backToPage": "Sayfama dön",
+    "viewMyPage": "Sayfamı gör",
+    "steps": {
+      "story": {
+        "title": "Zanaat hikâyeni anlat",
+        "body": "Ziyaretçiler eserin ardındaki insanla bağ kurar. Hikâyen sayfanın kalbidir.",
+        "cta": "Hikâyene başla"
+      },
+      "storyDraft": {
+        "title": "Zanaat hikâyeni tamamla",
+        "body": "{total} adımdan {step}. adımdasın. Kaldığın yerden devam et.",
+        "cta": "Hikâyene devam et"
+      },
+      "craft": {
+        "title": "İlk el yapımı ürününü ekle",
+        "body": "Ne ürettiğini göster. Her ürünün kendi sayfası ve QR kodu olur.",
+        "cta": "Ürün ekle"
+      },
+      "photo": {
+        "title": "Profil fotoğrafı ekle",
+        "body": "Güler yüzlü bir fotoğraf, insanların seni hatırlamasına ve sana güvenmesine yardımcı olur.",
+        "cta": "Fotoğraf ekle"
+      },
+      "bio": {
+        "title": "Kısa bir tanıtım yaz",
+        "body": "Kim olduğun ve ne ürettiğin hakkında birkaç cümle.",
+        "cta": "Tanıtım yaz"
+      },
+      "location": {
+        "title": "Nerede çalıştığını ekle",
+        "body": "Zanaatının nereden geldiğini paylaş.",
+        "cta": "Konum ekle"
+      },
+      "experience": {
+        "title": "Deneyimini paylaş",
+        "body": "Zanaatını ne kadar süredir yaptığın ve sana kimin öğrettiği.",
+        "cta": "Deneyim ekle"
+      },
+      "cover": {
+        "title": "Kapak fotoğrafı ekle",
+        "body": "Atölyenin ya da malzemelerinin geniş bir fotoğrafı sahneyi hazırlar.",
+        "cta": "Kapak ekle"
+      }
     }
   },
   "contentTranslation": {

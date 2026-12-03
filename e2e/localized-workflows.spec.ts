@@ -45,8 +45,12 @@ test('Arabic account workflows render translated controls, verify a real invalid
         })
         try {
             await page.setViewportSize({ width: 390, height: 844 })
+            // /profile is a shortcut to the artisan's own public page, which is
+            // meant to be indexed; the private editor is /profile/edit.
+            await page.goto('/ar/profile')
+            await expect(page).toHaveURL(baseURL + '/ar/artisans/' + artisan.slug)
             for (const route of [
-                '/ar/profile',
+                '/ar/profile/edit',
                 '/ar/crafts/create',
                 '/ar/groups/' + group.slug + '/manage',
                 '/ar/media-gallery',

@@ -16,6 +16,8 @@
     "login": "Iniciar sesión",
     "logout": "Cerrar sesión",
     "profile": "Perfil",
+    "myPage": "Mi página",
+    "editProfile": "Editar perfil",
     "myitems": "Mis productos artesanales",
     "mygroups": "Mis Comunidades",
     "createGroup": "Agregar Nueva Comunidad",
@@ -485,7 +487,8 @@
       "guidance": "Imprímelo y ponlo en tu trabajo. Quien lo escanee llegará a tu perfil público y a tu historia.",
       "download": "Descargar imagen",
       "copyLink": "Copiar enlace",
-      "linkCopied": "¡Copiado!"
+      "linkCopied": "¡Copiado!",
+      "onlyYou": "Solo tú ves esta tarjeta. Quienes visitan tu perfil no la ven."
     },
     "suggestedCountries": "Sugeridos",
     "allCountries": "Todos los países",
@@ -532,6 +535,69 @@
       "cancel": "Cancelar",
       "failed": "No se pudo completar. Inténtalo de nuevo.",
       "manageMedia": "Gestionar sus fotos y vídeos"
+    }
+  },
+  "ownerPage": {
+    "eyebrow": "Tu página",
+    "welcomeBack": "¡Bienvenido de nuevo, {name}!",
+    "title": "Haz que tu página brille",
+    "onlyYou": "Solo tú ves este panel. Los visitantes ven tu página de abajo sin él.",
+    "onlyYouSeeThis": "Solo tú puedes ver esto.",
+    "completeTitle": "Tu página está completa",
+    "completeBody": "¡Buen trabajo! Mantenla al día añadiendo tus piezas más recientes.",
+    "progress": "{done} de {total} pasos completados",
+    "nextUp": "Siguiente paso",
+    "showSteps": "Ver todos los pasos",
+    "hideSteps": "Ocultar pasos",
+    "done": "hecho",
+    "editProfile": "Editar perfil",
+    "preview": "Ver como visitante",
+    "showQr": "Mi código QR",
+    "hideQr": "Ocultar código QR",
+    "previewing": "Estás viendo tu página exactamente como la ven los visitantes.",
+    "backToPage": "Volver a mi página",
+    "viewMyPage": "Ver mi página",
+    "steps": {
+      "story": {
+        "title": "Cuenta tu historia artesanal",
+        "body": "Los visitantes conectan con la persona detrás de la obra. Tu historia es el corazón de tu página.",
+        "cta": "Empezar tu historia"
+      },
+      "storyDraft": {
+        "title": "Termina tu historia artesanal",
+        "body": "Vas por el paso {step} de {total}. Continúa donde lo dejaste.",
+        "cta": "Continuar tu historia"
+      },
+      "craft": {
+        "title": "Añade tu primer producto artesanal",
+        "body": "Muestra lo que haces. Cada producto tiene su propia página y código QR.",
+        "cta": "Añadir un producto"
+      },
+      "photo": {
+        "title": "Añade una foto de perfil",
+        "body": "Una cara amable ayuda a que te recuerden y confíen en ti.",
+        "cta": "Añadir foto"
+      },
+      "bio": {
+        "title": "Escribe una breve presentación",
+        "body": "Unas frases sobre quién eres y qué haces.",
+        "cta": "Escribir presentación"
+      },
+      "location": {
+        "title": "Añade dónde trabajas",
+        "body": "Cuenta de dónde viene tu oficio.",
+        "cta": "Añadir ubicación"
+      },
+      "experience": {
+        "title": "Comparte tu experiencia",
+        "body": "Cuánto tiempo llevas practicando tu oficio y quién te enseñó.",
+        "cta": "Añadir experiencia"
+      },
+      "cover": {
+        "title": "Añade una foto de portada",
+        "body": "Una foto amplia de tu taller o tus materiales ambienta la página.",
+        "cta": "Añadir portada"
+      }
     }
   },
   "contentTranslation": {

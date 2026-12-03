@@ -16,6 +16,7 @@ import {
     Image,
     Images,
     Sparkles,
+    Pencil,
 } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
 import { getPathname } from '@/i8n/navigation'
@@ -125,9 +126,18 @@ export function NavbarAuth({
                     <div className="my-1 border-t" style={{ borderColor: 'var(--sc-border)' }} />
 
                     {/* Account Profile and Story */}
+                    {/* /profile resolves to the artisan's own page, whatever its slug. */}
                     <Link href="/profile" onClick={onAction} className={`${rowBase} ${rowIdle}`}>
                         <User className="h-4 w-4" />
-                        {t('profile')}
+                        {t('myPage')}
+                    </Link>
+                    <Link
+                        href="/profile/edit"
+                        onClick={onAction}
+                        className={`${rowBase} ${rowIdle}`}
+                    >
+                        <Pencil className="h-4 w-4" />
+                        {t('editProfile')}
                     </Link>
                     <Link
                         href="/onboarding/story"
@@ -329,11 +339,23 @@ export function NavbarAuth({
                                 setDropdownOpen(false)
                                 onAction?.()
                             }}
-                            className={`${rowBase} ${isActive('/profile') ? rowActive : rowIdle}`}
+                            className={`${rowBase} ${rowIdle}`}
                         >
+                            {/* /profile resolves to the artisan's own page, whatever its slug. */}
                             <User className="h-4 w-4" />
-                            <span className={isActive('/profile') ? activeUnderline : ''}>
-                                {t('profile')}
+                            {t('myPage')}
+                        </Link>
+                        <Link
+                            href="/profile/edit"
+                            onClick={() => {
+                                setDropdownOpen(false)
+                                onAction?.()
+                            }}
+                            className={`${rowBase} ${isActive('/profile/edit') ? rowActive : rowIdle}`}
+                        >
+                            <Pencil className="h-4 w-4" />
+                            <span className={isActive('/profile/edit') ? activeUnderline : ''}>
+                                {t('editProfile')}
                             </span>
                         </Link>
                         <Link

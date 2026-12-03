@@ -12,8 +12,17 @@ import { QRCopyButton } from '@/components/craft/QRCopyButton'
  *
  * The URL survives a rename: slug changes are redirected through the artisan's
  * previousSlugs, so a code already printed keeps working.
+ *
+ * Shown only to the artisan themselves. On their public profile, pass
+ * `privateNote` so they know visitors don't see it.
  */
-export function ArtisanQRCard({ profileUrl }: { profileUrl: string }) {
+export function ArtisanQRCard({
+    profileUrl,
+    privateNote = false,
+}: {
+    profileUrl: string
+    privateNote?: boolean
+}) {
     const t = useTranslations('profile.qr')
 
     return (
@@ -23,6 +32,9 @@ export function ArtisanQRCard({ profileUrl }: { profileUrl: string }) {
                 {t('title')}
             </h2>
             <p className="mb-5 text-sm text-muted-foreground">{t('guidance')}</p>
+            {privateNote && (
+                <p className="-mt-3 mb-5 text-xs text-muted-foreground">{t('onlyYou')}</p>
+            )}
 
             <div className="flex flex-col items-center gap-4">
                 <QRCode

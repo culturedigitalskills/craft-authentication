@@ -50,7 +50,7 @@ const BARE_LEFT_DATE_ALLOWED = new Set([
     '[locale]/artisans/[slug]/page.tsx',
     // The signed-in artisan's own memberships.
     '[locale]/groups/mygroups/page.tsx',
-    '[locale]/profile/page.tsx',
+    '[locale]/profile/edit/page.tsx',
 ])
 
 function walk(dir: string, acc: string[] = []): string[] {

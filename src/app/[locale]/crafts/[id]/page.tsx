@@ -136,7 +136,9 @@ export default async function OneCraftPage({ params, searchParams }: PageProps) 
             videoFileIds={videoFileIds}
             currentPageUrl={currentPageUrl}
             isOwner={isOwner || isAdmin}
-            showQr={fromMyCrafts}
+            // The printable QR is the maker's tool, so only the maker sees it.
+            // It used to hinge on ?from=mycrafts, which anyone could add.
+            showQr={isOwner}
             backHref={backHref}
             artisanName={`${craft.artisan.firstName} ${craft.artisan.lastName}`}
             artisanSlug={craft.artisan.slug}
@@ -601,7 +603,7 @@ function RenderOneCraftPage({
                         {t('crafts.details.certificateTitle')}
                     </h2>
                     <div className={`grid gap-6 ${showQr ? 'md:grid-cols-2' : ''}`}>
-                        {/* QR — only shown to the crafter (accessed via ?from=mycrafts) */}
+                        {/* QR — only shown to the craft's own maker */}
                         {showQr && (
                             <div className="sc-dark-panel p-6">
                                 <h3
@@ -631,9 +633,14 @@ function RenderOneCraftPage({
                                         foreground={'#20303f'}
                                         background={'#fdfcfa'}
                                         margin={2}
+                                        downloadLabel={t('profile.qr.download')}
+                                        downloadName={`craft-${craft.id}-qr`}
                                     />
-                                    {/* <p className="max-w-xs break-all text-center text-xs" style={{ color: 'var(--sc-text-on-dark-muted)' }}>{currentPageUrl}</p> */}
-                                    {/* <QRCopyButton url={currentPageUrl} label={t('crafts.details.copyLink')} copiedLabel={t('crafts.details.linkCopied')} /> */}
+                                    <QRCopyButton
+                                        url={currentPageUrl}
+                                        label={t('crafts.details.copyLink')}
+                                        copiedLabel={t('crafts.details.linkCopied')}
+                                    />
                                 </div>
                             </div>
                         )}
