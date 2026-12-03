@@ -16,6 +16,8 @@
     "login": "Login",
     "logout": "Logout",
     "profile": "Profile",
+    "myPage": "My page",
+    "editProfile": "Edit profile",
     "myitems": "My Handcrafted Products",
     "mygroups": "My Communities",
     "createGroup": "Add New Community",
@@ -113,7 +115,7 @@
         },
         {
           "title": "Watch the story",
-          "body": "Many artisans record a short film about their craft: where they learned it, what it means to them, and how a piece is made. English captions are generated automatically, whatever language they speak."
+          "body": "Many artisans record a short film about their craft: where they learned it, what it means to them, and how a piece is made. Captions keep their own words, in their own language, and are machine-translated for every visitor."
         },
         {
           "title": "Check the credential",
@@ -209,21 +211,21 @@
       "automatic": "Mix my workshop images",
       "shot": "Workshop visual {n}",
       "captions": "Edit film captions",
-      "captionHint": "Enter the exact words in English, one short line per caption. Line timings are estimated; review them in the film.",
+      "captionHint": "Enter the exact words spoken, in the language you spoke, one short line per caption. Line timings are estimated; review them in the film.",
       "filmHint": "Your voice and workshop images become a short film. You can publish the page while the film is being made.",
       "featureAfter": "Review the film, then choose whether to show it on your published page.",
       "featureFailed": "The film could not be updated. Refresh and review the current film.",
       "reload": "Discard my local edits and reload"
     },
-    "captionsLabel": "English",
+    "captionsLabel": "Captions",
     "captions": {
-      "processing": "Generating English captions…",
-      "ready": "English captions ready",
+      "processing": "Generating captions…",
+      "ready": "Captions ready",
       "failed": "Captions couldn't be generated for this recording",
       "someProcessing": "Captions are still generating in the background. You can publish now, and they'll appear on your story automatically when ready.",
       "someFailed": "Captions couldn't be generated for some recordings.",
       "retry": "Try again",
-      "disclosure": "For English captions, Groq in the US receives audio from your current story recordings and uploaded film that still need captions. You can publish without captions.",
+      "disclosure": "When you publish, your recordings and film get captions automatically: Groq in the US receives their audio. Captions keep the words you speak, in your language, and are machine-translated for visitors. You can switch this off in account settings, or request captions now to check them before you publish.",
       "request": "Send audio to Groq for captions",
       "requestError": "The caption request failed. Please try again."
     },
@@ -277,7 +279,7 @@
       "formatVideo": "Video recording",
       "encouragement": "Please answer in your own words, like you are telling your story to someone who wants to understand your craft.",
       "alreadyHaveFilmTitle": "Already have a film of your own?",
-      "alreadyHaveFilmBody": "Upload your own film as your story film. You can request English captions during review."
+      "alreadyHaveFilmBody": "Upload your own film as your story film. You can request captions during review."
     },
     "step1": {
       "title": "About Yourself",
@@ -363,7 +365,7 @@
       "uploadOwn": "Upload my own film",
       "uploadReplace": "Replace with my own film",
       "uploadProgress": "Uploading {percent}%",
-      "uploadHint": "You can upload a film you made yourself. You can request English captions during review.",
+      "uploadHint": "You can upload a film you made yourself. You can request captions during review.",
       "uploadedBadge": "This is your own film, uploaded by you.",
       "generateInstead": "Create one from my answers instead",
       "uploadFailed": "We could not save that film. Please try again.",
@@ -485,7 +487,8 @@
       "guidance": "Print this and attach it to your work. Anyone who scans it lands on your public profile and your story.",
       "download": "Download image",
       "copyLink": "Copy link",
-      "linkCopied": "Copied!"
+      "linkCopied": "Copied!",
+      "onlyYou": "Only you can see this card. Visitors to your profile don’t."
     },
     "suggestedCountries": "Suggested",
     "allCountries": "All countries",
@@ -532,6 +535,89 @@
       "cancel": "Cancel",
       "failed": "That did not work. Please try again.",
       "manageMedia": "Manage their photos and video"
+    }
+  },
+  "ownerPage": {
+    "eyebrow": "Your page",
+    "welcomeBack": "Welcome back, {name}!",
+    "title": "Make your page shine",
+    "onlyYou": "Only you can see this panel. Visitors see your page below without it.",
+    "onlyYouSeeThis": "Only you can see this.",
+    "completeTitle": "Your page is complete",
+    "completeBody": "Great work. Keep it fresh by adding your newest pieces.",
+    "progress": "{done} of {total} steps done",
+    "nextUp": "Next step",
+    "showSteps": "See all steps",
+    "hideSteps": "Hide steps",
+    "done": "done",
+    "editProfile": "Edit profile",
+    "preview": "Preview as visitor",
+    "showQr": "My QR code",
+    "hideQr": "Hide QR code",
+    "previewing": "You are seeing your page exactly as visitors do.",
+    "backToPage": "Back to my page",
+    "viewMyPage": "View my page",
+    "steps": {
+      "story": {
+        "title": "Tell your craft story",
+        "body": "Visitors connect with the person behind the work. Your story is the heart of your page.",
+        "cta": "Start your story"
+      },
+      "storyDraft": {
+        "title": "Finish your craft story",
+        "body": "You are on step {step} of {total}. Pick up where you left off.",
+        "cta": "Continue your story"
+      },
+      "craft": {
+        "title": "Add your first handcrafted product",
+        "body": "Show what you make. Each product gets its own page and QR code.",
+        "cta": "Add a product"
+      },
+      "photo": {
+        "title": "Add a profile photo",
+        "body": "A friendly face helps people remember and trust you.",
+        "cta": "Add photo"
+      },
+      "bio": {
+        "title": "Write a short introduction",
+        "body": "A few sentences about who you are and what you make.",
+        "cta": "Write introduction"
+      },
+      "location": {
+        "title": "Add where you work",
+        "body": "Let people know where your craft comes from.",
+        "cta": "Add location"
+      },
+      "experience": {
+        "title": "Share your experience",
+        "body": "How long you have practised your craft and who taught you.",
+        "cta": "Add experience"
+      },
+      "cover": {
+        "title": "Add a cover photo",
+        "body": "A wide photo of your workshop or materials sets the scene.",
+        "cta": "Add cover photo"
+      }
+    }
+  },
+  "contentTranslation": {
+    "translatedFrom": "Machine-translated from {language}",
+    "translated": "Machine-translated",
+    "originalIn": "Original in {language}",
+    "original": "Original",
+    "showOriginal": "Show original",
+    "showTranslation": "Show translation",
+    "setting": {
+      "title": "Automatic translation and captions",
+      "body": "When you publish, your bio, handcrafted products and story are machine-translated so visitors can read them in their own language, and your recordings get captions in the language you speak. Your original words are always kept and one click away.",
+      "label": "Translate and caption what I publish automatically",
+      "offNote": "Turning this off stops sending your published text and recordings, and removes the translations already made.",
+      "failed": "That did not work. Please try again."
+    },
+    "captionTrack": {
+      "original": "{language} (original)",
+      "originalUnknown": "Original",
+      "translated": "{language} (machine translation)"
     }
   },
   "crafts": {
@@ -880,7 +966,7 @@
   },
   "privacy": {
     "title": "Privacy Policy",
-    "lastUpdated": "Last updated: 25 November 2026",
+    "lastUpdated": "Last updated: 30 November 2026",
     "intro": "This policy explains what personal information Sustainable Crafting collects, why we collect it, and what rights you have over it. It applies to this website and to the accounts, artisan profiles, handcrafted product records and story films created through it.",
     "sections": [
       {
@@ -893,7 +979,7 @@
       },
       {
         "heading": "The information we collect",
-        "body": "Account information. When you create an account we store your name, your email address and a hash of your password. If you sign in with Google we store the account identifier, name, email address and profile image that Google provides. We never receive or store your Google password.\n\nArtisan profile. If you create an artisan profile we store the first and last name, country and region you enter, together with anything else you choose to add: a biography, years of experience, how you learned your craft, a website, social media handles and hashtags.\n\nHandcrafted product records. Titles, descriptions, materials, techniques, measurements, photographs and videos of the pieces you document, and optionally the place where a piece was made. If you turn on location sharing, your browser rounds the coordinates to the nearest tenth of a degree before the site looks up a place name or stores the new location.\n\nMy Story. Your written answers to the story questions, the audio and video you record or upload, photographs and videos of your workshop, tools, materials and process, and the short summary that introduces your story. You can create a story film and separately request English captions and a transcript.\n\nCommunities. Your membership of any community on the site, and the role you hold in it.\n\nTechnical information. A session cookie that keeps you signed in, ordinary server logs recording requests made to the site."
+        "body": "Account information. When you create an account we store your name, your email address and a hash of your password. If you sign in with Google we store the account identifier, name, email address and profile image that Google provides. We never receive or store your Google password.\n\nArtisan profile. If you create an artisan profile we store the first and last name, country and region you enter, together with anything else you choose to add: a biography, years of experience, how you learned your craft, a website, social media handles and hashtags.\n\nHandcrafted product records. Titles, descriptions, materials, techniques, measurements, photographs and videos of the pieces you document, and optionally the place where a piece was made. If you turn on location sharing, your browser rounds the coordinates to the nearest tenth of a degree before the site looks up a place name or stores the new location.\n\nMy Story. Your written answers to the story questions, the audio and video you record or upload, photographs and videos of your workshop, tools, materials and process, and the short summary that introduces your story. You can create a story film and separately request captions and a transcript in the language you speak; once published, these are machine-translated for visitors.\n\nCommunities. Your membership of any community on the site, and the role you hold in it.\n\nTechnical information. A session cookie that keeps you signed in, ordinary server logs recording requests made to the site."
       },
       {
         "heading": "Recordings and sensitive information",
@@ -905,11 +991,11 @@
       },
       {
         "heading": "Who we share it with",
-        "body": "We do not sell your personal information and we do not use it for advertising.\n\nAutomated transcription. If you request captions, we send the audio of the recordings covered by your request to Groq in the United States. If you request a suggested summary, we send the written answers and available transcript text to Groq.\n\nAI image generation. If you generate an image, OpenRouter and the selected model provider receive your prompt. Signed outputs can retain the prompt and model name.\n\nSign in with Google. If you choose this option, Google processes the sign in under its own privacy policy.\n\nPlace lookup. When you enable craft location sharing, the site sends rounded coordinates to OpenStreetMap’s Nominatim service to find a locality.\n\nMaps and embedded video. Handcrafted product pages can show a map from OpenStreetMap and video embedded from YouTube. Neither loads until you choose to open it. When you do, that provider receives your IP address and may set its own cookies. Some pages also display images hosted by Wikimedia.\n\nHosting. The site, its database and its media storage are operated for the project rather than on a public cloud bucket."
+        "body": "We do not sell your personal information and we do not use it for advertising.\n\nAutomated transcription. When an artisan publishes their story or features their film, we send the audio of the published recordings and film to Groq in the United States to create captions in the language spoken, unless they have switched off automatic translation and captions in account settings. Artisans can also request captions for their recordings before publishing. If you request a suggested summary, we send the written answers and available transcript text to Groq.\n\nAutomatic translation. So visitors can read artisans in their own language, we send the text an artisan publishes (bio, handcrafted product details, and published story text) to Groq to be machine-translated. Drafts and private products are never sent. Artisans can turn this off in account settings, which also deletes the stored translations.\n\nAI image generation. If you generate an image, OpenRouter and the selected model provider receive your prompt. Signed outputs can retain the prompt and model name.\n\nSign in with Google. If you choose this option, Google processes the sign in under its own privacy policy.\n\nPlace lookup. When you enable craft location sharing, the site sends rounded coordinates to OpenStreetMap’s Nominatim service to find a locality.\n\nMaps and embedded video. Handcrafted product pages can show a map from OpenStreetMap and video embedded from YouTube. Neither loads until you choose to open it. When you do, that provider receives your IP address and may set its own cookies. Some pages also display images hosted by Wikimedia.\n\nHosting. The site, its database and its media storage are operated for the project rather than on a public cloud bucket."
       },
       {
         "heading": "Information leaving the UK",
-        "body": "Groq processes recordings in the United States. Where personal information leaves the UK we rely on the safeguards required by UK data protection law, including the International Data Transfer Agreement or Addendum where these apply."
+        "body": "Groq processes recordings and text for translation in the United States. Where personal information leaves the UK we rely on the safeguards required by UK data protection law, including the International Data Transfer Agreement or Addendum where these apply."
       },
       {
         "heading": "How long we keep it",

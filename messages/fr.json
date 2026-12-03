@@ -16,6 +16,8 @@
     "login": "Connexion",
     "logout": "Déconnexion",
     "profile": "Profil",
+    "myPage": "Ma page",
+    "editProfile": "Modifier le profil",
     "myitems": "Mes produits artisanaux",
     "mygroups": "Mes communautés",
     "createGroup": "Ajouter une communauté",
@@ -113,7 +115,7 @@
         },
         {
           "title": "Regarder l’histoire",
-          "body": "De nombreux artisans réalisent un court film sur leur métier : où ils l’ont appris, ce qu’il représente pour eux et comment une pièce est fabriquée. Des sous-titres anglais sont générés automatiquement, quelle que soit la langue parlée."
+          "body": "De nombreux artisans réalisent un court film sur leur métier : où ils l’ont appris, ce qu’il représente pour eux et comment une pièce est fabriquée. Les sous-titres gardent leurs propres mots, dans leur langue, et sont traduits automatiquement pour chaque visiteur."
         },
         {
           "title": "Consulter l’attestation",
@@ -209,21 +211,21 @@
       "automatic": "Alterner les images de mon atelier",
       "shot": "Visuel de l’atelier {n}",
       "captions": "Modifier les sous-titres du film",
-      "captionHint": "Saisissez les paroles exactes en anglais, une ligne courte par sous-titre. Vérifiez les durées estimées dans le film.",
+      "captionHint": "Saisissez les paroles exactes dans la langue parlée, une ligne courte par sous-titre. Vérifiez les durées estimées dans le film.",
       "filmHint": "Votre voix et vos images composent un court film. Vous pouvez publier la page pendant sa création.",
       "featureAfter": "Visionnez le film, puis choisissez de le montrer ou non sur la page publiée.",
       "featureFailed": "La mise à jour a échoué. Actualisez la page et vérifiez le film actuel.",
       "reload": "Abandonner mes modifications locales et recharger"
     },
-    "captionsLabel": "Anglais",
+    "captionsLabel": "Sous-titres",
     "captions": {
-      "processing": "Génération des sous-titres anglais…",
-      "ready": "Sous-titres anglais disponibles",
+      "processing": "Génération des sous-titres…",
+      "ready": "Sous-titres disponibles",
       "failed": "Impossible de générer les sous-titres de cet enregistrement",
       "someProcessing": "Les sous-titres sont en cours de génération en arrière-plan. Vous pouvez publier maintenant : ils apparaîtront automatiquement dans votre histoire dès qu’ils seront prêts.",
       "someFailed": "Impossible de générer les sous-titres de certains enregistrements.",
       "retry": "Réessayer",
-      "disclosure": "Pour les sous-titres anglais, Groq, aux États-Unis, reçoit le son des enregistrements du récit et du film importé qui en ont encore besoin. Vous pouvez publier sans sous-titres.",
+      "disclosure": "Lorsque vous publiez, vos enregistrements et votre film reçoivent automatiquement des sous-titres : Groq, aux États-Unis, reçoit leur son. Les sous-titres gardent vos mots, dans votre langue, et sont traduits automatiquement pour les visiteurs. Vous pouvez désactiver cela dans les paramètres du compte, ou demander les sous-titres maintenant pour les vérifier avant de publier.",
       "request": "Envoyer le son à Groq pour le sous-titrage",
       "requestError": "La demande a échoué. Veuillez réessayer."
     },
@@ -277,7 +279,7 @@
       "formatVideo": "Enregistrement vidéo",
       "encouragement": "Répondez avec vos propres mots, comme si vous racontiez votre histoire à une personne qui souhaite comprendre votre métier.",
       "alreadyHaveFilmTitle": "Vous avez déjà votre propre film ?",
-      "alreadyHaveFilmBody": "Vous pouvez demander des sous-titres anglais lors de la relecture."
+      "alreadyHaveFilmBody": "Vous pouvez demander des sous-titres lors de la relecture."
     },
     "step1": {
       "title": "À propos de vous",
@@ -363,7 +365,7 @@
       "uploadOwn": "Importer mon propre film",
       "uploadReplace": "Remplacer par mon propre film",
       "uploadProgress": "Importation : {percent} %",
-      "uploadHint": "Vous pouvez demander des sous-titres anglais lors de la relecture.",
+      "uploadHint": "Vous pouvez demander des sous-titres lors de la relecture.",
       "uploadedBadge": "Il s’agit de votre propre film, que vous avez importé.",
       "generateInstead": "Créer plutôt un film à partir de mes réponses",
       "uploadFailed": "Impossible d’enregistrer ce film. Veuillez réessayer.",
@@ -485,7 +487,8 @@
       "guidance": "Imprimez-le et joignez-le à vos créations. Les personnes qui le scannent accèdent à votre profil public et à votre histoire.",
       "download": "Télécharger l’image",
       "copyLink": "Copier le lien",
-      "linkCopied": "Copié !"
+      "linkCopied": "Copié !",
+      "onlyYou": "Cette carte n’est visible que par vous. Les visiteurs de votre profil ne la voient pas."
     },
     "suggestedCountries": "Suggestions",
     "allCountries": "Tous les pays",
@@ -532,6 +535,89 @@
       "cancel": "Annuler",
       "failed": "L’opération a échoué. Veuillez réessayer.",
       "manageMedia": "Gérer ses photos et vidéos"
+    }
+  },
+  "ownerPage": {
+    "eyebrow": "Votre page",
+    "welcomeBack": "Bon retour, {name} !",
+    "title": "Faites briller votre page",
+    "onlyYou": "Vous seul voyez ce panneau. Les visiteurs voient votre page ci-dessous sans lui.",
+    "onlyYouSeeThis": "Vous seul voyez ceci.",
+    "completeTitle": "Votre page est complète",
+    "completeBody": "Bravo. Gardez-la vivante en ajoutant vos nouvelles pièces.",
+    "progress": "{done} étapes sur {total} terminées",
+    "nextUp": "Prochaine étape",
+    "showSteps": "Voir toutes les étapes",
+    "hideSteps": "Masquer les étapes",
+    "done": "terminé",
+    "editProfile": "Modifier le profil",
+    "preview": "Voir en tant que visiteur",
+    "showQr": "Mon code QR",
+    "hideQr": "Masquer le code QR",
+    "previewing": "Vous voyez votre page exactement comme les visiteurs.",
+    "backToPage": "Retour à ma page",
+    "viewMyPage": "Voir ma page",
+    "steps": {
+      "story": {
+        "title": "Racontez votre histoire d’artisan",
+        "body": "Les visiteurs s’attachent à la personne derrière l’œuvre. Votre histoire est le cœur de votre page.",
+        "cta": "Commencer votre histoire"
+      },
+      "storyDraft": {
+        "title": "Terminez votre histoire d’artisan",
+        "body": "Vous en êtes à l’étape {step} sur {total}. Reprenez là où vous vous êtes arrêté.",
+        "cta": "Continuer votre histoire"
+      },
+      "craft": {
+        "title": "Ajoutez votre premier produit artisanal",
+        "body": "Montrez ce que vous créez. Chaque produit a sa propre page et son code QR.",
+        "cta": "Ajouter un produit"
+      },
+      "photo": {
+        "title": "Ajoutez une photo de profil",
+        "body": "Un visage aide les gens à se souvenir de vous et à vous faire confiance.",
+        "cta": "Ajouter une photo"
+      },
+      "bio": {
+        "title": "Écrivez une courte présentation",
+        "body": "Quelques phrases sur qui vous êtes et ce que vous créez.",
+        "cta": "Écrire la présentation"
+      },
+      "location": {
+        "title": "Indiquez où vous travaillez",
+        "body": "Faites savoir d’où vient votre savoir-faire.",
+        "cta": "Ajouter le lieu"
+      },
+      "experience": {
+        "title": "Partagez votre expérience",
+        "body": "Depuis combien de temps vous pratiquez votre métier et qui vous l’a appris.",
+        "cta": "Ajouter l’expérience"
+      },
+      "cover": {
+        "title": "Ajoutez une photo de couverture",
+        "body": "Une grande photo de votre atelier ou de vos matériaux plante le décor.",
+        "cta": "Ajouter une couverture"
+      }
+    }
+  },
+  "contentTranslation": {
+    "translatedFrom": "Traduit automatiquement depuis : {language}",
+    "translated": "Traduit automatiquement",
+    "originalIn": "Original en {language}",
+    "original": "Original",
+    "showOriginal": "Voir l’original",
+    "showTranslation": "Voir la traduction",
+    "setting": {
+      "title": "Traduction et sous-titres automatiques",
+      "body": "Lorsque vous publiez, votre présentation, vos produits artisanaux et votre histoire sont traduits automatiquement pour que les visiteurs puissent les lire dans leur langue, et vos enregistrements reçoivent des sous-titres dans la langue que vous parlez. Vos mots d’origine sont toujours conservés et accessibles en un clic.",
+      "label": "Traduire et sous-titrer automatiquement ce que je publie",
+      "offNote": "Désactiver cette option arrête l’envoi de vos textes et enregistrements publiés et supprime les traductions déjà réalisées.",
+      "failed": "Cela n’a pas fonctionné. Veuillez réessayer."
+    },
+    "captionTrack": {
+      "original": "{language} (original)",
+      "originalUnknown": "Original",
+      "translated": "{language} (traduction automatique)"
     }
   },
   "crafts": {

@@ -16,7 +16,7 @@ import { getTranslations } from 'next-intl/server'
 import type { Metadata } from 'next'
 import { CraftStoryDisplay, type WorkshopMediaItem } from '@/components/artisan/CraftStoryDisplay'
 import { editionAnswers } from '@/lib/story-publication'
-import { validCues } from '@/lib/vtt'
+import { captionTracksFor, type CaptionTracks } from '@/lib/translation/captions'
 import { readChapterMarks } from '@/lib/film/markers'
 import { StoryFilmHero } from '@/components/artisan/StoryFilmHero'
 import { AdminArtisanActions } from '@/components/artisan/AdminArtisanActions'
@@ -24,9 +24,26 @@ import { getCraftPrimaryImageMap } from '@/lib/craft'
 import { ScMedia } from '@/components/sc/ScMedia'
 import { PortraitFallback, IndigoDotsCover } from '@/components/sc/fallbacks'
 import { SectionHeader } from '@/components/sc/SectionHeader'
+import { OwnerPanel, OwnerGapPrompt, OwnerPreviewBar } from '@/components/artisan/OwnerPanel'
+import { loadArtisanProgress } from '@/lib/artisan-progress'
+import { siteBaseUrl } from '@/lib/site-url'
+import {
+    TranslatedText,
+    TranslationScope,
+    TranslationToggle,
+} from '@/components/shared/TranslatedText'
+import {
+    artisanSources,
+    storySources,
+    translationsFor,
+    type DisplayTranslation,
+} from '@/lib/translation/service'
 
 interface PageProps {
     params: Promise<{ slug: string }>
+    // Owner-only: preview=1 shows the page exactly as visitors see it, and
+    // welcome=1 (set by the sign-in redirect) opens the owner's checklist.
+    searchParams?: Promise<{ preview?: string; welcome?: string }>
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -71,7 +88,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     }
 }
 
-export default async function ArtisanPublicProfilePage({ params }: PageProps) {
+export default async function ArtisanPublicProfilePage({ params, searchParams }: PageProps) {
     const tStory = await getInterfaceTranslations('craftStory')
     const tui = await getInterfaceTranslations('interface')
 
@@ -97,6 +114,7 @@ export default async function ArtisanPublicProfilePage({ params }: PageProps) {
             firstName: true,
             lastName: true,
             bio: true,
+            autoTranslate: true,
             yearsOfExperience: true,
             learningSource: true,
             country: true,
@@ -126,9 +144,25 @@ export default async function ArtisanPublicProfilePage({ params }: PageProps) {
 
     if (!artisan) notFound()
 
+    const query = (await searchParams) ?? {}
+
     // Requested via a retired slug — send to the current canonical URL.
-    if (artisan.slug !== slug)
-        return redirect({ href: `/artisans/${artisan.slug}`, locale: await getLocale() })
+    if (artisan.slug !== slug) {
+        // Keep the owner's mode across a rename, so saving a new name from the
+        // editor (which links to the old slug) still lands on their own view.
+        const keep = new URLSearchParams()
+        if (query.preview === '1') keep.set('preview', '1')
+        if (query.welcome === '1') keep.set('welcome', '1')
+        const suffix = keep.size ? `?${keep}` : ''
+        return redirect({ href: `/artisans/${artisan.slug}${suffix}`, locale: await getLocale() })
+    }
+
+    // The owner sees the same page as everyone, plus their own tools and the
+    // gaps still to fill, unless they asked to preview it as a visitor. Nothing
+    // owner-only is read for anyone else, so it cannot reach the public HTML.
+    const isOwner = session?.user?.id === artisan.userId
+    const ownerView = isOwner && query.preview !== '1'
+    const progress = ownerView ? await loadArtisanProgress(artisan) : null
 
     // Fetch the artisan's public crafts
     const craftRecords = await prisma.craft.findMany({
@@ -189,10 +223,6 @@ export default async function ArtisanPublicProfilePage({ params }: PageProps) {
         mimeType: a.media.mimeType,
     }))
 
-    // Only used to offer the owner a way through to their editable gallery; the
-    // page itself renders the same for everyone.
-    const isOwner = session?.user?.id === artisan.userId
-
     // A removed artisan is visible to admins alone, and their media is served
     // to admins alone too. Next's optimizer refetches without cookies, so it
     // cannot load any of it: these have to be direct, credentialed requests or
@@ -206,22 +236,50 @@ export default async function ArtisanPublicProfilePage({ params }: PageProps) {
     const publicFilmId = edition?.filmMediaId ?? null
     let workshopMedia: WorkshopMediaItem[] = []
     let answerMediaMimeTypes: Record<string, string> = {}
-    let captionedMediaIds: string[] = []
     if (edition) {
         const ids = [...edition.mediaIds, ...(publicFilmId ? [publicFilmId] : [])]
-        const [files, transcripts] = await Promise.all([
-            prisma.mediaFile.findMany({ where: { id: { in: ids } }, select: { id: true, mimeType: true } }),
-            prisma.mediaTranscript.findMany({ where: { mediaId: { in: ids }, status: 'READY' },
-                select: { mediaId: true, segments: true } }),
-        ])
+        const files = await prisma.mediaFile.findMany({
+            where: { id: { in: ids } },
+            select: { id: true, mimeType: true },
+        })
         answerMediaMimeTypes = Object.fromEntries(files.map(f => [f.id, f.mimeType]))
         workshopMedia = edition.workshopIds.filter(id => answerMediaMimeTypes[id]).map(mediaId => ({
             mediaId, isVideo: answerMediaMimeTypes[mediaId].startsWith('video/'),
         }))
-        captionedMediaIds = transcripts.filter(t => validCues(t.segments).length).map(t => t.mediaId)
     }
 
-    const locationText = formatLocation(artisan.country, artisan.region, await getLocale()) || null
+    const locale = await getLocale()
+    const locationText = formatLocation(artisan.country, artisan.region, locale) || null
+
+    // What the artisan wrote, in the visitor's language when a machine
+    // translation exists; missing ones are queued and the original is shown.
+    const translate = artisan.autoTranslate && !artisan.deletedAt
+    const profileText = await translationsFor(
+        'Artisan',
+        artisan.id,
+        artisanSources(artisan),
+        locale,
+        translate,
+    )
+    let storyText: Record<string, DisplayTranslation> = {}
+    if (edition)
+        storyText = await translationsFor(
+            'CraftStory',
+            edition.storyId,
+            storySources(edition),
+            locale,
+            translate,
+        )
+    // Captions as spoken, plus the visitor's language once it is translated.
+    let captionTracks: Record<string, CaptionTracks> = {}
+    if (edition)
+        captionTracks = await captionTracksFor(
+            [...edition.mediaIds, ...(publicFilmId ? [publicFilmId] : [])],
+            locale,
+            translate,
+        )
+    const firstSource = (t: Record<string, DisplayTranslation>) =>
+        Object.values(t)[0]?.sourceLang ?? null
 
     const socials = [
         artisan.socialInstagram && {
@@ -261,7 +319,7 @@ export default async function ArtisanPublicProfilePage({ params }: PageProps) {
     }[]
 
     return (
-        <>
+        <TranslationScope>
             {/* Admin moderation sits above the profile rather than in a separate
                 console, so acting on an artisan happens where the admin found
                 them. Nobody else can see this, and for a removed artisan this
@@ -274,6 +332,18 @@ export default async function ArtisanPublicProfilePage({ params }: PageProps) {
                         isRemoved={Boolean(artisan.deletedAt)}
                     />
                 </div>
+            )}
+
+            {isOwner && !ownerView && <OwnerPreviewBar slug={artisan.slug} />}
+
+            {progress && (
+                <OwnerPanel
+                    progress={progress}
+                    firstName={artisan.firstName}
+                    slug={artisan.slug}
+                    profileUrl={`${siteBaseUrl()}/artisans/${artisan.slug}`}
+                    welcome={query.welcome === '1'}
+                />
             )}
 
             {/* ── Hero: cover band + overlapping portrait ── */}
@@ -339,7 +409,10 @@ export default async function ArtisanPublicProfilePage({ params }: PageProps) {
                                             className="h-4 w-4"
                                             style={{ color: 'var(--sc-accent)' }}
                                         />
-                                        {artisan.learningSource}
+                                        <TranslatedText
+                                            original={artisan.learningSource}
+                                            translation={profileText.learningSource}
+                                        />
                                     </span>
                                 )}
                                 {locationText && (
@@ -362,11 +435,25 @@ export default async function ArtisanPublicProfilePage({ params }: PageProps) {
                 <div className="sc-split">
                     {/* Main story column */}
                     <div className="flex flex-col gap-12">
-                        {artisan.bio && (
-                            <p dir="auto" className="sc-lead whitespace-pre-line">
-                                {artisan.bio}
-                            </p>
+                        {artisan.bio ? (
+                            <TranslatedText
+                                as="p"
+                                className="sc-lead whitespace-pre-line"
+                                original={artisan.bio}
+                                translation={profileText.bio}
+                            />
+                        ) : (
+                            progress && <OwnerGapPrompt stepKey="bio" progress={progress} />
                         )}
+
+                        {!edition && progress && (
+                            <OwnerGapPrompt stepKey="story" progress={progress} />
+                        )}
+                        <TranslationToggle
+                            className="-mt-9"
+                            active={Object.keys(profileText).length > 0}
+                            sourceLang={firstSource(profileText)}
+                        />
 
                         {story && edition && (
                             <section id="craft-story" className="scroll-mt-24 space-y-7">
@@ -374,16 +461,30 @@ export default async function ArtisanPublicProfilePage({ params }: PageProps) {
                                     <p className="sc-eyebrow mb-2">{tStory('publicHeading')}</p>
                                     <h2 className="sc-h2">{tStory('publicTitle')}</h2>
                                 </div>
-                                {edition.summaryText?.trim() && <p dir="auto" className="sc-lead whitespace-pre-line">{edition.summaryText}</p>}
+                                <TranslationToggle
+                                    active={Object.keys(storyText).length > 0}
+                                    sourceLang={firstSource(storyText)}
+                                />
+                                {edition.summaryText?.trim() && (
+                                    <TranslatedText
+                                        as="p"
+                                        className="sc-lead whitespace-pre-line"
+                                        original={edition.summaryText}
+                                        translation={storyText.summaryText}
+                                    />
+                                )}
                                 {publicFilmId && <StoryFilmHero outputMediaId={publicFilmId}
-                                    hasCaptions={captionedMediaIds.includes(publicFilmId)}
+                                    captions={captionTracks[publicFilmId]}
                                     chapters={readChapterMarks(edition.filmChapters)} />}
-                                <CraftStoryDisplay story={story} workshop={workshopMedia}
-                                    answerMediaMimeTypes={answerMediaMimeTypes} captionedMediaIds={captionedMediaIds} />
+                                <CraftStoryDisplay story={story} workshop={workshopMedia} translations={storyText}
+                                    answerMediaMimeTypes={answerMediaMimeTypes} captionTracks={captionTracks} />
                             </section>
                         )}
 
                         {/* Crafts */}
+                        {crafts.length === 0 && progress && (
+                            <OwnerGapPrompt stepKey="craft" progress={progress} />
+                        )}
                         {crafts.length > 0 && (
                             <div>
                                 <SectionHeader title={t('crafts')} className="mb-6" />
@@ -419,15 +520,13 @@ export default async function ArtisanPublicProfilePage({ params }: PageProps) {
                         {/* Gallery (masonry) */}
                         {galleryImages.length > 0 && (
                             <div>
-                                {/* This page is read-only for everyone, including its
-                                    owner, so an artisan looking at their own gallery has
-                                    nothing to press. Point them at the page where they
-                                    can actually remove or hide an item. */}
+                                {/* Point the owner at the page where they can actually
+                                    remove or hide an item. */}
                                 <SectionHeader
                                     title={t('gallery')}
                                     className="mb-6"
                                     action={
-                                        isOwner ? (
+                                        ownerView ? (
                                             <Link
                                                 href="/media-gallery"
                                                 className="text-sm font-medium"
@@ -447,7 +546,9 @@ export default async function ArtisanPublicProfilePage({ params }: PageProps) {
                         )}
                     </div>
 
-                    {/* Rail: Connect + Communities + hashtags */}
+                    {/* Rail: Connect + Communities + hashtags. The owner's printable
+                        QR lives in their panel above, so it is never shown twice
+                        and drops out with the rest of their tools in preview. */}
                     <aside className="sc-sticky flex flex-col gap-6">
                         {socials.length > 0 && (
                             <div className="sc-card p-5">
@@ -515,6 +616,6 @@ export default async function ArtisanPublicProfilePage({ params }: PageProps) {
                     </aside>
                 </div>
             </div>
-        </>
+        </TranslationScope>
     )
 }

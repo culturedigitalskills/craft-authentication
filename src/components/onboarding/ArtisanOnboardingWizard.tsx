@@ -291,7 +291,7 @@ export function ArtisanOnboardingWizard({ ownerId }: { ownerId: string }) {
     if (createdSlug) return <Container><div className="mx-auto my-12 max-w-xl space-y-5 rounded-2xl border p-8">
         <h1 className="text-2xl font-semibold">{studio('profileReady')}</h1><p>{stories('startBody')}</p>
         <div className="flex flex-wrap gap-3"><Button onClick={() => router.push('/onboarding/story')}>{studio('firstScene')}</Button>
-            <Button variant="outline" onClick={() => router.push('/artisans/' + createdSlug)}>{makers('viewProfile')}</Button></div>
+            <Button variant="outline" onClick={() => router.push('/artisans/' + createdSlug + '?welcome=1')}>{makers('viewProfile')}</Button></div>
     </div></Container>
     return (
         <Container>

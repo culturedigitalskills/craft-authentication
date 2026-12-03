@@ -16,6 +16,8 @@
     "login": "Accedi",
     "logout": "Esci",
     "profile": "Profilo",
+    "myPage": "La mia pagina",
+    "editProfile": "Modifica profilo",
     "myitems": "I miei prodotti artigianali",
     "mygroups": "Le mie comunità",
     "createGroup": "Aggiungi una comunità",
@@ -113,7 +115,7 @@
         },
         {
           "title": "Guarda la storia",
-          "body": "Molti artigiani registrano un breve video sul proprio mestiere: dove lo hanno imparato, cosa significa per loro e come nasce una creazione. I sottotitoli in inglese vengono generati automaticamente, qualunque sia la lingua parlata."
+          "body": "Molti artigiani registrano un breve video sul proprio mestiere: dove lo hanno imparato, cosa significa per loro e come nasce una creazione. I sottotitoli mantengono le loro parole, nella loro lingua, e vengono tradotti automaticamente per ogni visitatore."
         },
         {
           "title": "Controlla la credenziale",
@@ -209,21 +211,21 @@
       "automatic": "Alterna le immagini del laboratorio",
       "shot": "Immagine del laboratorio {n}",
       "captions": "Modifica i sottotitoli",
-      "captionHint": "Inserisci le parole esatte in inglese, una breve riga per sottotitolo. Verifica i tempi stimati nel film.",
+      "captionHint": "Inserisci le parole esatte nella lingua in cui hai parlato, una breve riga per sottotitolo. Verifica i tempi stimati nel film.",
       "filmHint": "La tua voce e le immagini diventano un breve film. Puoi pubblicare la pagina durante la creazione del film.",
       "featureAfter": "Guarda il film, poi scegli se mostrarlo sulla pagina pubblicata.",
       "featureFailed": "Impossibile aggiornare il film. Ricarica e controlla la versione attuale.",
       "reload": "Scarta le mie modifiche locali e ricarica"
     },
-    "captionsLabel": "Inglese",
+    "captionsLabel": "Sottotitoli",
     "captions": {
-      "processing": "Generazione dei sottotitoli in inglese…",
-      "ready": "Sottotitoli in inglese pronti",
+      "processing": "Generazione dei sottotitoli…",
+      "ready": "Sottotitoli pronti",
       "failed": "Impossibile generare i sottotitoli per questa registrazione",
       "someProcessing": "I sottotitoli vengono generati in background. Puoi pubblicare subito: appariranno automaticamente nella storia quando saranno pronti.",
       "someFailed": "Impossibile generare i sottotitoli per alcune registrazioni.",
       "retry": "Riprova",
-      "disclosure": "Per i sottotitoli in inglese, Groq negli Stati Uniti riceve l’audio delle registrazioni della storia e del filmato caricato ancora da sottotitolare. Puoi pubblicare senza sottotitoli.",
+      "disclosure": "Quando pubblichi, le tue registrazioni e il tuo filmato ricevono automaticamente i sottotitoli: Groq negli Stati Uniti riceve il loro audio. I sottotitoli mantengono le tue parole, nella tua lingua, e vengono tradotti automaticamente per i visitatori. Puoi disattivarlo nelle impostazioni dell’account o richiedere ora i sottotitoli per controllarli prima di pubblicare.",
       "request": "Invia l’audio a Groq per i sottotitoli",
       "requestError": "La richiesta non è riuscita. Riprova."
     },
@@ -277,7 +279,7 @@
       "formatVideo": "Registrazione video",
       "encouragement": "Rispondi con parole tue, come se raccontassi la tua storia a una persona che vuole conoscere il tuo mestiere.",
       "alreadyHaveFilmTitle": "Hai già un tuo video?",
-      "alreadyHaveFilmBody": "Puoi richiedere i sottotitoli in inglese durante la revisione."
+      "alreadyHaveFilmBody": "Puoi richiedere i sottotitoli durante la revisione."
     },
     "step1": {
       "title": "Parlaci di te",
@@ -363,7 +365,7 @@
       "uploadOwn": "Carica il mio video",
       "uploadReplace": "Sostituisci con il mio video",
       "uploadProgress": "Caricamento: {percent}%",
-      "uploadHint": "Puoi richiedere i sottotitoli in inglese durante la revisione.",
+      "uploadHint": "Puoi richiedere i sottotitoli durante la revisione.",
       "uploadedBadge": "Questo è il tuo video, caricato da te.",
       "generateInstead": "Crea invece un video dalle mie risposte",
       "uploadFailed": "Impossibile salvare il video. Riprova.",
@@ -485,7 +487,8 @@
       "guidance": "Stampalo e allegalo alle tue creazioni. Chi lo scansiona accederà al tuo profilo pubblico e alla tua storia.",
       "download": "Scarica immagine",
       "copyLink": "Copia link",
-      "linkCopied": "Copiato!"
+      "linkCopied": "Copiato!",
+      "onlyYou": "Solo tu vedi questa scheda. Chi visita il tuo profilo non la vede."
     },
     "suggestedCountries": "Suggeriti",
     "allCountries": "Tutti i paesi",
@@ -532,6 +535,89 @@
       "cancel": "Annulla",
       "failed": "Operazione non riuscita. Riprova.",
       "manageMedia": "Gestisci le sue foto e i video"
+    }
+  },
+  "ownerPage": {
+    "eyebrow": "La tua pagina",
+    "welcomeBack": "Bentornato, {name}!",
+    "title": "Fai brillare la tua pagina",
+    "onlyYou": "Solo tu vedi questo pannello. I visitatori vedono la tua pagina qui sotto senza di esso.",
+    "onlyYouSeeThis": "Solo tu puoi vederlo.",
+    "completeTitle": "La tua pagina è completa",
+    "completeBody": "Ottimo lavoro. Tienila aggiornata aggiungendo i tuoi pezzi più recenti.",
+    "progress": "{done} passaggi su {total} completati",
+    "nextUp": "Prossimo passo",
+    "showSteps": "Vedi tutti i passaggi",
+    "hideSteps": "Nascondi passaggi",
+    "done": "fatto",
+    "editProfile": "Modifica profilo",
+    "preview": "Vedi come visitatore",
+    "showQr": "Il mio codice QR",
+    "hideQr": "Nascondi codice QR",
+    "previewing": "Stai vedendo la tua pagina esattamente come la vedono i visitatori.",
+    "backToPage": "Torna alla mia pagina",
+    "viewMyPage": "Vedi la mia pagina",
+    "steps": {
+      "story": {
+        "title": "Racconta la tua storia artigiana",
+        "body": "I visitatori si legano alla persona dietro l’opera. La tua storia è il cuore della tua pagina.",
+        "cta": "Inizia la tua storia"
+      },
+      "storyDraft": {
+        "title": "Completa la tua storia artigiana",
+        "body": "Sei al passaggio {step} di {total}. Riprendi da dove avevi lasciato.",
+        "cta": "Continua la tua storia"
+      },
+      "craft": {
+        "title": "Aggiungi il tuo primo prodotto artigianale",
+        "body": "Mostra ciò che crei. Ogni prodotto ha la sua pagina e il suo codice QR.",
+        "cta": "Aggiungi un prodotto"
+      },
+      "photo": {
+        "title": "Aggiungi una foto profilo",
+        "body": "Un volto amichevole aiuta le persone a ricordarti e a fidarsi di te.",
+        "cta": "Aggiungi foto"
+      },
+      "bio": {
+        "title": "Scrivi una breve presentazione",
+        "body": "Qualche frase su chi sei e cosa crei.",
+        "cta": "Scrivi presentazione"
+      },
+      "location": {
+        "title": "Indica dove lavori",
+        "body": "Fai sapere da dove viene il tuo mestiere.",
+        "cta": "Aggiungi luogo"
+      },
+      "experience": {
+        "title": "Condividi la tua esperienza",
+        "body": "Da quanto tempo pratichi il tuo mestiere e chi te lo ha insegnato.",
+        "cta": "Aggiungi esperienza"
+      },
+      "cover": {
+        "title": "Aggiungi una foto di copertina",
+        "body": "Un’ampia foto del tuo laboratorio o dei tuoi materiali crea l’atmosfera.",
+        "cta": "Aggiungi copertina"
+      }
+    }
+  },
+  "contentTranslation": {
+    "translatedFrom": "Tradotto automaticamente da: {language}",
+    "translated": "Tradotto automaticamente",
+    "originalIn": "Originale in {language}",
+    "original": "Originale",
+    "showOriginal": "Mostra originale",
+    "showTranslation": "Mostra traduzione",
+    "setting": {
+      "title": "Traduzione e sottotitoli automatici",
+      "body": "Quando pubblichi, la tua presentazione, i tuoi prodotti artigianali e la tua storia vengono tradotti automaticamente così i visitatori possono leggerli nella propria lingua, e le tue registrazioni ricevono sottotitoli nella lingua che parli. Le tue parole originali restano sempre conservate e a un clic di distanza.",
+      "label": "Traduci e sottotitola automaticamente ciò che pubblico",
+      "offNote": "Disattivandola, i tuoi testi e le tue registrazioni pubblicati non vengono più inviati e le traduzioni già fatte vengono rimosse.",
+      "failed": "Non ha funzionato. Riprova."
+    },
+    "captionTrack": {
+      "original": "{language} (originale)",
+      "originalUnknown": "Originale",
+      "translated": "{language} (traduzione automatica)"
     }
   },
   "crafts": {

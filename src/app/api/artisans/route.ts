@@ -5,6 +5,7 @@ import { handleValidationError, errorResponse } from '@/lib/validations/types'
 import { ZodError } from 'zod'
 import { requireActiveArtisan } from '@/lib/auth-guard'
 import { generateUniqueSlug } from '@/lib/slug'
+import { scheduleTranslation } from '@/lib/translation/service'
 
 export async function GET(request: NextRequest) {
     try {
@@ -109,6 +110,7 @@ export async function POST(request: NextRequest) {
             },
         })
 
+        scheduleTranslation('Artisan', artisan.id)
         return NextResponse.json(artisan, { status: 201 })
     } catch (error) {
         if (error instanceof ZodError) {

@@ -14,6 +14,8 @@
     "login": "Anmelden",
     "logout": "Abmelden",
     "profile": "Profil",
+    "myPage": "Meine Seite",
+    "editProfile": "Profil bearbeiten",
     "myitems": "Meine handgefertigten Produkte",
     "mygroups": "Meine Gemeinschaften",
     "addcraft": "Neues handgefertigtes Produkt hinzufügen",
@@ -113,7 +115,7 @@
         },
         {
           "title": "Sieh die Geschichte",
-          "body": "Viele Handwerkerinnen und Handwerker nehmen einen kurzen Film auf: wo sie das Handwerk gelernt haben, was es ihnen bedeutet und wie ein Stück entsteht. Englische Untertitel entstehen automatisch, egal welche Sprache gesprochen wird."
+          "body": "Viele Handwerkerinnen und Handwerker nehmen einen kurzen Film auf: wo sie das Handwerk gelernt haben, was es ihnen bedeutet und wie ein Stück entsteht. Untertitel behalten ihre eigenen Worte in ihrer Sprache und werden für alle Besucher maschinell übersetzt."
         },
         {
           "title": "Prüfe die Signatur",
@@ -209,21 +211,21 @@
       "automatic": "Werkstattbilder mischen",
       "shot": "Werkstattmotiv {n}",
       "captions": "Filmuntertitel bearbeiten",
-      "captionHint": "Gib den genauen Wortlaut auf Englisch ein, eine kurze Zeile pro Untertitel. Prüfe die geschätzten Zeiten im Film.",
+      "captionHint": "Gib den genauen Wortlaut in der gesprochenen Sprache ein, eine kurze Zeile pro Untertitel. Prüfe die geschätzten Zeiten im Film.",
       "filmHint": "Aus deiner Stimme und deinen Werkstattbildern entsteht ein kurzer Film. Du kannst die Seite schon während der Erstellung veröffentlichen.",
       "featureAfter": "Sieh dir den Film an und entscheide, ob er auf deiner veröffentlichten Seite erscheinen soll.",
       "featureFailed": "Der Film konnte nicht aktualisiert werden. Lade die Seite neu und prüfe den aktuellen Film.",
       "reload": "Lokale Änderungen verwerfen und neu laden"
     },
-    "captionsLabel": "Englisch",
+    "captionsLabel": "Untertitel",
     "captions": {
-      "processing": "Englische Untertitel werden erstellt…",
-      "ready": "Englische Untertitel bereit",
+      "processing": "Untertitel werden erstellt…",
+      "ready": "Untertitel bereit",
       "failed": "Für diese Aufnahme konnten keine Untertitel erstellt werden",
       "someProcessing": "Untertitel werden noch im Hintergrund erstellt – du kannst jetzt veröffentlichen, sie erscheinen automatisch in deiner Geschichte, sobald sie fertig sind.",
       "someFailed": "Für einige Aufnahmen konnten keine Untertitel erstellt werden.",
       "retry": "Erneut versuchen",
-      "disclosure": "Für englische Untertitel erhält Groq in den USA den Ton deiner Aufnahmen und deines hochgeladenen Films, soweit noch Untertitel fehlen. Du kannst ohne Untertitel veröffentlichen.",
+      "disclosure": "Wenn du veröffentlichst, erhalten deine Aufnahmen und dein Film automatisch Untertitel: Groq in den USA erhält dafür den Ton. Die Untertitel behalten deine gesprochenen Worte in deiner Sprache und werden für Besucher maschinell übersetzt. Du kannst das in den Kontoeinstellungen ausschalten oder jetzt Untertitel anfordern, um sie vor dem Veröffentlichen zu prüfen.",
       "request": "Audio für Untertitel an Groq senden",
       "requestError": "Die Anfrage ist fehlgeschlagen. Bitte erneut versuchen."
     },
@@ -275,7 +277,7 @@
       "formatVideo": "Videoaufnahme",
       "encouragement": "Bitte antworte in deinen eigenen Worten, so als würdest du deine Geschichte jemandem erzählen, der dein Handwerk verstehen möchte.",
       "alreadyHaveFilmTitle": "Hast du schon einen eigenen Film?",
-      "alreadyHaveFilmBody": "Bei der Überprüfung kannst du englische Untertitel anfordern."
+      "alreadyHaveFilmBody": "Bei der Überprüfung kannst du Untertitel anfordern."
     },
     "step1": {
       "title": "Über dich",
@@ -361,7 +363,7 @@
       "uploadOwn": "Eigenen Film hochladen",
       "uploadReplace": "Durch eigenen Film ersetzen",
       "uploadProgress": "Hochladen {percent}%",
-      "uploadHint": "Bei der Überprüfung kannst du englische Untertitel anfordern.",
+      "uploadHint": "Bei der Überprüfung kannst du Untertitel anfordern.",
       "uploadedBadge": "Das ist dein eigener Film, von dir hochgeladen.",
       "generateInstead": "Stattdessen aus meinen Antworten erstellen",
       "uploadFailed": "Der Film konnte nicht gespeichert werden. Bitte versuche es erneut.",
@@ -485,7 +487,8 @@
       "guidance": "Drucke ihn aus und bringe ihn an deiner Arbeit an. Wer ihn scannt, landet auf deinem öffentlichen Profil und deiner Geschichte.",
       "download": "Bild herunterladen",
       "copyLink": "Link kopieren",
-      "linkCopied": "Kopiert!"
+      "linkCopied": "Kopiert!",
+      "onlyYou": "Nur du siehst diese Karte. Besucher deines Profils sehen sie nicht."
     },
     "suggestedCountries": "Vorschläge",
     "allCountries": "Alle Länder",
@@ -521,6 +524,89 @@
       "cancel": "Abbrechen",
       "failed": "Das hat nicht funktioniert. Bitte versuche es erneut.",
       "manageMedia": "Fotos und Videos verwalten"
+    }
+  },
+  "ownerPage": {
+    "eyebrow": "Deine Seite",
+    "welcomeBack": "Willkommen zurück, {name}!",
+    "title": "Bring deine Seite zum Strahlen",
+    "onlyYou": "Nur du siehst diesen Bereich. Besucher sehen deine Seite unten ohne ihn.",
+    "onlyYouSeeThis": "Nur du siehst das.",
+    "completeTitle": "Deine Seite ist vollständig",
+    "completeBody": "Großartig. Halte sie aktuell, indem du deine neuesten Stücke hinzufügst.",
+    "progress": "{done} von {total} Schritten erledigt",
+    "nextUp": "Nächster Schritt",
+    "showSteps": "Alle Schritte anzeigen",
+    "hideSteps": "Schritte ausblenden",
+    "done": "erledigt",
+    "editProfile": "Profil bearbeiten",
+    "preview": "Als Besucher ansehen",
+    "showQr": "Mein QR-Code",
+    "hideQr": "QR-Code ausblenden",
+    "previewing": "Du siehst deine Seite genau so, wie Besucher sie sehen.",
+    "backToPage": "Zurück zu meiner Seite",
+    "viewMyPage": "Meine Seite ansehen",
+    "steps": {
+      "story": {
+        "title": "Erzähle deine Handwerksgeschichte",
+        "body": "Besucher wollen den Menschen hinter dem Werk kennenlernen. Deine Geschichte ist das Herz deiner Seite.",
+        "cta": "Geschichte beginnen"
+      },
+      "storyDraft": {
+        "title": "Stelle deine Handwerksgeschichte fertig",
+        "body": "Du bist bei Schritt {step} von {total}. Mach dort weiter, wo du aufgehört hast.",
+        "cta": "Geschichte fortsetzen"
+      },
+      "craft": {
+        "title": "Füge dein erstes handgefertigtes Produkt hinzu",
+        "body": "Zeig, was du herstellst. Jedes Produkt bekommt eine eigene Seite und einen QR-Code.",
+        "cta": "Produkt hinzufügen"
+      },
+      "photo": {
+        "title": "Füge ein Profilfoto hinzu",
+        "body": "Ein freundliches Gesicht schafft Vertrauen und bleibt in Erinnerung.",
+        "cta": "Foto hinzufügen"
+      },
+      "bio": {
+        "title": "Schreibe eine kurze Vorstellung",
+        "body": "Ein paar Sätze darüber, wer du bist und was du herstellst.",
+        "cta": "Vorstellung schreiben"
+      },
+      "location": {
+        "title": "Gib an, wo du arbeitest",
+        "body": "Zeig, woher dein Handwerk stammt.",
+        "cta": "Ort hinzufügen"
+      },
+      "experience": {
+        "title": "Teile deine Erfahrung",
+        "body": "Wie lange du dein Handwerk schon ausübst und wer es dir beigebracht hat.",
+        "cta": "Erfahrung hinzufügen"
+      },
+      "cover": {
+        "title": "Füge ein Titelbild hinzu",
+        "body": "Ein breites Foto deiner Werkstatt oder deiner Materialien setzt die Szene.",
+        "cta": "Titelbild hinzufügen"
+      }
+    }
+  },
+  "contentTranslation": {
+    "translatedFrom": "Maschinell übersetzt · Originalsprache: {language}",
+    "translated": "Maschinell übersetzt",
+    "originalIn": "Original · Sprache: {language}",
+    "original": "Original",
+    "showOriginal": "Original anzeigen",
+    "showTranslation": "Übersetzung anzeigen",
+    "setting": {
+      "title": "Automatische Übersetzung und Untertitel",
+      "body": "Wenn du veröffentlichst, werden deine Vorstellung, deine handgefertigten Produkte und deine Geschichte maschinell übersetzt, damit Besucher sie in ihrer Sprache lesen können, und deine Aufnahmen erhalten Untertitel in der Sprache, die du sprichst. Deine Originalworte bleiben immer erhalten und sind nur einen Klick entfernt.",
+      "label": "Was ich veröffentliche, automatisch übersetzen und untertiteln",
+      "offNote": "Wenn du das ausschaltest, werden deine veröffentlichten Texte und Aufnahmen nicht mehr gesendet und die bereits erstellten Übersetzungen entfernt.",
+      "failed": "Das hat nicht funktioniert. Bitte versuche es erneut."
+    },
+    "captionTrack": {
+      "original": "{language} (Original)",
+      "originalUnknown": "Original",
+      "translated": "{language} (maschinelle Übersetzung)"
     }
   },
   "artisans": {
