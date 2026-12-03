@@ -115,7 +115,7 @@
         },
         {
           "title": "Hikâyeyi izle",
-          "body": "Pek çok zanaatkâr işi hakkında kısa bir film kaydeder: nerede öğrendiğini, kendisi için ne anlama geldiğini, bir parçanın nasıl yapıldığını. Hangi dilde konuşurlarsa konuşsunlar, İngilizce altyazılar kendiliğinden oluşur."
+          "body": "Pek çok zanaatkâr işi hakkında kısa bir film kaydeder: nerede öğrendiğini, kendisi için ne anlama geldiğini, bir parçanın nasıl yapıldığını. Altyazılar onların kendi sözlerini kendi dillerinde korur ve her ziyaretçi için makineyle çevrilir."
         },
         {
           "title": "Belgeyi kontrol et",
@@ -211,21 +211,21 @@
       "automatic": "Atölye görsellerimi dönüşümlü göster",
       "shot": "Atölye görseli {n}",
       "captions": "Film altyazılarını düzenle",
-      "captionHint": "Sözleri İngilizce olarak, her altyazı için kısa bir satır yaz. Yaklaşık süreleri filmde kontrol et.",
+      "captionHint": "Sözleri konuştuğun dilde, her altyazı için kısa bir satır olarak tam yaz. Yaklaşık süreleri filmde kontrol et.",
       "filmHint": "Sesin ve atölye görsellerin kısa bir filme dönüşür. Film hazırlanırken sayfayı yayımlayabilirsin.",
       "featureAfter": "Filmi izle ve yayımlanan sayfanda gösterilip gösterilmeyeceğine karar ver.",
       "featureFailed": "Film güncellenemedi. Sayfayı yenileyip güncel filmi kontrol et.",
       "reload": "Yerel değişikliklerimi sil ve yeniden yükle"
     },
-    "captionsLabel": "İngilizce",
+    "captionsLabel": "Altyazılar",
     "captions": {
-      "processing": "İngilizce altyazılar oluşturuluyor…",
-      "ready": "İngilizce altyazılar hazır",
+      "processing": "Altyazılar oluşturuluyor…",
+      "ready": "Altyazılar hazır",
       "failed": "Bu kayıt için altyazı oluşturulamadı",
       "someProcessing": "Altyazılar hâlâ arka planda oluşturuluyor. Şimdi yayımlayabilirsin, hazır olduklarında hikâyende otomatik olarak görünecekler.",
       "someFailed": "Bazı kayıtlar için altyazı oluşturulamadı.",
       "retry": "Tekrar dene",
-      "disclosure": "İngilizce altyazı oluşturmak için hikâye kayıtlarınızın ve yüklediğiniz filmin henüz altyazısı olmayan kısımlarının sesi ABD’deki Groq’a gönderilir. Altyazısız da yayımlayabilirsiniz.",
+      "disclosure": "Yayımladığınızda kayıtlarınız ve filminiz otomatik olarak altyazı alır: sesleri ABD’deki Groq’a gönderilir. Altyazılar söylediğiniz sözleri kendi dilinizde korur ve ziyaretçiler için makineyle çevrilir. Bunu hesap ayarlarından kapatabilir ya da yayımlamadan önce kontrol etmek için şimdi altyazı isteyebilirsiniz.",
       "request": "Altyazı için sesi Groq’a gönder",
       "requestError": "Altyazı isteği başarısız oldu. Tekrar deneyin."
     },
@@ -279,7 +279,7 @@
       "formatVideo": "Video kaydı",
       "encouragement": "Lütfen kendi sözlerinle, zanaatını anlamak isteyen birine hikâyeni anlatır gibi cevap ver.",
       "alreadyHaveFilmTitle": "Zaten kendi filmin var mı?",
-      "alreadyHaveFilmBody": "İnceleme aşamasında İngilizce altyazı isteyebilirsiniz."
+      "alreadyHaveFilmBody": "İnceleme aşamasında altyazı isteyebilirsiniz."
     },
     "step1": {
       "title": "Kendin Hakkında",
@@ -365,7 +365,7 @@
       "uploadOwn": "Kendi filmimi yükle",
       "uploadReplace": "Kendi filmimle değiştir",
       "uploadProgress": "Yükleniyor {percent}%",
-      "uploadHint": "İnceleme aşamasında İngilizce altyazı isteyebilirsiniz.",
+      "uploadHint": "İnceleme aşamasında altyazı isteyebilirsiniz.",
       "uploadedBadge": "Bu senin kendi filmin, senin yüklediğin.",
       "generateInstead": "Bunun yerine cevaplarımdan oluştur",
       "uploadFailed": "Bu filmi kaydedemedik. Lütfen tekrar dene.",
@@ -598,6 +598,26 @@
         "body": "Atölyenin ya da malzemelerinin geniş bir fotoğrafı sahneyi hazırlar.",
         "cta": "Kapak ekle"
       }
+    }
+  },
+  "contentTranslation": {
+    "translatedFrom": "Şu dilden makine çevirisi: {language}",
+    "translated": "Makine çevirisi",
+    "originalIn": "Orijinali: {language}",
+    "original": "Orijinal",
+    "showOriginal": "Orijinali göster",
+    "showTranslation": "Çeviriyi göster",
+    "setting": {
+      "title": "Otomatik çeviri ve altyazı",
+      "body": "Yayımladığında tanıtımın, el yapımı ürünlerin ve hikâyen makine tarafından çevrilir, böylece ziyaretçiler kendi dillerinde okuyabilir; kayıtların da konuştuğun dilde altyazı alır. Orijinal sözlerin her zaman korunur ve bir tık uzaklıktadır.",
+      "label": "Yayımladıklarımı otomatik olarak çevir ve altyazıla",
+      "offNote": "Bunu kapatırsan yayımlanan metinlerin ve kayıtların artık gönderilmez ve daha önce yapılan çeviriler silinir.",
+      "failed": "Bu işe yaramadı. Lütfen tekrar dene."
+    },
+    "captionTrack": {
+      "original": "{language} (orijinal)",
+      "originalUnknown": "Orijinal",
+      "translated": "{language} (makine çevirisi)"
     }
   },
   "crafts": {

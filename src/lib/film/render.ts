@@ -301,7 +301,12 @@ async function setFilmStatus(
 async function gatherInputs(
     storyId: string,
     tmpDir: string,
-): Promise<{ inputs: FilmInputs; localPath: Map<string, string>; uploaderId: string | null } | null> {
+): Promise<{
+    inputs: FilmInputs
+    localPath: Map<string, string>
+    uploaderId: string | null
+    captionLanguage: string | null
+} | null> {
     const story = await prisma.craftStory.findUnique({
         where: { id: storyId },
         include: { artisan: { select: { firstName: true, lastName: true, slug: true, userId: true } } },
@@ -325,8 +330,9 @@ async function gatherInputs(
 
     const transcripts = await prisma.mediaTranscript.findMany({
         where: { mediaId: { in: answerMediaIds }, status: 'READY' },
-        select: { mediaId: true, segments: true },
+        select: { mediaId: true, segments: true, language: true },
     })
+    const languageById = new Map(transcripts.map(t => [t.mediaId, t.language]))
     const segmentsById = new Map(
         transcripts.map(t => [t.mediaId, validCues(t.segments)]),
     )
@@ -392,7 +398,14 @@ async function gatherInputs(
         visuals,
         templateVersion: FILM_TEMPLATE_VERSION,
     }
-    return { inputs, localPath, uploaderId: story.artisan.userId }
+    // The film's captions are the answers' captions as spoken. Record their
+    // language when every captioned answer agrees and none was replaced by
+    // the maker's own text; otherwise translation detects it from the words.
+    const used = chapters.filter(c => c.voiceMediaId && (c.segments?.length || c.captionText?.trim()))
+    const langs = new Set(used.map(c => (c.captionText?.trim() ? null : languageById.get(c.voiceMediaId!) ?? null)))
+    const captionLanguage = langs.size === 1 ? [...langs][0] : null
+
+    return { inputs, localPath, uploaderId: story.artisan.userId, captionLanguage }
 }
 
 async function renderTimeline(
@@ -551,7 +564,7 @@ export async function renderStoryFilm(storyId: string): Promise<void> {
                 data: {
                     mediaId: output.id,
                     status: 'READY',
-                    sourceLanguage: 'English',
+                    language: gathered.captionLanguage,
                     segments: plan.captionSegments as unknown as object[],
                 },
             })] : []),

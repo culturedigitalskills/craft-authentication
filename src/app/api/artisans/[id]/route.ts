@@ -6,6 +6,13 @@ import { ZodError } from 'zod'
 import { requireAuth, requireActiveArtisan } from '@/lib/auth-guard'
 import { generateUniqueSlug, rollSlugHistory } from '@/lib/slug'
 import { recordAdminAction } from '@/lib/admin-audit'
+import {
+    deleteArtisanTranslations,
+    scheduleArtisanContent,
+    scheduleTranslation,
+} from '@/lib/translation/service'
+import { deleteCaptionTranslationsOf, scheduleStoryCaptions } from '@/lib/translation/captions'
+import { captionPublishedStory } from '@/lib/transcription'
 
 export async function PUT(
     request: NextRequest,
@@ -44,6 +51,18 @@ export async function PUT(
             where: { id },
             data: updateData,
         })
+
+        // Opting out stops sending text and removes what was translated;
+        // otherwise refresh translations of whatever just changed.
+        if (validatedData.autoTranslate === false) {
+            await deleteArtisanTranslations(id)
+            await deleteCaptionTranslationsOf(artisan.userId)
+        } else if (validatedData.autoTranslate === true) {
+            await scheduleArtisanContent(id)
+            await scheduleStoryCaptions(id)
+            await captionPublishedStory(id)
+        }
+        else scheduleTranslation('Artisan', id)
 
         return NextResponse.json(updated)
     } catch (error) {

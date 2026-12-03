@@ -6,14 +6,15 @@ import { CaptionedVideo } from '@/components/shared/CaptionedVideo'
 import { ANSWER_KEYS } from '@/lib/validations/craftStory'
 import { formatDuration } from '@/lib/media-duration'
 import type { ChapterMarks } from '@/lib/film/markers'
+import type { CaptionTracks } from '@/lib/translation/captions'
 
 export function StoryFilmHero({
     outputMediaId,
-    hasCaptions,
+    captions,
     chapters,
 }: {
     outputMediaId: string
-    hasCaptions: boolean
+    captions?: CaptionTracks
     chapters: ChapterMarks
 }) {
     const t = useTranslations('craftStory')
@@ -28,13 +29,12 @@ export function StoryFilmHero({
         <div ref={player} className="space-y-3">
             <CaptionedVideo
                 src={'/api/media/' + outputMediaId}
-                captionsSrc={hasCaptions ? '/api/media/' + outputMediaId + '/subtitles' : undefined}
-                captionsLabel={t('captionsLabel')}
+                captions={captions ? { mediaId: outputMediaId, ...captions } : undefined}
                 preload="metadata"
                 className="aspect-video w-full rounded-xl bg-black"
             />
             <p className="text-sm text-muted-foreground">
-                {hasCaptions ? t('captions.ready') : t('studio.noCaptions')}
+                {captions ? t('captions.ready') : t('studio.noCaptions')}
             </p>
             {chapters.length > 0 && (
                 <nav aria-label={t('studio.chapters')} className="flex flex-wrap gap-2">

@@ -4,6 +4,26 @@ Apply `20261125000000_account_erasure` and `20261125000100_track_inflight_erasur
 
 This clears the active service. Apply the University-approved backup expiry schedule, keep backup copies beyond ordinary use, and reconcile subsequent erasures before reopening a restored backup. The temporary receipt does not identify the account and cannot serve as a backup erasure ledger. Handle external-provider deletion and downloaded copies through the existing rights-request process.
 
+## Automatic translation of artisan content
+
+Apply the Prisma migration `20261130000000_content_translation` and regenerate the client before starting the release. It adds the `ContentTranslation` table and `Artisan.autoTranslate` (default on). No existing content changes.
+
+What artisans publish (bio, "learned from", public handcrafted product details, published story summary and written answers) is machine-translated in the background into every site language and shown to visitors in their language, labelled, with the original one click away. Drafts and private products are never sent. Existing content is backfilled the first time each page is viewed. Artisans can switch it off under Account settings, which deletes their stored translations; account erasure deletes them too. Canonical URLs are unchanged.
+
+Configuration (`.env.production`):
+
+- `GROQ_API_KEY`: the existing key is reused. Without it, translation is off and pages show originals.
+- `TRANSLATION_PROVIDER`: optional. `groq` (default) or `off`. `pseudo` marks text instead of translating it, for local development and tests only, and is ignored in production.
+- `GROQ_TRANSLATE_MODEL`: optional. Defaults to `GROQ_CHAT_MODEL`, then `llama-3.3-70b-versatile`.
+
+Before release: switch on Zero Data Retention in Groq's Data Controls, and confirm the updated privacy policy text (new "Automatic translation" paragraph). See `docs/ARTISAN-CONTENT-TRANSLATION-PLAN.md`.
+
+### Captions in the language spoken
+
+Apply `20261130000100_caption_languages` with the release. It adds `MediaTranscript.language` and the `CaptionTranslation` table, and marks every existing READY caption as English (`en`), which is what the old job produced.
+
+New caption requests now use Groq's `audio/transcriptions` endpoint (same model and price) instead of `audio/translations`: captions keep the artisan's own words and record the detected language. For published media of artisans who have not opted out, the caption text is then machine-translated, cue by cue with the same timings, into every site language. Public players offer the visitor's language by default plus the original. `GET /api/media/[id]/subtitles` takes an optional `?lang=<site locale>`; without it, or with `lang=original`, it serves the original as before. Existing English captions are translated from English; an artisan can request captions again to get their original words. The suggested story summary is now drafted in the language the artisan used. Captions are now made automatically when a story is published or its film is featured, unless the artisan switched off automatic translation and captions; makers can still request captions before publishing. Existing published stories are captioned the next time they are published or when the artisan turns the setting back on.
+
 # Unreleased — language URLs, interface localization and verification
 
 ## Craft location and external captions

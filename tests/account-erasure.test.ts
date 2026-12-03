@@ -70,6 +70,20 @@ it('collects linked historical files, keeps independently used files and retries
             { mediaId: independent.id, entityType: 'Artisan', entityId: artisan.id },
         ],
     })
+    const translation = (entityId: string) => ({
+        entityType: 'Artisan',
+        entityId,
+        field: 'bio',
+        targetLang: 'tr',
+        sourceHash: 'h',
+        text: 'çeviri',
+        provider: 'pseudo',
+        model: 'pseudo',
+    })
+    const unrelatedArtisanId = randomUUID()
+    await prisma.contentTranslation.createMany({
+        data: [translation(artisan.id), translation(unrelatedArtisanId)],
+    })
     const token = (v: string, value: string) => ({
         id: randomUUID(),
         identifier: v + stamp,
@@ -88,6 +102,11 @@ it('collects linked historical files, keeps independently used files and retries
     receipts.push(result.receiptId)
     expect(result.pending).toBe(true)
     expect(await eraseAccount(user.id, session.id)).toEqual({ error: 'SESSION_EXPIRED' })
+    // Machine translations of their words go with them; nobody else's do.
+    expect(await prisma.contentTranslation.count({ where: { entityId: artisan.id } })).toBe(0)
+    expect(
+        await prisma.contentTranslation.deleteMany({ where: { entityId: unrelatedArtisanId } }),
+    ).toEqual({ count: 1 })
     expect(
         await prisma.mediaFile.findMany({
             where: { id: { in: [shared.id, independent.id] } },
