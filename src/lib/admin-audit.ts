@@ -10,9 +10,15 @@ import { prisma } from '@/lib/prisma'
  * made it. Writing is best effort: an audit entry must never be the reason a
  * moderation action fails, so a failure here is logged and swallowed.
  */
+// Craft actions are recorded against the maker's Artisan row (with the craft
+// in `detail`), so account erasure scrubs them along with the rest of the
+// maker's moderation history, and a deleted craft still has a subject.
 export type AdminAction =
     | 'artisan.remove'
     | 'artisan.restore'
+    | 'artisan.update'
+    | 'craft.update'
+    | 'craft.delete'
     | 'user.promote'
     | 'user.demote'
 

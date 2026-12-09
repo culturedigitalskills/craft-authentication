@@ -63,33 +63,20 @@ export function MediaGalleryManager({ artisanId, initialItems }: MediaGalleryMan
             // Upload and attach in parallel; failures don't block the rest.
             const results = await Promise.allSettled(
                 readyFiles.map(async (file, i) => {
-                    const outcome = await uploadWithProgress(file, (pct) => {
-                        perFilePct[i] = pct
-                        setProgress(
-                            Math.round(perFilePct.reduce((a, b) => a + b, 0) / perFilePct.length),
-                        )
-                    })
+                    const outcome = await uploadWithProgress(
+                        file,
+                        (pct) => {
+                            perFilePct[i] = pct
+                            setProgress(
+                                Math.round(perFilePct.reduce((a, b) => a + b, 0) / perFilePct.length),
+                            )
+                        },
+                        { artisanId, displayOrder: items.length + i },
+                    )
                     if (!outcome.ok) throw new Error(outcome.error || t('uploadFailed'))
-
-                    const attachRes = await fetch('/api/media/attachments', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            mediaId: outcome.media.id,
-                            entityType: 'Artisan',
-                            entityId: artisanId,
-                            attachmentType: 'GALLERY',
-                            isPublic: true,
-                            displayOrder: items.length + i,
-                        }),
-                    })
-                    if (!attachRes.ok) {
-                        const d = await attachRes.json().catch(() => ({}))
-                        throw new Error(d.error || t('uploadFailed'))
-                    }
-                    const attachment = await attachRes.json()
+                    if (!outcome.media.attachmentId) throw new Error(t('uploadFailed'))
                     return {
-                        attachmentId: attachment.id as string,
+                        attachmentId: outcome.media.attachmentId,
                         mediaId: outcome.media.id,
                         url: `/api/media/${outcome.media.id}`,
                         mimeType: outcome.media.mimeType,

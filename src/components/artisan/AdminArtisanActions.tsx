@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from '@/i8n/navigation'
 import { useTranslations } from 'next-intl'
-import { AlertCircle, Images, Loader2, ShieldAlert, Trash2, Undo2 } from 'lucide-react'
+import { AlertCircle, Images, Loader2, Pencil, ShieldAlert, Trash2, Undo2 } from 'lucide-react'
 import { Link } from '@/i8n/navigation'
 import { Button } from '@/components/ui/button'
 import {
@@ -103,7 +103,7 @@ export function AdminArtisanActions({
             {/* The other half of moderating somebody: their photos and video.
                 It opens the artisan's own gallery manager, which already
                 admits an admin on every endpoint it calls. */}
-            <p className="mt-3">
+            <p className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
                 <Link
                     href={`/admin/artisans/${artisanId}/media`}
                     className="inline-flex items-center gap-1.5 text-sm font-medium"
@@ -111,6 +111,16 @@ export function AdminArtisanActions({
                 >
                     <Images className="h-4 w-4" />
                     {t('manageMedia')}
+                </Link>
+                {/* Correcting their details: the artisan's own form, recorded
+                    in the admin activity log when saved. */}
+                <Link
+                    href={`/admin/artisans/${artisanId}/edit`}
+                    className="inline-flex items-center gap-1.5 text-sm font-medium"
+                    style={{ color: 'var(--sc-accent)' }}
+                >
+                    <Pencil className="h-4 w-4" />
+                    {t('editProfile')}
                 </Link>
             </p>
 

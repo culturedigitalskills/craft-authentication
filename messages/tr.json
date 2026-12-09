@@ -215,7 +215,8 @@
       "filmHint": "Sesin ve atölye görsellerin kısa bir filme dönüşür. Film hazırlanırken sayfayı yayımlayabilirsin.",
       "featureAfter": "Filmi izle ve yayımlanan sayfanda gösterilip gösterilmeyeceğine karar ver.",
       "featureFailed": "Film güncellenemedi. Sayfayı yenileyip güncel filmi kontrol et.",
-      "reload": "Yerel değişikliklerimi sil ve yeniden yükle"
+      "reload": "Yerel değişikliklerimi sil ve yeniden yükle",
+      "publishedDraftHint": "Herkese açık hikâyen en son yayımladığın hâliyle kalır. Burada yaptığın değişiklikler, kaldırdığın fotoğraflar ve kayıtlar da dâhil, ancak yeniden yayımladığında herkese açık sayfanda görünür."
     },
     "captionsLabel": "Altyazılar",
     "captions": {
@@ -413,6 +414,15 @@
       "total": "Yaklaşık {duration} uzunluğunda",
       "approxHint": "Altyazılar bitince süreler kesinleşir.",
       "measuring": "Her kaydın süresi hesaplanıyor..."
+    },
+    "deleteStory": {
+      "hint": "Hikâyeni silmek yanıtlarını, kayıtlarını, atölye fotoğraflarını ve filmini kaldırır; hikâye herkese açık sayfandan da kalkar. Profilin ve el yapımı ürünlerin kalır.",
+      "button": "Hikâyemi sil",
+      "confirmTitle": "Hikâyen silinsin mi?",
+      "confirmBody": "Hikâyen, herkese açık sayfan dâhil olmak üzere siteden kaldırılır. Bu işlem geri alınamaz. Galerinde veya bir el yapımı üründe de kullandığın fotoğraflar orada kalır.",
+      "confirm": "Hikâyemi sil",
+      "cancel": "Vazgeç",
+      "failed": "Hikâyen silinemedi. Lütfen tekrar dene."
     }
   },
   "profile": {
@@ -497,7 +507,11 @@
     "searchRegion": "Bölge arayın veya yazın…",
     "noRegionFound": "Bölge bulunamadı.",
     "useRegion": "“{region}” kullan",
-    "enterRegion": "Bölgenizi girin"
+    "enterRegion": "Bölgenizi girin",
+    "removePhoto": "Fotoğrafı kaldır",
+    "removeCover": "Kapağı kaldır",
+    "photoRemoveFailed": "Fotoğraf kaldırılamadı. Lütfen tekrar deneyin.",
+    "coverRemoveFailed": "Kapak fotoğrafı kaldırılamadı. Lütfen tekrar deneyin."
   },
   "artisans": {
     "title": "Zanaatkârlar",
@@ -534,7 +548,8 @@
       "confirmRemove": "Profili kaldır",
       "cancel": "İptal",
       "failed": "Bu işlem gerçekleşmedi. Lütfen tekrar deneyin.",
-      "manageMedia": "Fotoğraf ve videolarını yönet"
+      "manageMedia": "Fotoğraf ve videolarını yönet",
+      "editProfile": "Profilini düzenle"
     }
   },
   "ownerPage": {
@@ -790,7 +805,8 @@
         "isPublic": "Herkese açık, herkes görebilir",
         "isPrivate": "Özel, yalnızca sen görebilirsin"
       }
-    }
+    },
+    "deleteCraftFailed": "Bu el yapımı ürün silinemedi. Lütfen tekrar deneyin."
   },
   "groups": {
     "title": "Zanaatkâr Toplulukları",
@@ -1007,17 +1023,25 @@
     "actions": {
       "artisan": {
         "remove": "şu kişinin profilini kaldırdı:",
-        "restore": "şu kişinin profilini geri getirdi:"
+        "restore": "şu kişinin profilini geri getirdi:",
+        "update": "şu kişinin profilini düzenledi:"
       },
       "user": {
         "promote": "yönetici yaptı:",
         "demote": "şu kişinin yöneticiliğini geri aldı:"
+      },
+      "craft": {
+        "update": "şu el yapımı ürünü düzenledi:",
+        "delete": "şu el yapımı ürünü sildi:"
       }
     },
     "backToProfile": "Profile dön",
     "mediaFor": "{name} kişisinin fotoğraf ve videoları",
     "mediaHint": "Bu zanaatkârın galerisindeki her şeyi kaldırabilir veya gizleyebilirsiniz. Aynı ögeleri kendi galeri sayfasında görür.",
-    "mediaRemovedHint": "Bu profil kaldırıldı, dolayısıyla bunların hiçbiri herkese açık değil. Yine de ögeleri kalıcı olarak silebilirsiniz."
+    "mediaRemovedHint": "Bu profil kaldırıldı, dolayısıyla bunların hiçbiri herkese açık değil. Yine de ögeleri kalıcı olarak silebilirsiniz.",
+    "editProfileOf": "Profili düzenle: {name}",
+    "editProfileHint": "Site yöneticisi olarak düzenliyorsunuz. Kaydettiğinizde değişiklik yönetici etkinlik kaydına işlenir.",
+    "viewProfile": "Profili görüntüle"
   },
   "languageSelector": {
     "label": "Dili değiştir. Geçerli dil: {language}",
@@ -1271,6 +1295,8 @@
     "home": "Ana sayfaya dön",
     "hide": "Profilimi gizle",
     "hideHint": "Profiliniz, eserleriniz ve hikâyeleriniz herkese açık görünümden kaldırılır. Veriler hesabınızda kalır. Site yöneticisi profili geri yükleyebilir.",
-    "hidden": "Profiliniz gizli. Site yöneticisi profilinizi geri yükleyebilir."
+    "hidden": "Profiliniz gizli. Site yöneticisi profilinizi geri yükleyebilir.",
+    "hiddenBySelf": "Profiliniz gizli. İstediğiniz zaman yeniden görünür yapabilirsiniz.",
+    "showAgain": "Profilimi yeniden göster"
   }
 }

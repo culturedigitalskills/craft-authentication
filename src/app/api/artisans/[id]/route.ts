@@ -30,7 +30,8 @@ export async function PUT(
         if (!artisan) {
             return errorResponse('Artisan profile not found', 404)
         }
-        if (artisan.userId !== session!.user.id && session!.user.role !== 'ADMIN') {
+        const isOwner = artisan.userId === session!.user.id
+        if (!isOwner && session!.user.role !== 'ADMIN') {
             return errorResponse('Unauthorized', 403)
         }
 
@@ -64,6 +65,17 @@ export async function PUT(
         }
         else scheduleTranslation('Artisan', id)
 
+        // A site admin changing somebody else's profile leaves a record.
+        if (!isOwner) {
+            await recordAdminAction({
+                actor: { id: session!.user.id, email: session!.user.email ?? '' },
+                action: 'artisan.update',
+                entityType: 'Artisan',
+                entityId: id,
+                detail: { name: `${updated.firstName} ${updated.lastName}`.trim() },
+            })
+        }
+
         return NextResponse.json(updated)
     } catch (error) {
         if (error instanceof ZodError) {
@@ -88,9 +100,10 @@ export async function PUT(
  * the profile, via PUBLIC_CRAFT_WHERE and ACTIVE_MEMBERSHIP_WHERE, so nothing
  * public is left pointing at a profile that no longer resolves.
  *
- * Restoring is admin only. An artisan who removed themselves can no longer act
- * on the profile, and there is no database access in this deployment to undo a
- * mistake by hand, so an admin has to be able to put one back.
+ * An admin can restore any removed profile; there is no database access in
+ * this deployment to undo a mistake by hand. An artisan can restore their own
+ * profile only if they hid it themselves: a profile an admin removed is a
+ * moderation decision the artisan cannot reverse.
  */
 export async function DELETE(
     request: NextRequest,
@@ -107,14 +120,23 @@ export async function DELETE(
 
         const artisan = await prisma.artisan.findUnique({
             where: { id },
-            select: { id: true, userId: true, deletedAt: true, firstName: true, lastName: true },
+            select: {
+                id: true,
+                userId: true,
+                deletedAt: true,
+                removedByAdmin: true,
+                firstName: true,
+                lastName: true,
+            },
         })
         if (!artisan) return errorResponse('Artisan profile not found', 404)
 
         const isAdmin = session!.user.role === 'ADMIN'
         const isOwner = artisan.userId === session!.user.id
 
-        if (restore && !isAdmin) return errorResponse('Forbidden', 403)
+        if (restore && !isAdmin && !(isOwner && !artisan.removedByAdmin)) {
+            return errorResponse('Forbidden', 403)
+        }
         if (!restore && !isOwner && !isAdmin) return errorResponse('Forbidden', 403)
 
         // Idempotent: asking for the state a profile is already in is not an
@@ -125,7 +147,11 @@ export async function DELETE(
 
         const updated = await prisma.artisan.update({
             where: { id },
-            data: { deletedAt: restore ? null : new Date() },
+            data: {
+                deletedAt: restore ? null : new Date(),
+                // Admins hiding their own maker profile are acting as makers.
+                removedByAdmin: !restore && isAdmin && !isOwner,
+            },
             select: { id: true, deletedAt: true },
         })
 

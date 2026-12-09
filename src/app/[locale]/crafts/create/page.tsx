@@ -18,15 +18,18 @@ export default async function CraftCreatePage({
         return redirect({ href: '/login', locale: await getLocale() })
     }
 
-    // Crafts belong to an artisan profile, so send anyone without one to
-    // onboarding rather than letting them fill in the whole wizard and hit a
-    // 409 at the end.
-    const artisan = await prisma.artisan.findUnique({
-        where: { userId: session.user.id },
-        select: { id: true },
-    })
-    if (!artisan) {
-        return redirect({ href: '/onboarding/artisan', locale: await getLocale() })
+    // A new craft belongs to the caller's artisan profile, so send anyone
+    // without one to onboarding rather than letting them fill in the whole
+    // wizard and hit a 409 at the end. Editing is different: the craft already
+    // has its maker, and a site admin acting on it need not be a maker at all.
+    if (!id) {
+        const artisan = await prisma.artisan.findUnique({
+            where: { userId: session.user.id },
+            select: { id: true },
+        })
+        if (!artisan) {
+            return redirect({ href: '/onboarding/artisan', locale: await getLocale() })
+        }
     }
 
     let craft = null

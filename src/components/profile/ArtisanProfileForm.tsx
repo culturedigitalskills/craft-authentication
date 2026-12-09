@@ -57,7 +57,15 @@ interface ArtisanProfileFormProps {
     artisan: Artisan
     photoUrl: string | null
     coverUrl: string | null
+    photoAttachmentId?: string | null
+    coverAttachmentId?: string | null
     myGroups?: MyGroup[]
+    /**
+     * Set when a site admin is editing somebody else's profile. The form then
+     * speaks about the maker rather than to them; group membership stays the
+     * maker's own business and is not offered.
+     */
+    adminEditingName?: string
 }
 
 // Sections carry ids so the owner's page can send an artisan straight to the
@@ -73,10 +81,15 @@ export function ArtisanProfileForm({
     artisan,
     photoUrl,
     coverUrl,
+    photoAttachmentId = null,
+    coverAttachmentId = null,
     myGroups = [],
+    adminEditingName,
 }: ArtisanProfileFormProps) {
     const t = useTranslations('profile')
     const tOwner = useTranslations('ownerPage')
+    const tAdmin = useTranslations('admin')
+    const isAdminEdit = adminEditingName !== undefined
     const router = useRouter()
     const publicHref = `/artisans/${artisan.slug}`
     const [isSubmitting, setIsSubmitting] = useState(false)
@@ -120,22 +133,26 @@ export function ArtisanProfileForm({
             }
         }
 
+        // Every field is sent, with null for one the artisan emptied. Leaving
+        // an empty field out told the server to keep the old value, so a bio,
+        // website or social link could be changed but never removed.
+        const handle = (value: string) => value.trim().replace(/^@/, '') || null
         const data: Record<string, unknown> = {
             firstName,
             lastName,
+            bio: bio.trim() ? bio : null,
+            yearsOfExperience: yearsOfExperience ? parseInt(yearsOfExperience, 10) : null,
+            learningSource: learningSource.trim() ? learningSource : null,
+            country: country || null,
+            region: region || null,
+            socialInstagram: handle(socialInstagram),
+            socialFacebook: handle(socialFacebook),
+            socialTwitter: handle(socialTwitter),
+            socialTiktok: handle(socialTiktok),
+            socialYoutube: handle(socialYoutube),
+            website: normalizedWebsite || null,
+            hashtags,
         }
-        if (bio) data.bio = bio
-        if (yearsOfExperience) data.yearsOfExperience = parseInt(yearsOfExperience, 10)
-        if (learningSource) data.learningSource = learningSource
-        if (country) data.country = country
-        if (region) data.region = region
-        if (socialInstagram) data.socialInstagram = socialInstagram.replace(/^@/, '')
-        if (socialFacebook) data.socialFacebook = socialFacebook.replace(/^@/, '')
-        if (socialTwitter) data.socialTwitter = socialTwitter.replace(/^@/, '')
-        if (socialTiktok) data.socialTiktok = socialTiktok.replace(/^@/, '')
-        if (socialYoutube) data.socialYoutube = socialYoutube.replace(/^@/, '')
-        if (normalizedWebsite) data.website = normalizedWebsite
-        data.hashtags = hashtags
 
         try {
             const res = await fetch(`/api/artisans/${artisan.id}`, {
@@ -189,17 +206,19 @@ export function ArtisanProfileForm({
                         <div className="flex items-center gap-3">
                             <Link
                                 href={publicHref}
-                                aria-label={tOwner('backToPage')}
+                                aria-label={isAdminEdit ? tAdmin('backToProfile') : tOwner('backToPage')}
                                 className="rounded-md p-2 text-primary-foreground/70 transition-colors hover:bg-white/10 hover:text-primary-foreground"
                             >
                                 <ArrowLeft className="h-5 w-5" />
                             </Link>
                             <div>
                                 <h1 className="text-start text-2xl font-bold tracking-tight text-primary-foreground">
-                                    {t('editTitle')}
+                                    {isAdminEdit
+                                        ? tAdmin('editProfileOf', { name: adminEditingName })
+                                        : t('editTitle')}
                                 </h1>
                                 <p className="text-start text-sm text-primary-foreground/70">
-                                    {t('editHelper')}
+                                    {isAdminEdit ? tAdmin('editProfileHint') : t('editHelper')}
                                 </p>
                             </div>
                         </div>
@@ -208,7 +227,7 @@ export function ArtisanProfileForm({
                             className="inline-flex items-center gap-1.5 rounded-md bg-white/10 px-3 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-white/20"
                         >
                             <ExternalLink className="h-4 w-4" />
-                            {tOwner('viewMyPage')}
+                            {isAdminEdit ? tAdmin('viewProfile') : tOwner('viewMyPage')}
                         </Link>
                     </div>
                 </div>
@@ -235,12 +254,16 @@ export function ArtisanProfileForm({
                                 <CoverPhotoUpload
                                     artisanId={artisan.id}
                                     currentCoverUrl={coverUrl}
+                                    currentAttachmentId={coverAttachmentId}
                                     onCoverUploaded={() => router.refresh()}
+                                    onCoverRemoved={() => router.refresh()}
                                 />
                                 <ProfilePhotoUpload
                                     artisanId={artisan.id}
                                     currentPhotoUrl={photoUrl}
+                                    currentAttachmentId={photoAttachmentId}
                                     onPhotoUploaded={() => router.refresh()}
+                                    onPhotoRemoved={() => router.refresh()}
                                 />
                             </div>
                         </div>
@@ -501,7 +524,7 @@ export function ArtisanProfileForm({
             </Card>
 
             {/* ── My groups: leaving a group is an account action, kept with the editor ── */}
-            {groups.length > 0 && (
+            {groups.length > 0 && !isAdminEdit && (
                 <section id="groups" className="mt-8 scroll-mt-24">
                     <h2 className="mb-4 text-xs font-semibold uppercase tracking-widest text-warm">
                         {t('myGroups')}

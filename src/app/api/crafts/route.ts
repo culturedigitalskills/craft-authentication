@@ -87,7 +87,7 @@ export async function POST(request: NextRequest) {
         if (!artisan) return errorResponse('Artisan profile required', 409)
 
         const mediaIds = input.mediaIds ?? []
-        const unowned = await findUnownedMedia(mediaIds, session!.user.id)
+        const unowned = await findUnownedMedia(mediaIds, session!.user.id, artisan.id)
         if (unowned.length > 0) {
             return errorResponse('You do not own one or more of the referenced media files', 403)
         }

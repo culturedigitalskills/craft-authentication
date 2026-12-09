@@ -4,7 +4,7 @@ import { useTranslations as useInterfaceTranslations } from 'next-intl'
 import { useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import Image from 'next/image'
-import { ImagePlus, Loader2 } from 'lucide-react'
+import { ImagePlus, Loader2, Trash2 } from 'lucide-react'
 import { MAX_IMAGE_MB, prepareFileForUpload } from '@/lib/media-limits'
 import { uploadWithProgress } from '@/lib/upload'
 
@@ -12,12 +12,17 @@ interface CoverPhotoUploadProps {
     artisanId: string | null
     currentCoverUrl: string | null
     onCoverUploaded: (mediaFileId: string) => void
+    /** The attachment now shown. When given, the image can be removed. */
+    currentAttachmentId?: string | null
+    onCoverRemoved?: () => void
 }
 
 export function CoverPhotoUpload({
     artisanId,
     currentCoverUrl,
     onCoverUploaded,
+    currentAttachmentId = null,
+    onCoverRemoved,
 }: CoverPhotoUploadProps) {
     const tui = useInterfaceTranslations('interface')
 
@@ -27,6 +32,28 @@ export function CoverPhotoUpload({
     const [progress, setProgress] = useState(0)
     const [previewUrl, setPreviewUrl] = useState<string | null>(currentCoverUrl)
     const [error, setError] = useState<string | null>(null)
+    const [attachmentId, setAttachmentId] = useState<string | null>(currentAttachmentId)
+    const [isRemoving, setIsRemoving] = useState(false)
+
+    // Detach rather than delete the file: the same image may also be in the
+    // gallery or on a craft, and the server removes the file only once nothing
+    // else uses it.
+    async function handleRemove() {
+        if (!attachmentId) return
+        setError(null)
+        setIsRemoving(true)
+        try {
+            const res = await fetch(`/api/media/attachments/${attachmentId}`, { method: 'DELETE' })
+            if (!res.ok) throw new Error('Remove failed')
+            setAttachmentId(null)
+            setPreviewUrl(null)
+            onCoverRemoved?.()
+        } catch {
+            setError(t('coverRemoveFailed'))
+        } finally {
+            setIsRemoving(false)
+        }
+    }
 
     async function handleFileSelect(e: React.ChangeEvent<HTMLInputElement>) {
         const selected = e.target.files?.[0]
@@ -74,6 +101,8 @@ export function CoverPhotoUpload({
                     const attachError = await attachRes.json().catch(() => ({}))
                     throw new Error(attachError.error || tui('attachmentFailed'))
                 }
+                const attachment = await attachRes.json().catch(() => null)
+                setAttachmentId(attachment?.id ?? null)
             }
 
             onCoverUploaded(mediaFile.id)
@@ -92,7 +121,7 @@ export function CoverPhotoUpload({
             <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                disabled={isUploading}
+                disabled={isUploading || isRemoving}
                 className="group relative h-40 w-full overflow-hidden rounded-lg border-2 border-dashed border-muted-foreground/30 bg-muted/30 transition-all hover:border-primary/40 hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             >
                 {previewUrl ? (
@@ -139,6 +168,23 @@ export function CoverPhotoUpload({
             <p className="mt-2 text-xs text-muted-foreground">
                 {t('imageLimitHint', { max: MAX_IMAGE_MB })}
             </p>
+            {attachmentId && previewUrl && !isUploading && (
+                <div className="mt-2">
+                    <button
+                        type="button"
+                        onClick={() => void handleRemove()}
+                        disabled={isRemoving}
+                        className="inline-flex items-center gap-1.5 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline disabled:opacity-50"
+                    >
+                        {isRemoving ? (
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                            <Trash2 className="h-4 w-4" />
+                        )}
+                        {t('removeCover')}
+                    </button>
+                </div>
+            )}
             {error && <p className="mt-2 text-sm text-red-600 dark:text-red-400">{error}</p>}
         </div>
     )

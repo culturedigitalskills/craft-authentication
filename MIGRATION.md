@@ -1,3 +1,12 @@
+## Editing and removing content
+
+Apply `20261209000100_artisan_removed_by_admin`, then regenerate the Prisma client, before starting the release.
+
+- Legacy files retain their recorded uploader, including an unknown uploader. Makers can keep existing product photos and reuse photos from their own gallery. Attachment history alone cannot establish who uploaded a shared file.
+- The migration adds `Artisan.removedByAdmin`. An artisan can now show a profile they hid themselves; one an admin removed still needs an admin. Profiles already hidden when the migration runs are marked as admin-removed, because nothing recorded who hid them, so they keep today's rule.
+
+No configuration changes.
+
 ## Permanent account deletion
 
 Apply `20261125000000_account_erasure` and `20261125000100_track_inflight_erasure` and regenerate the Prisma client before starting the release. The app drains pending object removals on startup and each minute. A cleanup failure keeps the task queued. Monitor recurring cleanup errors and the oldest pending task. The worker uses the stored bucket and key. Keep historic buckets accessible to it. Uploads now bypass the Next image optimiser. If the deployment persists an older image-optimiser cache or uses a separate CDN, purge cached upload variants during rollout and configure the CDN to honour media revalidation.
