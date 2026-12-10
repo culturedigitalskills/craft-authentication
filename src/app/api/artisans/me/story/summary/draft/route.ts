@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { requireActiveArtisan } from '@/lib/auth-guard'
+import { storyEndpoint } from '@/lib/story-editor'
 import { errorResponse } from '@/lib/validations/types'
 import { summaryDraftLimiter } from '@/lib/rate-limiter'
 import { ANSWER_KEYS } from '@/lib/validations/craftStory'
@@ -26,12 +26,11 @@ function clip(text: string): string {
     return text.length > MAX_BLOCK_CHARS ? `${text.slice(0, MAX_BLOCK_CHARS)}…` : text
 }
 
-export async function POST() {
-    const { session, unauthorized } = await requireActiveArtisan()
-    if (unauthorized) return unauthorized
+export const POST = storyEndpoint('story.suggestSummary', async (request, session, ownerUserId) => {
 
+    if (ownerUserId !== session.user.id) return errorResponse("Only the maker can request external summary drafting", 403)
     try {
-        await summaryDraftLimiter.consume(`user:${session!.user.id}`, 1)
+        await summaryDraftLimiter.consume(`user:${session.user.id}`, 1)
     } catch {
         return errorResponse('Too many summary requests. Please try again later.', 429)
     }
@@ -41,7 +40,7 @@ export async function POST() {
         if (!apiKey) return errorResponse('Summary drafting is not configured', 503)
 
         const artisan = await prisma.artisan.findUnique({
-            where: { userId: session!.user.id },
+            where: { userId: ownerUserId },
             select: { id: true },
         })
         if (!artisan) return errorResponse('Artisan profile required', 409)
@@ -122,4 +121,4 @@ export async function POST() {
         console.error('Error drafting story summary:', error)
         return errorResponse('Failed to draft summary', 500)
     }
-}
+})

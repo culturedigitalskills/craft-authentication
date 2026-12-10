@@ -220,10 +220,10 @@ export async function findUnownedMedia(
     const allowed = new Set(Array.isArray(userIds) ? userIds : [userIds])
     const files = await prisma.mediaFile.findMany({
         where: { id: { in: ids } },
-        select: { id: true, uploaderId: true },
+        select: { id: true, uploaderId: true, managedForUserId: true },
     })
     const owned = new Set(
-        files.filter(f => f.uploaderId !== null && allowed.has(f.uploaderId)).map(f => f.id),
+        files.filter(f => allowed.has(f.managedForUserId ?? f.uploaderId ?? '')).map(f => f.id),
     )
     const rest = ids.filter(id => !owned.has(id))
     if (galleryOfArtisanId && rest.length > 0) {

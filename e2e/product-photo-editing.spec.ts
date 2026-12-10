@@ -92,6 +92,11 @@ test('artisan and admin can reuse the maker’s photos, even after a lost upload
 
         await admin.goto(`/crafts/create?id=${craftId}`)
         await admin.getByRole('button', { name: /Photos and videos/ }).click()
+        const stored = admin.waitForResponse(r => r.url().endsWith('/api/media/upload') && r.request().method() === 'POST')
+        await admin.locator('input[type=file]').setInputFiles('public/test/test_cr_no_manifest.png')
+        const staffPhoto = await (await stored).json()
+        expect(staffPhoto).toMatchObject({ uploaderId: adminId, managedForUserId: makerId })
+        mediaIds.push(staffPhoto.id)
         await admin.getByRole('button', { name: 'From gallery', exact: true }).click()
         await admin.locator('button').filter({
             has: admin.locator(`img[src="/api/media/${galleryId}"]`),
@@ -102,10 +107,25 @@ test('artisan and admin can reuse the maker’s photos, even after a lost upload
             where: { entityType: 'Craft', entityId: craftId },
             select: { mediaId: true },
         })
-        expect(pictures.map(({ mediaId }) => mediaId).sort()).toEqual([legacy.id, galleryId].sort())
+        expect(pictures.map(({ mediaId }) => mediaId).sort()).toEqual([legacy.id, galleryId, staffPhoto.id].sort())
         expect(await prisma.adminAuditLog.count({
             where: { actorUserId: adminId, action: 'craft.update', entityId: artisanId },
         })).toBe(1)
+        await admin.goto('/admin/artisans/' + artisanId + '/edit')
+        const photoInputs = admin.locator('#photos input[type=file]')
+        await expect(photoInputs).toHaveCount(2)
+        for (const [index, attachmentType] of (['COVER', 'HERO'] as const).entries()) {
+            const attached = admin.waitForResponse(r => r.url().endsWith('/api/media/attachments') && r.request().method() === 'POST')
+            await photoInputs.nth(index).setInputFiles('public/test/test_cr_no_manifest.png')
+            const response = await attached
+            expect(response.status()).toBe(201)
+            const item = await response.json()
+            expect(item).toMatchObject({ entityId: artisanId, attachmentType })
+            mediaIds.push(item.mediaId)
+            expect(await prisma.mediaFile.findUnique({ where: { id: item.mediaId } })).toMatchObject({
+                uploaderId: adminId, managedForUserId: makerId,
+            })
+        }
     } finally {
         for (const id of mediaIds) await admin.request.delete(`/api/media/${id}`)
         if (craftId) await admin.request.delete(`/api/crafts/${craftId}`)

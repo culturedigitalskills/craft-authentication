@@ -1,11 +1,12 @@
 'use client'
 
+import { useStoryFetch } from './StoryEditorScope'
 import { useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { Upload, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { prepareFileForUpload, MAX_VIDEO_MB } from '@/lib/media-limits'
-import { uploadWithProgress } from '@/lib/upload'
+import { useStoryUpload } from './StoryEditorScope'
 import { measureMediaDuration } from '@/lib/media-duration'
 import { PLAYABLE_FILM_MIME_TYPES, resolveMimeType } from '@/lib/validations/media'
 
@@ -31,6 +32,8 @@ export function StoryFilmUploadButton({
     onBeforeUpload?: () => Promise<boolean>
     onUploaded: () => void | Promise<void>
 }) {
+    const uploadStoryFile = useStoryUpload()
+    const storyFetch = useStoryFetch()
     const t = useTranslations('craftStory.film')
     const inputRef = useRef<HTMLInputElement>(null)
     const [uploading, setUploading] = useState(false)
@@ -65,7 +68,7 @@ export function StoryFilmUploadButton({
             // The story has to exist before it can own a film.
             if (onBeforeUpload && !(await onBeforeUpload())) return
 
-            const outcome = await uploadWithProgress(prepared.file, setProgress)
+            const outcome = await uploadStoryFile(prepared.file, setProgress)
             if (!outcome.ok) {
                 setError(outcome.status === 400 ? t('uploadWrongType') : t('uploadFailed'))
                 return
@@ -77,7 +80,7 @@ export function StoryFilmUploadButton({
                 `/api/media/${outcome.media.id}`,
             )
 
-            const res = await fetch('/api/artisans/me/story/film', {
+            const res = await storyFetch('/film', {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({

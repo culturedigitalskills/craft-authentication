@@ -2,10 +2,10 @@ import { NextResponse } from 'next/server'
 import { Prisma } from '@prisma/client'
 import { ZodError } from 'zod'
 import { prisma } from '@/lib/prisma'
-import { requireActiveArtisan } from '@/lib/auth-guard'
+import { storyEndpoint } from '@/lib/story-editor'
 import { errorResponse, handleValidationError } from '@/lib/validations/types'
 import { ANSWER_TEXT_FIELDS, PublishStorySchema } from '@/lib/validations/craftStory'
-import { editionAnswers, editionMediaIds } from '@/lib/story-publication'
+import { editionAnswers } from '@/lib/story-publication'
 import { canMakeFilm, getFilmIngredients } from '@/lib/film/eligibility'
 import { enqueueFilm } from '@/lib/film/jobs'
 import { deleteMediaFiles } from '@/lib/media-delete'
@@ -13,32 +13,23 @@ import { scheduleTranslation } from '@/lib/translation/service'
 import { scheduleStoryCaptions } from '@/lib/translation/captions'
 import { captionPublishedStory } from '@/lib/transcription'
 
-export async function POST(request: Request) {
-    const { session, unauthorized } = await requireActiveArtisan()
-    if (unauthorized) return unauthorized
+export const POST = storyEndpoint('story.publish', async (request, session, ownerUserId) => {
     try {
         const { consent, expectedUpdatedAt, featureFilmId } = PublishStorySchema.parse(
             await request.json().catch(() => ({})),
         )
         const result = await prisma.$transaction(async (tx) => {
             const story = await tx.craftStory.findFirst({
-                where: { artisan: { userId: session!.user.id } },
+                where: { artisan: { userId: ownerUserId } },
                 include: { publication: true, film: true },
             })
             if (!story) return { response: errorResponse('No story to publish', 404) }
-            if (!story.consentedAt && !consent) {
+            if (!story.consentedAt && (!consent || ownerUserId !== session.user.id)) {
                 return {
                     response: NextResponse.json({ error: 'CONSENT_REQUIRED' }, { status: 400 }),
                 }
             }
-            const workshop = await tx.mediaAttachment.findMany({
-                where: { entityType: 'CraftStory', entityId: story.id, attachmentType: 'PROCESS' },
-                orderBy: [{ displayOrder: 'asc' }, { id: 'asc' }],
-                select: { mediaId: true },
-            })
-            const answers = editionAnswers(story)
-            const workshopIds = workshop.map((a) => a.mediaId)
-            const mediaIds = editionMediaIds(answers, workshopIds)
+            const answers = editionAnswers(Object.fromEntries(ANSWER_TEXT_FIELDS.map(key => [key, story[key]])))
             if (
                 featureFilmId &&
                 (story.film?.status !== 'READY' || story.film.outputMediaId !== featureFilmId)
@@ -47,7 +38,7 @@ export async function POST(request: Request) {
                     response: errorResponse('Review the current film before featuring it', 409),
                 }
             if (
-                !mediaIds.length &&
+                !story.summaryText?.trim() &&
                 !ANSWER_TEXT_FIELDS.some((k) => answers[k]?.trim()) &&
                 !featureFilmId &&
                 !story.publication?.filmMediaId
@@ -60,8 +51,8 @@ export async function POST(request: Request) {
             }
             const data = {
                 answers,
-                workshopIds,
-                mediaIds,
+                workshopIds: [],
+                mediaIds: [],
                 summaryText: story.summaryText,
                 ...(featureFilmId
                     ? {
@@ -99,7 +90,11 @@ export async function POST(request: Request) {
             return {
                 story: updated,
                 initialFilm: !story.film,
-                retired: (story.publication?.mediaIds ?? []).filter((id) => !mediaIds.includes(id)),
+                retired: [
+                    ...(story.publication?.mediaIds ?? []),
+                    ...(featureFilmId && story.publication?.filmMediaId && story.publication.filmMediaId !== featureFilmId
+                        ? [story.publication.filmMediaId] : []),
+                ],
             }
         })
         if (result.response) return result.response
@@ -126,4 +121,4 @@ export async function POST(request: Request) {
         console.error('Error publishing craft story:', error)
         return errorResponse('Failed to publish craft story', 500)
     }
-}
+})

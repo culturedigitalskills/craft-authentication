@@ -212,11 +212,12 @@
       "shot": "Werkstattmotiv {n}",
       "captions": "Filmuntertitel bearbeiten",
       "captionHint": "Gib den genauen Wortlaut in der gesprochenen Sprache ein, eine kurze Zeile pro Untertitel. Prüfe die geschätzten Zeiten im Film.",
-      "filmHint": "Aus deiner Stimme und deinen Werkstattbildern entsteht ein kurzer Film. Du kannst die Seite schon während der Erstellung veröffentlichen.",
+      "filmHint": "Aus Werkstattfotos und Clips entsteht ein Film mit Musik. Aufgenommene Antworten ergänzen den gesprochenen Text.",
       "featureAfter": "Sieh dir den Film an und entscheide, ob er auf deiner veröffentlichten Seite erscheinen soll.",
       "featureFailed": "Der Film konnte nicht aktualisiert werden. Lade die Seite neu und prüfe den aktuellen Film.",
       "reload": "Lokale Änderungen verwerfen und neu laden",
-      "publishedDraftHint": "Deine öffentliche Geschichte bleibt so, wie du sie zuletzt veröffentlicht hast. Änderungen hier, auch Fotos oder Aufnahmen, die du entfernst, erscheinen erst auf deiner öffentlichen Seite, wenn du erneut veröffentlichst."
+      "legacyStory": "Diese Ausgabe enthält nur Ausgangsmaterial. Ergänze Text oder wähle einen geprüften Film für die öffentliche Seite.",
+      "publishedDraftHint": "Die öffentliche Seite zeigt die geschriebene Geschichte und den ausgewählten Film. Prüfe einen neuen Film vor der Freigabe."
     },
     "captionsLabel": "Untertitel",
     "captions": {
@@ -226,7 +227,7 @@
       "someProcessing": "Untertitel werden noch im Hintergrund erstellt – du kannst jetzt veröffentlichen, sie erscheinen automatisch in deiner Geschichte, sobald sie fertig sind.",
       "someFailed": "Für einige Aufnahmen konnten keine Untertitel erstellt werden.",
       "retry": "Erneut versuchen",
-      "disclosure": "Wenn du veröffentlichst, erhalten deine Aufnahmen und dein Film automatisch Untertitel: Groq in den USA erhält dafür den Ton. Die Untertitel behalten deine gesprochenen Worte in deiner Sprache und werden für Besucher maschinell übersetzt. Du kannst das in den Kontoeinstellungen ausschalten oder jetzt Untertitel anfordern, um sie vor dem Veröffentlichen zu prüfen.",
+      "disclosure": "Groq in den USA kann den ausgewählten öffentlichen Film automatisch untertiteln. Dies lässt sich in den Kontoeinstellungen abschalten. Für private Aufnahmen musst du Untertitel selbst anfordern.",
       "request": "Audio für Untertitel an Groq senden",
       "requestError": "Die Anfrage ist fehlgeschlagen. Bitte erneut versuchen."
     },
@@ -251,7 +252,7 @@
     "errors": {
       "saveFailed": "Wir konnten deinen Fortschritt nicht speichern. Bitte versuche es erneut.",
       "publishFailed": "Wir konnten deine Geschichte nicht veröffentlichen. Bitte versuche es erneut.",
-      "emptyStory": "Füge mindestens eine schriftliche Antwort, eine Aufnahme oder ein Werkstattfoto hinzu, bevor du veröffentlichst.",
+      "emptyStory": "Schreibe deine Geschichte oder wähle vor der Veröffentlichung einen geprüften Film aus.",
       "filmRequired": "Erstelle deinen Film, bevor du deine Geschichte veröffentlichst.",
       "conflict": "Deine Geschichte wurde in einem anderen Fenster aktualisiert. Lade diese Seite neu, um die neueste Version zu sehen.",
       "consentRequired": "Bitte bestätige die Einwilligung, bevor du veröffentlichst.",
@@ -346,7 +347,7 @@
     },
     "film": {
       "title": "Mein-Geschichte-Film",
-      "description": "Verwandle deine Geschichte in einen kurzen Film, mit deiner Stimme über den Bildern deines Handwerks. Er wird zum Höhepunkt deiner öffentlichen Seite.",
+      "description": "Aus Werkstattfotos und Clips entsteht ein Film mit Musik. Aufgenommene Antworten ergänzen den gesprochenen Text.",
       "willBeHighlight": "Wenn du deine Geschichte veröffentlichst, wird dieser Film ihr Höhepunkt.",
       "create": "Meinen Film erstellen",
       "processing": "Dein Film wird erstellt… das kann einige Minuten dauern.",
@@ -360,7 +361,7 @@
       "download": "Herunterladen",
       "publish": "In meiner öffentlichen Geschichte zeigen",
       "unpublish": "Aus meiner Geschichte ausblenden",
-      "insufficientInputs": "Füge zuerst mindestens eine gesprochene Antwort (Audio oder Video) und ein Foto oder Video hinzu.",
+      "insufficientInputs": "Füge ein Werkstattfoto oder -video hinzu oder nimm eine Videoantwort auf.",
       "uploadOwn": "Eigenen Film hochladen",
       "uploadReplace": "Durch eigenen Film ersetzen",
       "uploadProgress": "Hochladen {percent}%",
@@ -389,6 +390,8 @@
       "readFullStory": "Ganze Geschichte lesen"
     },
     "workshop": {
+      "confirmPublic": "Dieses Medium in der öffentlichen Galerie zeigen?",
+      "addToGallery": "Zur öffentlichen Galerie hinzufügen",
       "addFile": "Foto oder Video hinzufügen",
       "removeItem": "Entfernen",
       "videoLabel": "Video",
@@ -406,6 +409,7 @@
     "wizardTitle": "Meine Geschichte",
     "wizardHelper": "Erzähle die Geschichte deines Handwerks in deinen eigenen Worten.",
     "consent": {
+      "makerApproval": "Die erste Veröffentlichung muss vom Kunstschaffenden genehmigt werden.",
       "title": "Einwilligung zur Veröffentlichung",
       "body": "Ich darf diese Geschichte teilen und stimme der Veröffentlichung meines Namens, meiner Aufnahmen und des von mir freigegebenen Orts zu. Ich kann die Universität bitten, die Geschichte zurückzunehmen."
     },
@@ -537,6 +541,7 @@
       "confirmRemove": "Profil entfernen",
       "cancel": "Abbrechen",
       "failed": "Das hat nicht funktioniert. Bitte versuche es erneut.",
+      "editStory": "Geschichte bearbeiten",
       "manageMedia": "Fotos und Videos verwalten",
       "editProfile": "Profil bearbeiten"
     }
@@ -1021,6 +1026,26 @@
     "auditHint": "Was Administratoren mit den Konten und Werken anderer gemacht haben.",
     "auditEmpty": "Noch nichts.",
     "actions": {
+      "story": {
+        "save": "Geschichte gespeichert",
+        "publish": "Geschichte veröffentlicht",
+        "delete": "Geschichte gelöscht",
+        "render": "Film erstellt",
+        "uploadFilm": "Film hochgeladen",
+        "featureFilm": "Film hervorgehoben",
+        "hideFilm": "Film ausgeblendet",
+        "suggestSummary": "Zusammenfassung angefordert",
+        "caption": "Untertitel angefordert",
+        "addToGallery": "Werkstattmedium veröffentlicht",
+        "media": {
+          "attach": "Medium hinzugefügt",
+          "detach": "Medium entfernt",
+          "reorder": "Medien neu geordnet"
+        }
+      },
+      "media": {
+        "upload": "Medium hochgeladen"
+      },
       "artisan": {
         "remove": "entfernte das Profil von",
         "restore": "stellte das Profil wieder her von",

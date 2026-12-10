@@ -5,7 +5,7 @@ import { GetObjectCommand, DeleteObjectCommand } from '@aws-sdk/client-s3'
 import { errorResponse } from '@/lib/validations/types'
 import { requireActiveArtisan } from '@/lib/auth-guard'
 import { resolveEntityOwner } from '@/lib/media-ownership'
-import { resolveMediaAccess } from '@/lib/media-visibility'
+import { resolveMediaAccess, makerUsesPrivateMedia } from '@/lib/media-visibility'
 import { auth } from '@/lib/auth'
 import { deleteMediaFiles } from '@/lib/media-delete'
 import { parseRangeHeader } from '@/lib/http-range'
@@ -42,14 +42,15 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 
         // A file is served to anybody only while something public points at it.
         // Otherwise it belongs to its owner, and to site admins.
-        const access = await resolveMediaAccess(id, fileData.uploaderId)
+        const access = await resolveMediaAccess(id, fileData.managedForUserId ?? fileData.uploaderId)
         if (!access.isPublic) {
             const session = await auth()
             const isOwner =
                 Boolean(session?.user?.id) &&
-                (session!.user.id === fileData.uploaderId ||
+                (session!.user.id === (fileData.managedForUserId ?? fileData.uploaderId) ||
                     session!.user.id === access.ownerUserId)
-            if (!isOwner && session?.user?.role !== 'ADMIN') {
+            if (!isOwner && session?.user?.role !== 'ADMIN' &&
+                !(session?.user?.id && await makerUsesPrivateMedia(id, session.user.id))) {
                 // 404 rather than 403: whether an id exists is itself private.
                 return errorResponse('File not found', 404)
             }
@@ -129,8 +130,8 @@ export async function DELETE(
         // those we fall back to resolving the owner through the attachment's
         // entity. Site admins may always delete.
         const isAdmin = session!.user.role === 'ADMIN'
-        let isOwner = fileData.uploaderId !== null && fileData.uploaderId === session!.user.id
-        if (!isOwner && fileData.uploaderId === null) {
+        let isOwner = (fileData.managedForUserId ?? fileData.uploaderId) === session!.user.id
+        if (!isOwner && !fileData.managedForUserId && fileData.uploaderId === null) {
             const attachment = await prisma.mediaAttachment.findFirst({
                 where: { mediaId: id },
             })
@@ -148,7 +149,7 @@ export async function DELETE(
 
         // Removing a file from a draft must not break the edition a visitor can still see.
         const edition = await prisma.storyPublication.findFirst({
-            where: { OR: [{ mediaIds: { has: id } }, { filmMediaId: id }] }, select: { storyId: true },
+            where: { filmMediaId: id }, select: { storyId: true },
         })
         if (edition) return errorResponse('Remove this file from the published story before deleting it.', 409)
 

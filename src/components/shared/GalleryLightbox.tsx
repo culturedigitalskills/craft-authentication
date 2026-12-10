@@ -8,6 +8,7 @@ import { mediaKind } from '@/lib/media-kind'
 
 interface GalleryLightboxProps {
     images: { mediaId: string; url: string; mimeType?: string | null }[]
+    ownerVerified?: boolean
     currentIndex: number
     onClose: () => void
     onNavigate: (index: number) => void
@@ -16,6 +17,7 @@ interface GalleryLightboxProps {
 export function GalleryLightbox({
     images,
     currentIndex,
+    ownerVerified,
     onClose,
     onNavigate,
 }: GalleryLightboxProps) {
@@ -65,6 +67,11 @@ export function GalleryLightbox({
             style={{ backgroundColor: 'oklch(0.08 0.01 250 / 0.9)' }}
             onClick={onClose}
         >
+            {ownerVerified && (
+                <span role="status" className="absolute start-4 top-4 rounded bg-black/70 px-3 py-1 text-sm text-white">
+                    {tui('ownerVerifiedViaC2paContentCredentials')}
+                </span>
+            )}
             <button
                 type="button"
                 onClick={onClose}

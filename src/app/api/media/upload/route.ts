@@ -33,6 +33,7 @@ export async function POST(request: NextRequest) {
             return handleValidationError(validation.error)
         }
 
+        let managedFor: { userId: string; id: string } | null = null
         let gallery: { id: string; artisanId: string; displayOrder: number } | undefined
         if (formData.has('galleryArtisanId') || formData.has('galleryDisplayOrder')) {
             const target = galleryUploadSchema.parse({
@@ -41,14 +42,24 @@ export async function POST(request: NextRequest) {
             })
             const artisan = await prisma.artisan.findUnique({
                 where: { id: target.artisanId },
-                select: { userId: true },
+                select: { id: true, userId: true },
             })
             if (!artisan || (artisan.userId !== session!.user.id && session!.user.role !== 'ADMIN')) {
                 return errorResponse('Forbidden', 403)
             }
+            if (artisan.userId !== session!.user.id) managedFor = artisan
             gallery = { id: randomUUID(), ...target }
         }
 
+        if (formData.has('managedArtisanId')) {
+            if (gallery) return errorResponse('Conflicting upload targets', 400)
+            const id = z.uuid().parse(formData.get('managedArtisanId'))
+            const maker = await prisma.artisan.findUnique({ where: { id }, select: { id: true, userId: true } })
+            if (!maker || (maker.userId !== session!.user.id && session!.user.role !== 'ADMIN')) {
+                return errorResponse('Forbidden', 403)
+            }
+            if (maker.userId !== session!.user.id) managedFor = maker
+        }
         await initGarage()
         const fileId = randomUUID()
         const fileExtension = `.${file.name.split('.').pop()}`
@@ -70,13 +81,14 @@ export async function POST(request: NextRequest) {
                             403
                         )
                     }
-                    if (manifestResult.creatorUserId !== session!.user.id) {
+                    if (manifestResult.creatorUserId !== session!.user.id &&
+                        !(managedFor && manifestResult.creatorUserId === managedFor.userId)) {
                         return errorResponse(
                             "This image contains content credentials from a different creator. To respect authorship and prevent copying, we cannot accept uploads of other creators' works.",
                             403
                         )
                     }
-                } else {
+                } else if (!managedFor) {
                     // Check if C2PA is set up for the user
                     const userSecretsCount = await prisma.userSecrets.count({
                         where: { userId: session!.user.id, type: { in: ['C2PA_PRIV', 'C2PA_PUB'] } }
@@ -102,7 +114,7 @@ export async function POST(request: NextRequest) {
 
         const mediaFile = await storeNewMedia({
             id: fileId, filename: objectKey, originalName: file.name, mimeType,
-            size: fileSize, bucket: BUCKET_NAME, objectKey, uploaderId: session!.user.id,
+            size: fileSize, bucket: BUCKET_NAME, objectKey, uploaderId: session!.user.id, managedForUserId: managedFor?.userId,
         }, uploadBuffer, { 'original-name': file.name }, gallery)
 
         return NextResponse.json(

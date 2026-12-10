@@ -198,3 +198,21 @@ it('keeps a deletion pending until a concurrent upload has been cleaned up', asy
         send.mockRestore()
     }
 })
+
+it('keeps delegated uploads for the maker after staff erasure and removes them on maker erasure', async () => {
+    const staff = await makeUser('staff')
+    const maker = await makeUser('assisted')
+    const uploaded = await file(staff.user.id)
+    await prisma.mediaFile.update({ where: { id: uploaded.id }, data: { managedForUserId: maker.user.id } })
+    const staffErase = await eraseAccount(staff.user.id, staff.session.id)
+    if ('error' in staffErase) throw new Error(staffErase.error)
+    receipts.push(staffErase.receiptId)
+    expect(await prisma.mediaFile.findUnique({ where: { id: uploaded.id } })).toMatchObject({
+        uploaderId: null, managedForUserId: maker.user.id,
+    })
+    const makerErase = await eraseAccount(maker.user.id, maker.session.id)
+    if ('error' in makerErase) throw new Error(makerErase.error)
+    receipts.push(makerErase.receiptId)
+    expect(await prisma.mediaFile.findUnique({ where: { id: uploaded.id } })).toBeNull()
+    expect(await prisma.erasureObject.count({ where: { receiptId: makerErase.receiptId, objectKey: uploaded.objectKey } })).toBe(1)
+})

@@ -23,10 +23,10 @@ export function captionHash(segments: TranscriptSegment[]): string {
 async function mayTranslate(mediaId: string): Promise<boolean> {
     const media = await prisma.mediaFile.findUnique({
         where: { id: mediaId },
-        select: { uploaderId: true },
+        select: { uploaderId: true, managedForUserId: true },
     })
     if (!media) return false
-    const access = await resolveMediaAccess(mediaId, media.uploaderId)
+    const access = await resolveMediaAccess(mediaId, media.managedForUserId ?? media.uploaderId)
     if (!access.isPublic) return false
     const owner = access.ownerUserId ?? media.uploaderId
     if (!owner) return false
@@ -132,17 +132,15 @@ export function scheduleCaptionTranslation(mediaId: string): void {
 export async function scheduleStoryCaptions(artisanId: string): Promise<void> {
     const story = await prisma.craftStory.findUnique({
         where: { artisanId },
-        select: { publication: { select: { mediaIds: true, filmMediaId: true } } },
+        select: { publication: { select: { filmMediaId: true } } },
     })
     const p = story?.publication
-    if (!p) return
-    for (const id of [...p.mediaIds, ...(p.filmMediaId ? [p.filmMediaId] : [])])
-        scheduleCaptionTranslation(id)
+    if (p?.filmMediaId) scheduleCaptionTranslation(p.filmMediaId)
 }
 
 /** Removes caption translations of everything this user uploaded (opt-out). */
 export async function deleteCaptionTranslationsOf(userId: string): Promise<void> {
-    await prisma.captionTranslation.deleteMany({ where: { media: { uploaderId: userId } } })
+    await prisma.captionTranslation.deleteMany({ where: { media: { OR: [{ uploaderId: userId, managedForUserId: null }, { managedForUserId: userId }] } } })
 }
 
 export interface CaptionTracks {

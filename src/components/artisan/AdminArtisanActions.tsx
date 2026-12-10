@@ -112,6 +112,9 @@ export function AdminArtisanActions({
                     <Images className="h-4 w-4" />
                     {t('manageMedia')}
                 </Link>
+                <Link href={'/admin/artisans/' + artisanId + '/story'} className="inline-flex items-center gap-1.5 text-sm font-medium">
+                    <Pencil className="h-4 w-4" />{t('editStory')}
+                </Link>
                 {/* Correcting their details: the artisan's own form, recorded
                     in the admin activity log when saved. */}
                 <Link

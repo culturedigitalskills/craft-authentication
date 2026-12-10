@@ -48,6 +48,7 @@ export default async function CraftCreatePage({
         const media = await getCraftMediaItems(record.id)
         craft = {
             id: record.id,
+            managedArtisanId: record.artisan.userId !== session.user.id ? record.artisanId : undefined,
             title: record.title,
             description: record.description,
             materials: record.materials,

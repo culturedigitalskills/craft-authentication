@@ -1,5 +1,6 @@
 'use client'
 
+import { useStoryFetch } from './StoryEditorScope'
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { Button } from '@/components/ui/button'
@@ -38,6 +39,7 @@ export function StoryFilmPanel({ storyPublished = false, beforeRender, onUploade
     onUploaded: () => Promise<void>
     featureChoice: string | null; onFeatureChoice: (id: string | null) => void
 }) {
+    const storyFetch = useStoryFetch()
     const t = useTranslations('craftStory.film')
     const tStory = useTranslations('craftStory')
 
@@ -50,7 +52,7 @@ export function StoryFilmPanel({ storyPublished = false, beforeRender, onUploade
 
     const refresh = useCallback(async () => {
         try {
-            const res = await fetch('/api/artisans/me/story/film')
+            const res = await storyFetch('/film')
             if (!res.ok) return
             const data = await res.json()
             setFilm(data.film ?? null)
@@ -59,7 +61,7 @@ export function StoryFilmPanel({ storyPublished = false, beforeRender, onUploade
         } catch {
             // Status is informational — never surface fetch failures.
         }
-    }, [])
+    }, [storyFetch])
 
     useEffect(() => {
         void refresh()
@@ -79,7 +81,7 @@ export function StoryFilmPanel({ storyPublished = false, beforeRender, onUploade
         try {
             if (!await beforeRender()) return
             onFeatureChoice(null)
-            const res = await fetch('/api/artisans/me/story/film', {
+            const res = await storyFetch('/film', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(force ? { force: true } : {}),
@@ -106,7 +108,7 @@ export function StoryFilmPanel({ storyPublished = false, beforeRender, onUploade
         if (!film) return
         setBusy(true)
         try {
-            const res = await fetch('/api/artisans/me/story/film', {
+            const res = await storyFetch('/film', {
                 method: 'PATCH',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ isPublic: show, outputMediaId: film.outputMediaId }),
@@ -218,10 +220,10 @@ export function StoryFilmPanel({ storyPublished = false, beforeRender, onUploade
                     {/* A generation that failed over an uploaded film leaves the
                         film in place and records why, so say so rather than
                         letting the attempt look successful. */}
-                    {isUploaded && film.error && (
+                    {film.error && (
                         <p className="flex items-center gap-1.5 text-xs text-amber-600 dark:text-amber-400">
                             <AlertCircle className="h-3.5 w-3.5" />
-                            {t('generateFailedKeptUpload')}
+                            {isUploaded ? t('generateFailedKeptUpload') : t('failed')}
                         </p>
                     )}
                     {!film.isPublic && !storyPublished && (

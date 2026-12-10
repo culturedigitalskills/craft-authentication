@@ -71,7 +71,7 @@ it('keeps draft edits and new workshop files private; voice-only publishing neve
     expect((await resolveMediaAccess(voice, userId)).isPublic).toBe(false)
     expect((await publish(request({ consent: true }))).status).toBe(200)
     expect(enqueueFilm).not.toHaveBeenCalled()
-    expect((await resolveMediaAccess(voice, userId)).isPublic).toBe(true)
+    expect((await resolveMediaAccess(voice, userId)).isPublic).toBe(false)
     expect(
         (
             await save(
@@ -114,9 +114,9 @@ it('keeps draft edits and new workshop files private; voice-only publishing neve
     expect((await resolveMediaAccess(photo, userId)).isPublic).toBe(false)
     expect((await publish(request({}))).status).toBe(200)
     expect(enqueueFilm).toHaveBeenCalledWith(story.id)
-    expect((await edition()).answers).toMatchObject({ answerSelfText: 'New edition' })
+    expect(await edition()).toMatchObject({ answers: { answerSelfText: 'New edition', answerSelfMediaId: null }, mediaIds: [], workshopIds: [] })
     await prisma.mediaAttachment.deleteMany({ where: { entityId: story.id } })
-    expect((await resolveMediaAccess(photo, userId)).isPublic).toBe(true)
+    expect((await resolveMediaAccess(photo, userId)).isPublic).toBe(false)
     await prisma.storyFilm.create({
         data: { storyId: story.id, status: 'READY', outputMediaId: output },
     })
@@ -129,6 +129,17 @@ it('keeps draft edits and new workshop files private; voice-only publishing neve
     expect((await feature(request({ isPublic: false }))).status).toBe(200)
     expect((await publish(request({}))).status).toBe(200)
     expect((await resolveMediaAccess(output, userId)).isPublic).toBe(false)
+})
+it('withholds legacy source-only editions and rejects republishing them until there is public content', async () => {
+    const legacy = await prisma.craftStory.create({
+        data: { artisanId, status: 'PUBLISHED', consentedAt: new Date(), answerSelfMediaId: voice },
+    })
+    await prisma.storyPublication.create({ data: {
+        storyId: legacy.id, answers: { answerSelfMediaId: voice }, mediaIds: [voice, photo], workshopIds: [photo],
+    } })
+    expect((await resolveMediaAccess(voice, userId)).isPublic).toBe(false)
+    expect((await resolveMediaAccess(photo, userId)).isPublic).toBe(false)
+    expect((await publish(request({}))).status).toBe(400)
 })
 it('a film-only story features exactly the reviewed output on first publication', async () => {
     const story = await prisma.craftStory.create({ data: { artisanId } })
