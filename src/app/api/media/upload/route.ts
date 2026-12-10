@@ -5,19 +5,21 @@ import { storeNewMedia } from '@/lib/store-new-media'
 import { randomUUID } from 'crypto'
 import { fileUploadSchema, resolveMimeType } from '@/lib/validations/media'
 import { handleValidationError, errorResponse } from '@/lib/validations/types'
-import { ZodError } from 'zod'
+import { z, ZodError } from 'zod'
 import { requireActiveArtisan } from '@/lib/auth-guard'
 
 import { C2PAService } from '@/lib/c2pa-service'
+
+const galleryUploadSchema = z.object({
+    artisanId: z.uuid(),
+    displayOrder: z.coerce.number().int().min(0).max(2147483647),
+})
 
 export async function POST(request: NextRequest) {
     const { session, unauthorized } = await requireActiveArtisan()
     if (unauthorized) return unauthorized
 
     try {
-        // Initialize Garage bucket if needed
-        await initGarage()
-
         const formData = await request.formData()
         const file = formData.get('file') as File
 
@@ -31,6 +33,23 @@ export async function POST(request: NextRequest) {
             return handleValidationError(validation.error)
         }
 
+        let gallery: { id: string; artisanId: string; displayOrder: number } | undefined
+        if (formData.has('galleryArtisanId') || formData.has('galleryDisplayOrder')) {
+            const target = galleryUploadSchema.parse({
+                artisanId: formData.get('galleryArtisanId'),
+                displayOrder: formData.get('galleryDisplayOrder') ?? undefined,
+            })
+            const artisan = await prisma.artisan.findUnique({
+                where: { id: target.artisanId },
+                select: { userId: true },
+            })
+            if (!artisan || (artisan.userId !== session!.user.id && session!.user.role !== 'ADMIN')) {
+                return errorResponse('Forbidden', 403)
+            }
+            gallery = { id: randomUUID(), ...target }
+        }
+
+        await initGarage()
         const fileId = randomUUID()
         const fileExtension = `.${file.name.split('.').pop()}`
         const objectKey = `${fileId}${fileExtension}`
@@ -84,9 +103,12 @@ export async function POST(request: NextRequest) {
         const mediaFile = await storeNewMedia({
             id: fileId, filename: objectKey, originalName: file.name, mimeType,
             size: fileSize, bucket: BUCKET_NAME, objectKey, uploaderId: session!.user.id,
-        }, uploadBuffer, { 'original-name': file.name })
+        }, uploadBuffer, { 'original-name': file.name }, gallery)
 
-        return NextResponse.json(mediaFile, { status: 201 })
+        return NextResponse.json(
+            gallery ? { ...mediaFile, attachmentId: gallery.id } : mediaFile,
+            { status: 201 },
+        )
     } catch (error) {
         if (error instanceof ZodError) {
             return handleValidationError(error)

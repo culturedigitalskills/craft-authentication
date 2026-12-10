@@ -24,7 +24,7 @@ export default async function AccountPage() {
         prisma.craftStory.count({ where: { artisan: { userId } } }),
         prisma.artisan.findUnique({
             where: { userId },
-            select: { id: true, deletedAt: true, autoTranslate: true },
+            select: { id: true, deletedAt: true, removedByAdmin: true, autoTranslate: true },
         }),
     ])
     return (
@@ -33,7 +33,13 @@ export default async function AccountPage() {
             {artisan && !artisan.deletedAt && (
                 <AutoTranslateSetting id={artisan.id} enabled={artisan.autoTranslate} />
             )}
-            {artisan && <HideProfile id={artisan.id} hidden={!!artisan.deletedAt} />}
+            {artisan && (
+                <HideProfile
+                    id={artisan.id}
+                    hidden={!!artisan.deletedAt}
+                    removedByAdmin={artisan.removedByAdmin}
+                />
+            )}
             <section className="space-y-4 rounded-xl border border-border p-6">
                 <h2 className="text-xl font-semibold">{t('title')}</h2>
                 <p>{t('scope')}</p>

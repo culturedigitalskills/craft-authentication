@@ -10,6 +10,7 @@ export async function storeNewMedia(
     data: Prisma.MediaFileUncheckedCreateInput,
     body: Buffer,
     metadata?: Record<string, string>,
+    gallery?: { id: string; artisanId: string; displayOrder: number },
 ) {
     const target = { bucket: data.bucket, objectKey: data.objectKey }
     const reservation = await prisma.erasureObject.create({
@@ -40,7 +41,29 @@ export async function storeNewMedia(
                     throw new Error('Upload cancelled because the account was removed')
             }
             await tx.erasureObject.delete({ where: { id: reservation.id } })
-            return tx.mediaFile.create({ data })
+            if (!gallery) return tx.mediaFile.create({ data })
+
+            // MediaAttachment has a polymorphic target rather than an Artisan
+            // foreign key. Keep the target from being erased during this commit.
+            const artisan = await tx.$queryRaw<{ id: string }[]>`
+                SELECT id FROM "Artisan" WHERE id = ${gallery.artisanId} FOR KEY SHARE
+            `
+            if (!artisan.length) throw new Error('Gallery no longer exists')
+            return tx.mediaFile.create({
+                data: {
+                    ...data,
+                    mediaAttachments: {
+                        create: {
+                            id: gallery.id,
+                            entityType: 'Artisan',
+                            entityId: gallery.artisanId,
+                            attachmentType: 'GALLERY',
+                            isPublic: true,
+                            displayOrder: gallery.displayOrder,
+                        },
+                    },
+                },
+            })
         })
     } catch (error) {
         await prisma.erasureObject.upsert({

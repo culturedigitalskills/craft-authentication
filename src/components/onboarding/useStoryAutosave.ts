@@ -24,6 +24,7 @@ export function useStoryAutosave(
     )
     const [conflict, setConflict] = useState(false)
     const blocked = useRef(false)
+    const wasBlocked = useRef(false)
     const server = useRef<Partial<CraftStoryDraft>>(initial ?? {})
     const patch = useRef<Patch>({})
     const cursor = useRef(start)
@@ -161,5 +162,36 @@ export function useStoryAutosave(
         }
         window.location.reload()
     }
-    return { story, step, state, edit, go, flush, server, acceptServer, conflict, discardLocal }
+    // Before the story is deleted: no further writes, and no tab journal left
+    // to replay. Either would recreate the draft the maker just deleted.
+    function stop() {
+        wasBlocked.current = blocked.current
+        blocked.current = true
+        if (timer.current) clearTimeout(timer.current)
+        patch.current = {}
+        try {
+            sessionStorage.removeItem(key)
+        } catch {
+            /* optional storage */
+        }
+    }
+    // Undo stop() when the delete fails, so the maker can keep editing. A
+    // conflict that had already blocked saving stays blocked.
+    function resume() {
+        blocked.current = wasBlocked.current
+    }
+    return {
+        story,
+        step,
+        state,
+        edit,
+        go,
+        flush,
+        server,
+        acceptServer,
+        conflict,
+        discardLocal,
+        stop,
+        resume,
+    }
 }

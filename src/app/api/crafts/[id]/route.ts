@@ -7,6 +7,7 @@ import { UpdateCraftSchema } from '@/lib/validations/craft'
 import { handleValidationError, errorResponse } from '@/lib/validations/types'
 import { deleteMediaFiles } from '@/lib/media-delete'
 import { scheduleTranslation } from '@/lib/translation/service'
+import { recordAdminAction } from '@/lib/admin-audit'
 import {
     issueCraftVC,
     deleteCraftVC,
@@ -57,12 +58,26 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
             include: { artisan: { select: { userId: true, slug: true } } },
         })
         if (!craft || craft.deletedAt) return errorResponse('Craft not found', 404)
-        if (craft.artisan.userId !== session!.user.id && session!.user.role !== 'ADMIN') {
+        const isOwner = craft.artisan.userId === session!.user.id
+        if (!isOwner && session!.user.role !== 'ADMIN') {
             return errorResponse('Forbidden', 403)
         }
 
         if (input.mediaIds) {
-            const unowned = await findUnownedMedia(input.mediaIds, session!.user.id)
+            // The editor always sends the craft's full photo list. Only files
+            // being added now need checking: ones already on the craft were
+            // accepted when they were attached, and some predate uploader
+            // tracking, so re-checking them locked makers out of their own
+            // crafts. A new file may come from the maker, from whoever is
+            // editing (a site admin acting for them), or from the maker's
+            // gallery.
+            const current = new Set(await getCraftMediaIds(id))
+            const added = input.mediaIds.filter(mediaId => !current.has(mediaId))
+            const unowned = await findUnownedMedia(
+                added,
+                [session!.user.id, craft.artisan.userId],
+                craft.artisanId,
+            )
             if (unowned.length > 0) {
                 return errorResponse('You do not own one or more of the referenced media files', 403)
             }
@@ -132,6 +147,17 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
         // Refreshes translations, or removes them if the product was made private.
         scheduleTranslation('Craft', id)
 
+        // An admin changing somebody else's craft leaves a record of who did it.
+        if (!isOwner) {
+            await recordAdminAction({
+                actor: { id: session!.user.id, email: session!.user.email ?? '' },
+                action: 'craft.update',
+                entityType: 'Artisan',
+                entityId: craft.artisanId,
+                detail: { name: updated.title, craftId: id },
+            })
+        }
+
         return NextResponse.json({ ...updated, ...sharedCraftLocation(updated) })
     } catch (error) {
         if (error instanceof ZodError) return handleValidationError(error)
@@ -151,7 +177,8 @@ export async function DELETE(_request: NextRequest, { params }: { params: Promis
             include: { artisan: { select: { userId: true } } },
         })
         if (!craft) return errorResponse('Craft not found', 404)
-        if (craft.artisan.userId !== session!.user.id && session!.user.role !== 'ADMIN') {
+        const isOwner = craft.artisan.userId === session!.user.id
+        if (!isOwner && session!.user.role !== 'ADMIN') {
             return errorResponse('Forbidden', 403)
         }
 
@@ -165,6 +192,18 @@ export async function DELETE(_request: NextRequest, { params }: { params: Promis
 
         await deleteCraftVC(id)
         if (mediaIds.length > 0) await deleteMediaFiles(mediaIds)
+
+        // Deletion is permanent, so an admin deleting somebody else's craft
+        // records what it was.
+        if (!isOwner) {
+            await recordAdminAction({
+                actor: { id: session!.user.id, email: session!.user.email ?? '' },
+                action: 'craft.delete',
+                entityType: 'Artisan',
+                entityId: craft.artisanId,
+                detail: { name: craft.title, craftId: id },
+            })
+        }
 
         return NextResponse.json({ message: 'Craft deleted successfully' })
     } catch (error) {

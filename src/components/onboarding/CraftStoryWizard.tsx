@@ -17,8 +17,17 @@ import {
     Mic,
     Pencil,
     Sparkles,
+    Trash2,
     Video,
 } from 'lucide-react'
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog'
 import { useStoryAutosave } from './useStoryAutosave'
 import { AnswerMediaUpload } from './AnswerMediaUpload'
 import { StoryWorkshopUpload, type WorkshopMedia } from './StoryWorkshopUpload'
@@ -177,6 +186,26 @@ export function CraftStoryWizard({
     async function exitEditor() {
         if (await draft.flush()) router.push('/profile')
     }
+    const [confirmingDelete, setConfirmingDelete] = useState(false)
+    const [deleting, setDeleting] = useState(false)
+    const [deleteFailed, setDeleteFailed] = useState(false)
+    async function deleteStory() {
+        setDeleting(true)
+        setDeleteFailed(false)
+        // Settle anything still queued, then stop autosave: a save landing
+        // after the delete would recreate the draft the maker just removed.
+        await draft.flush()
+        draft.stop()
+        try {
+            const res = await fetch('/api/artisans/me/story', { method: 'DELETE' })
+            if (!res.ok) throw new Error('Delete failed')
+            router.push('/profile')
+        } catch {
+            draft.resume()
+            setDeleteFailed(true)
+            setDeleting(false)
+        }
+    }
     async function publish() {
         setPublishing(true)
         setError(null)
@@ -302,6 +331,11 @@ export function CraftStoryWizard({
                             </Link>
                         )}
                     </div>
+                    {story.status === 'PUBLISHED' && (
+                        <p className="text-sm text-muted-foreground">
+                            {t('studio.publishedDraftHint')}
+                        </p>
+                    )}
                     {publishCount > 0 && step === 8 && (
                         <p role="status" className="rounded-lg bg-warm/10 p-3">
                             {t('studio.live')}
@@ -494,8 +528,65 @@ export function CraftStoryWizard({
                             )
                         )}
                     </footer>
+                    {step === 8 && story.id && (
+                        <section className="space-y-2 border-t pt-4 text-sm">
+                            <p className="text-muted-foreground">{t('deleteStory.hint')}</p>
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                disabled={deleting || publishing}
+                                onClick={() => {
+                                    setDeleteFailed(false)
+                                    setConfirmingDelete(true)
+                                }}
+                            >
+                                <Trash2 className="me-1.5 h-4 w-4" />
+                                {t('deleteStory.button')}
+                            </Button>
+                        </section>
+                    )}
                 </CardContent>
             </Card>
+            <Dialog
+                open={confirmingDelete}
+                onOpenChange={(open) => {
+                    if (!deleting) setConfirmingDelete(open)
+                }}
+            >
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>{t('deleteStory.confirmTitle')}</DialogTitle>
+                        <DialogDescription>{t('deleteStory.confirmBody')}</DialogDescription>
+                    </DialogHeader>
+                    {/* Inside the dialog: the overlay covers the page behind it. */}
+                    {deleteFailed && (
+                        <p role="alert" className="flex items-center gap-1.5 text-sm text-red-700">
+                            <AlertCircle className="h-4 w-4" />
+                            {t('deleteStory.failed')}
+                        </p>
+                    )}
+                    <DialogFooter>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            disabled={deleting}
+                            onClick={() => setConfirmingDelete(false)}
+                        >
+                            {t('deleteStory.cancel')}
+                        </Button>
+                        <Button
+                            type="button"
+                            variant="destructive"
+                            disabled={deleting}
+                            onClick={() => void deleteStory()}
+                        >
+                            {deleting && <Loader2 className="me-1.5 h-4 w-4 animate-spin" />}
+                            {t('deleteStory.confirm')}
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
         </div>
     )
 }

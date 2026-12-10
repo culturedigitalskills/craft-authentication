@@ -30,7 +30,11 @@ export async function POST(request: NextRequest) {
                 where: { id: validatedData.entityId },
                 select: { userId: true },
             })
-            if (!artisan || artisan.userId !== session!.user.id) {
+            if (!artisan) return errorResponse('Forbidden', 403)
+            // Site admins manage an artisan's gallery and photos from the admin
+            // pages, which upload as the admin and attach here; refusing them
+            // left each upload stranded in storage with nothing pointing at it.
+            if (artisan.userId !== session!.user.id && session!.user.role !== 'ADMIN') {
                 return errorResponse('Forbidden', 403)
             }
         } else if (validatedData.entityType === 'Group') {

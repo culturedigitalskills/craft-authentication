@@ -215,7 +215,8 @@
       "filmHint": "La tua voce e le immagini diventano un breve film. Puoi pubblicare la pagina durante la creazione del film.",
       "featureAfter": "Guarda il film, poi scegli se mostrarlo sulla pagina pubblicata.",
       "featureFailed": "Impossibile aggiornare il film. Ricarica e controlla la versione attuale.",
-      "reload": "Scarta le mie modifiche locali e ricarica"
+      "reload": "Scarta le mie modifiche locali e ricarica",
+      "publishedDraftHint": "La tua storia pubblica resta com’era all’ultima pubblicazione. Le modifiche fatte qui, comprese le foto o le registrazioni che rimuovi, compaiono sulla tua pagina pubblica solo dopo una nuova pubblicazione."
     },
     "captionsLabel": "Sottotitoli",
     "captions": {
@@ -413,6 +414,15 @@
       "total": "Durata: circa {duration}",
       "approxHint": "Le durate saranno definitive quando i sottotitoli saranno pronti.",
       "measuring": "Calcolo della durata di ogni registrazione…"
+    },
+    "deleteStory": {
+      "hint": "Eliminando la tua storia si cancellano risposte, registrazioni, foto del laboratorio e film, e la storia sparisce dalla tua pagina pubblica. Il profilo e i prodotti artigianali restano.",
+      "button": "Elimina la mia storia",
+      "confirmTitle": "Eliminare la tua storia?",
+      "confirmBody": "La tua storia verrà rimossa dal sito, anche dalla tua pagina pubblica. Questa azione non può essere annullata. Le foto che usi anche nella tua galleria o in un prodotto artigianale restano lì.",
+      "confirm": "Elimina la mia storia",
+      "cancel": "Annulla",
+      "failed": "Impossibile eliminare la tua storia. Riprova."
     }
   },
   "profile": {
@@ -497,7 +507,11 @@
     "searchRegion": "Cerca o inserisci una regione…",
     "noRegionFound": "Nessuna regione trovata.",
     "useRegion": "Usa «{region}»",
-    "enterRegion": "Inserisci la tua regione"
+    "enterRegion": "Inserisci la tua regione",
+    "removePhoto": "Rimuovi foto",
+    "removeCover": "Rimuovi copertina",
+    "photoRemoveFailed": "Impossibile rimuovere la foto. Riprova.",
+    "coverRemoveFailed": "Impossibile rimuovere la foto di copertina. Riprova."
   },
   "artisans": {
     "title": "Artigiani",
@@ -534,7 +548,8 @@
       "confirmRemove": "Rimuovi profilo",
       "cancel": "Annulla",
       "failed": "Operazione non riuscita. Riprova.",
-      "manageMedia": "Gestisci le sue foto e i video"
+      "manageMedia": "Gestisci le sue foto e i video",
+      "editProfile": "Modifica il suo profilo"
     }
   },
   "ownerPage": {
@@ -790,7 +805,8 @@
         "isPublic": "Pubblico, visibile a tutti",
         "isPrivate": "Privato, visibile solo a te"
       }
-    }
+    },
+    "deleteCraftFailed": "Impossibile eliminare questo prodotto artigianale. Riprova."
   },
   "groups": {
     "title": "Comunità di artigiani",
@@ -1007,17 +1023,25 @@
     "actions": {
       "artisan": {
         "remove": "ha rimosso il profilo di",
-        "restore": "ha ripristinato il profilo di"
+        "restore": "ha ripristinato il profilo di",
+        "update": "ha modificato il profilo di"
       },
       "user": {
         "promote": "ha nominato amministratore:",
         "demote": "ha revocato i permessi di amministrazione a"
+      },
+      "craft": {
+        "update": "ha modificato il prodotto artigianale",
+        "delete": "ha eliminato il prodotto artigianale"
       }
     },
     "backToProfile": "Torna al profilo",
     "mediaFor": "Foto e video di {name}",
     "mediaHint": "Rimuovi o nascondi gli elementi della galleria di questo artigiano. Gli stessi elementi sono visibili nella sua pagina della galleria.",
-    "mediaRemovedHint": "Il profilo è stato rimosso, quindi questi elementi non sono pubblici. Puoi comunque eliminarli definitivamente."
+    "mediaRemovedHint": "Il profilo è stato rimosso, quindi questi elementi non sono pubblici. Puoi comunque eliminarli definitivamente.",
+    "editProfileOf": "Modifica il profilo di {name}",
+    "editProfileHint": "Stai modificando come amministratore del sito. Al salvataggio la modifica viene registrata nell’attività degli amministratori.",
+    "viewProfile": "Vedi profilo"
   },
   "languageSelector": {
     "label": "Cambia lingua. Lingua attuale: {language}",
@@ -1271,6 +1295,8 @@
     "home": "Torna alla pagina iniziale",
     "hide": "Nascondi il mio profilo",
     "hideHint": "Profilo, manufatti e storie non saranno più pubblici. I dati restano nel tuo account. Un amministratore può ripristinare il profilo.",
-    "hidden": "Il profilo è nascosto. Un amministratore può ripristinarlo."
+    "hidden": "Il profilo è nascosto. Un amministratore può ripristinarlo.",
+    "hiddenBySelf": "Il tuo profilo è nascosto. Puoi mostrarlo di nuovo in qualsiasi momento.",
+    "showAgain": "Mostra di nuovo il mio profilo"
   }
 }

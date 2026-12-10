@@ -219,7 +219,10 @@ export function CraftWizard({ craft }: { craft: CraftWizardCraft | null }) {
         setGalleryLoading(true)
         setGalleryError(false)
         try {
-            const res = await fetch('/api/media/gallery')
+            const url = craft
+                ? `/api/media/gallery?craftId=${encodeURIComponent(craft.id)}`
+                : '/api/media/gallery'
+            const res = await fetch(url)
             if (!res.ok) throw new Error()
             setGallery(await res.json())
         } catch {
@@ -343,20 +346,25 @@ export function CraftWizard({ craft }: { craft: CraftWizardCraft | null }) {
             place = null
         }
 
+        // An emptied field has to reach the server as null when editing:
+        // undefined means "leave unchanged", so clearing materials or care
+        // instructions used to save silently and keep the old text. A new
+        // craft has nothing to clear, and its schema takes undefined.
+        const cleared = isCreateMode ? undefined : null
         const payload = {
             title,
             description,
-            materials: materials || undefined,
-            technique: technique || undefined,
-            timeToMake: timeToMake || undefined,
-            width: width ? parseFloat(width) : undefined,
-            height: height ? parseFloat(height) : undefined,
-            depth: depth ? parseFloat(depth) : undefined,
+            materials: materials || cleared,
+            technique: technique || cleared,
+            timeToMake: timeToMake || cleared,
+            width: width ? parseFloat(width) : cleared,
+            height: height ? parseFloat(height) : cleared,
+            depth: depth ? parseFloat(depth) : cleared,
             dimensionUnit,
-            weight: weight ? parseFloat(weight) : undefined,
+            weight: weight ? parseFloat(weight) : cleared,
             weightUnit,
-            inspiration: inspiration || undefined,
-            careInstructions: careInstructions || undefined,
+            inspiration: inspiration || cleared,
+            careInstructions: careInstructions || cleared,
             isPublic,
             isSharedLocation,
             latitude,
@@ -400,8 +408,18 @@ export function CraftWizard({ craft }: { craft: CraftWizardCraft | null }) {
 
     async function handleDelete() {
         if (!confirm(t('deleteCraftConfirm'))) return
-        const res = await fetch(`/api/crafts/${craft?.id}`, { method: 'DELETE' })
-        if (res.ok) router.push('/crafts')
+        setError(null)
+        try {
+            const res = await fetch(`/api/crafts/${craft?.id}`, { method: 'DELETE' })
+            if (res.ok) {
+                router.push('/crafts')
+                return
+            }
+        } catch {
+            // Reported below, same as a refused request.
+        }
+        // A failed delete used to leave the button looking as if it did nothing.
+        setError(t('deleteCraftFailed'))
     }
 
     const fieldError = (key: string) =>

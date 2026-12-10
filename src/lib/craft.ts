@@ -201,14 +201,42 @@ export async function getCraftPrimaryImageMap(craftIds: string[]): Promise<Map<s
     return new Map(atts.map(a => [a.entityId, a.mediaId]))
 }
 
-/** Verify every supplied media id was uploaded by this user. Returns unauthorized ids. */
-export async function findUnownedMedia(mediaIds: string[], userId: string): Promise<string[]> {
+/**
+ * Verify every supplied media id belongs to the craft's side: uploaded by one
+ * of the given users, or already in the given artisan's gallery. Returns the
+ * ids that are neither.
+ *
+ * Several users so an edit accepts files from the craft's maker as well as
+ * from whoever is editing (a site admin acting for the maker). The gallery so
+ * a maker can use a photo an admin added to their gallery on their behalf.
+ */
+export async function findUnownedMedia(
+    mediaIds: string[],
+    userIds: string | string[],
+    galleryOfArtisanId?: string,
+): Promise<string[]> {
     const ids = [...new Set(mediaIds.filter(Boolean))]
     if (ids.length === 0) return []
+    const allowed = new Set(Array.isArray(userIds) ? userIds : [userIds])
     const files = await prisma.mediaFile.findMany({
         where: { id: { in: ids } },
         select: { id: true, uploaderId: true },
     })
-    const owned = new Set(files.filter(f => f.uploaderId === userId).map(f => f.id))
+    const owned = new Set(
+        files.filter(f => f.uploaderId !== null && allowed.has(f.uploaderId)).map(f => f.id),
+    )
+    const rest = ids.filter(id => !owned.has(id))
+    if (galleryOfArtisanId && rest.length > 0) {
+        const inGallery = await prisma.mediaAttachment.findMany({
+            where: {
+                mediaId: { in: rest },
+                entityType: 'Artisan',
+                entityId: galleryOfArtisanId,
+                attachmentType: 'GALLERY',
+            },
+            select: { mediaId: true },
+        })
+        for (const a of inGallery) owned.add(a.mediaId)
+    }
     return ids.filter(id => !owned.has(id))
 }

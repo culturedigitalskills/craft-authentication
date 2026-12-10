@@ -4,7 +4,7 @@ import { useTranslations as useInterfaceTranslations } from 'next-intl'
 import { useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import Image from 'next/image'
-import { Camera, Loader2 } from 'lucide-react'
+import { Camera, Loader2, Trash2 } from 'lucide-react'
 import { MAX_IMAGE_MB, prepareFileForUpload } from '@/lib/media-limits'
 import { uploadWithProgress } from '@/lib/upload'
 
@@ -12,12 +12,17 @@ interface ProfilePhotoUploadProps {
     artisanId: string | null
     currentPhotoUrl: string | null
     onPhotoUploaded: (mediaFileId: string) => void
+    /** The attachment now shown. When given, the image can be removed. */
+    currentAttachmentId?: string | null
+    onPhotoRemoved?: () => void
 }
 
 export function ProfilePhotoUpload({
     artisanId,
     currentPhotoUrl,
     onPhotoUploaded,
+    currentAttachmentId = null,
+    onPhotoRemoved,
 }: ProfilePhotoUploadProps) {
     const tui = useInterfaceTranslations('interface')
 
@@ -27,6 +32,28 @@ export function ProfilePhotoUpload({
     const [progress, setProgress] = useState(0)
     const [previewUrl, setPreviewUrl] = useState<string | null>(currentPhotoUrl)
     const [error, setError] = useState<string | null>(null)
+    const [attachmentId, setAttachmentId] = useState<string | null>(currentAttachmentId)
+    const [isRemoving, setIsRemoving] = useState(false)
+
+    // Detach rather than delete the file: the same image may also be in the
+    // gallery or on a craft, and the server removes the file only once nothing
+    // else uses it.
+    async function handleRemove() {
+        if (!attachmentId) return
+        setError(null)
+        setIsRemoving(true)
+        try {
+            const res = await fetch(`/api/media/attachments/${attachmentId}`, { method: 'DELETE' })
+            if (!res.ok) throw new Error('Remove failed')
+            setAttachmentId(null)
+            setPreviewUrl(null)
+            onPhotoRemoved?.()
+        } catch {
+            setError(t('photoRemoveFailed'))
+        } finally {
+            setIsRemoving(false)
+        }
+    }
 
     async function handleFileSelect(e: React.ChangeEvent<HTMLInputElement>) {
         const selected = e.target.files?.[0]
@@ -76,6 +103,8 @@ export function ProfilePhotoUpload({
                     const attachError = await attachRes.json().catch(() => ({}))
                     throw new Error(attachError.error || tui('attachmentFailed'))
                 }
+                const attachment = await attachRes.json().catch(() => null)
+                setAttachmentId(attachment?.id ?? null)
             }
 
             onPhotoUploaded(mediaFile.id)
@@ -95,7 +124,7 @@ export function ProfilePhotoUpload({
                 type="button"
                 aria-label={tui('profilePhoto')}
                 onClick={() => fileInputRef.current?.click()}
-                disabled={isUploading}
+                disabled={isUploading || isRemoving}
                 className="relative h-32 w-32 overflow-hidden rounded-full border-4 border-muted bg-muted/30 shadow-sm transition-all hover:border-primary/30 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             >
                 {previewUrl ? (
@@ -136,6 +165,21 @@ export function ProfilePhotoUpload({
             <p className="text-xs text-muted-foreground">
                 {t('imageLimitHint', { max: MAX_IMAGE_MB })}
             </p>
+            {attachmentId && previewUrl && !isUploading && (
+                <button
+                    type="button"
+                    onClick={() => void handleRemove()}
+                    disabled={isRemoving}
+                    className="inline-flex items-center gap-1.5 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline disabled:opacity-50"
+                >
+                    {isRemoving ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                        <Trash2 className="h-4 w-4" />
+                    )}
+                    {t('removePhoto')}
+                </button>
+            )}
             {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
         </div>
     )

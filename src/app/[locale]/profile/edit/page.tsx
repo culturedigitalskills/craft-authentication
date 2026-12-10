@@ -3,6 +3,7 @@ import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { redirect } from '@/i8n/navigation'
 import { ArtisanProfileForm } from '@/components/profile/ArtisanProfileForm'
+import { PROFILE_FORM_SELECT, findProfileImages } from '@/lib/artisan-profile-form'
 
 export default async function ProfileEditPage() {
     const session = await auth()
@@ -11,25 +12,7 @@ export default async function ProfileEditPage() {
 
     const artisan = await prisma.artisan.findUnique({
         where: { userId: session.user.id },
-        select: {
-            id: true,
-            deletedAt: true,
-            firstName: true,
-            lastName: true,
-            slug: true,
-            bio: true,
-            yearsOfExperience: true,
-            learningSource: true,
-            country: true,
-            region: true,
-            socialInstagram: true,
-            socialFacebook: true,
-            socialTwitter: true,
-            socialTiktok: true,
-            socialYoutube: true,
-            website: true,
-            hashtags: true,
-        },
+        select: PROFILE_FORM_SELECT,
     })
 
     // A profile is created in onboarding; this page only edits one.
@@ -38,25 +21,8 @@ export default async function ProfileEditPage() {
     // the save), so send its owner to where hiding is explained and undone.
     if (artisan.deletedAt) return redirect({ href: '/account', locale })
 
-    const [photoAttachment, coverAttachment, groupMemberships] = await Promise.all([
-        prisma.mediaAttachment.findFirst({
-            where: {
-                entityType: 'Artisan',
-                entityId: artisan.id,
-                attachmentType: 'HERO',
-                isPrimary: true,
-            },
-            select: { mediaId: true },
-        }),
-        prisma.mediaAttachment.findFirst({
-            where: {
-                entityType: 'Artisan',
-                entityId: artisan.id,
-                attachmentType: 'COVER',
-                isPrimary: true,
-            },
-            select: { mediaId: true },
-        }),
+    const [images, groupMemberships] = await Promise.all([
+        findProfileImages(artisan.id),
         // The signed-in artisan's own memberships, so they can leave a group.
         prisma.artisanGroupMembership.findMany({
             where: { artisanId: artisan.id, leftDate: null },
@@ -68,8 +34,7 @@ export default async function ProfileEditPage() {
     return (
         <ArtisanProfileForm
             artisan={artisan}
-            photoUrl={photoAttachment ? `/api/media/${photoAttachment.mediaId}` : null}
-            coverUrl={coverAttachment ? `/api/media/${coverAttachment.mediaId}` : null}
+            {...images}
             myGroups={groupMemberships.map((m) => ({
                 membershipId: m.id,
                 role: m.role,

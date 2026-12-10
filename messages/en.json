@@ -215,7 +215,8 @@
       "filmHint": "Your voice and workshop images become a short film. You can publish the page while the film is being made.",
       "featureAfter": "Review the film, then choose whether to show it on your published page.",
       "featureFailed": "The film could not be updated. Refresh and review the current film.",
-      "reload": "Discard my local edits and reload"
+      "reload": "Discard my local edits and reload",
+      "publishedDraftHint": "Your public story stays as you last published it. Changes here, including photos or recordings you remove, appear on your public page only after you publish again."
     },
     "captionsLabel": "Captions",
     "captions": {
@@ -413,6 +414,15 @@
       "total": "About {duration} long",
       "approxHint": "Timings settle once captions finish.",
       "measuring": "Working out how long each recording runs..."
+    },
+    "deleteStory": {
+      "hint": "Deleting your story removes your answers, recordings, workshop photos and film, and takes the story off your public page. Your profile and handcrafted products stay.",
+      "button": "Delete my story",
+      "confirmTitle": "Delete your story?",
+      "confirmBody": "This removes your story from the site, including your public page. It cannot be undone. Photos you also use in your gallery or on a handcrafted product stay there.",
+      "confirm": "Delete my story",
+      "cancel": "Cancel",
+      "failed": "Your story could not be deleted. Please try again."
     }
   },
   "profile": {
@@ -497,7 +507,11 @@
     "searchRegion": "Search or type a region…",
     "noRegionFound": "No region found.",
     "useRegion": "Use “{region}”",
-    "enterRegion": "Enter your region"
+    "enterRegion": "Enter your region",
+    "removePhoto": "Remove photo",
+    "removeCover": "Remove cover",
+    "photoRemoveFailed": "Could not remove the photo. Please try again.",
+    "coverRemoveFailed": "Could not remove the cover photo. Please try again."
   },
   "artisans": {
     "title": "Artisans",
@@ -534,7 +548,8 @@
       "confirmRemove": "Remove profile",
       "cancel": "Cancel",
       "failed": "That did not work. Please try again.",
-      "manageMedia": "Manage their photos and video"
+      "manageMedia": "Manage their photos and video",
+      "editProfile": "Edit their profile"
     }
   },
   "ownerPage": {
@@ -790,7 +805,8 @@
         "isPublic": "Public, visible to everyone",
         "isPrivate": "Private, only visible to you"
       }
-    }
+    },
+    "deleteCraftFailed": "Could not delete this handcrafted product. Please try again."
   },
   "groups": {
     "title": "Artisan Communities",
@@ -1125,17 +1141,25 @@
     "actions": {
       "artisan": {
         "remove": "removed the profile of",
-        "restore": "restored the profile of"
+        "restore": "restored the profile of",
+        "update": "edited the profile of"
       },
       "user": {
         "promote": "made an admin:",
         "demote": "withdrew admin from"
+      },
+      "craft": {
+        "update": "edited the handcrafted product",
+        "delete": "deleted the handcrafted product"
       }
     },
     "backToProfile": "Back to the profile",
     "mediaFor": "Photos and video of {name}",
     "mediaHint": "Remove or hide anything on this artisan’s gallery. They see the same items on their own gallery page.",
-    "mediaRemovedHint": "This profile has been removed, so none of this is public. You can still take items down for good."
+    "mediaRemovedHint": "This profile has been removed, so none of this is public. You can still take items down for good.",
+    "editProfileOf": "Edit the profile of {name}",
+    "editProfileHint": "You are editing as a site admin. Saving records the change in the admin activity log.",
+    "viewProfile": "View profile"
   },
   "languageSelector": {
     "label": "Change language. Current language: {language}",
@@ -1389,6 +1413,8 @@
     "home": "Return to the home page",
     "hide": "Hide my maker profile",
     "hideHint": "Take your profile, crafts and stories out of public view. Your data stays in your account. A site administrator can restore the profile.",
-    "hidden": "Your profile is hidden. A site administrator can restore it."
+    "hidden": "Your profile is hidden. A site administrator can restore it.",
+    "hiddenBySelf": "Your profile is hidden. You can show it again at any time.",
+    "showAgain": "Show my profile again"
   }
 }
