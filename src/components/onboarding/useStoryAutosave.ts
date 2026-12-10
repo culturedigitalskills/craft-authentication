@@ -1,5 +1,6 @@
 'use client'
 
+import { useStoryFetch } from './StoryEditorScope'
 import { useEffect, useRef, useState } from 'react'
 import type { CraftStoryDraft } from './CraftStoryWizard'
 import type { UpdateCraftStory } from '@/lib/validations/craftStory'
@@ -15,6 +16,7 @@ export function useStoryAutosave(
     initial: CraftStoryDraft | null,
     onError: (conflict: boolean) => void,
 ) {
+    const storyFetch = useStoryFetch()
     const key = 'sc:story-editor:' + ownerId
     const start = initial?.lastStepReached ?? 1
     const [step, showStep] = useState(start)
@@ -66,7 +68,7 @@ export function useStoryAutosave(
         }
         setState('saving')
         try {
-            const res = await fetch('/api/artisans/me/story', {
+            const res = await storyFetch('', {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({

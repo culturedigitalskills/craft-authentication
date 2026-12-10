@@ -20,7 +20,7 @@ export default async function AccountPage() {
     const [credentials, crafts, media, stories, artisan] = await Promise.all([
         deletionCredentials(userId),
         prisma.craft.count({ where: { artisan: { userId } } }),
-        prisma.mediaFile.count({ where: { uploaderId: userId } }),
+        prisma.mediaFile.count({ where: { OR: [{ uploaderId: userId, managedForUserId: null }, { managedForUserId: userId }] } }),
         prisma.craftStory.count({ where: { artisan: { userId } } }),
         prisma.artisan.findUnique({
             where: { userId },

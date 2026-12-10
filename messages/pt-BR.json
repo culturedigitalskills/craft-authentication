@@ -212,11 +212,12 @@
       "shot": "Imagem do ateliê {n}",
       "captions": "Editar legendas",
       "captionHint": "Digite as palavras exatas no idioma em que você falou, uma linha curta por legenda. Confira os tempos estimados no filme.",
-      "filmHint": "Sua voz e suas imagens viram um curta. Você pode publicar a página enquanto o filme é preparado.",
+      "filmHint": "As fotos e os vídeos da oficina viram um filme com música. As respostas gravadas acrescentam a narração.",
       "featureAfter": "Assista ao filme e escolha se quer exibi-lo na sua página publicada.",
       "featureFailed": "Não foi possível atualizar o filme. Recarregue e confira a versão atual.",
       "reload": "Descartar minhas alterações locais e recarregar",
-      "publishedDraftHint": "Sua história pública continua como você a publicou pela última vez. As alterações feitas aqui, incluindo fotos ou gravações que você remover, só aparecem na sua página pública depois que você publicar de novo."
+      "legacyStory": "Esta edição contém apenas materiais de origem. Adicione texto ou destaque um filme revisado para mostrar a história aos visitantes.",
+      "publishedDraftHint": "A página pública mostra a história escrita e o filme em destaque. Confira o novo filme antes de destacá-lo."
     },
     "captionsLabel": "Legendas",
     "captions": {
@@ -226,7 +227,7 @@
       "someProcessing": "As legendas estão sendo geradas em segundo plano. Você pode publicar agora, e elas aparecerão automaticamente na sua história quando estiverem prontas.",
       "someFailed": "Não foi possível gerar legendas para algumas gravações.",
       "retry": "Tentar novamente",
-      "disclosure": "Quando você publica, suas gravações e seu filme recebem legendas automaticamente: a Groq, nos EUA, recebe o áudio. As legendas mantêm suas palavras, no seu idioma, e são traduzidas automaticamente para os visitantes. Você pode desativar isso nas configurações da conta ou solicitar legendas agora para conferi-las antes de publicar.",
+      "disclosure": "A Groq, nos EUA, pode legendar automaticamente o filme em destaque. Desative nas configurações da conta. Para gravações privadas, solicite você mesmo as legendas.",
       "request": "Enviar áudio à Groq para legendar",
       "requestError": "Não foi possível solicitar as legendas. Tente novamente."
     },
@@ -253,7 +254,7 @@
     "errors": {
       "saveFailed": "Não foi possível salvar seu progresso. Tente novamente.",
       "publishFailed": "Não foi possível publicar sua história. Tente novamente.",
-      "emptyStory": "Antes de publicar, adicione pelo menos uma resposta escrita, uma gravação ou uma foto da oficina.",
+      "emptyStory": "Escreva sua história ou escolha um filme que você já revisou antes de publicar.",
       "filmRequired": "Crie seu vídeo antes de publicar a história.",
       "conflict": "Sua história foi atualizada em outra janela. Recarregue esta página para ver a versão mais recente.",
       "consentRequired": "Confirme o consentimento acima antes de publicar.",
@@ -348,7 +349,7 @@
     },
     "film": {
       "title": "Vídeo da minha história",
-      "description": "Transforme sua história em um vídeo curto, com sua voz sobre as imagens do seu trabalho. Ele será o destaque da sua página pública.",
+      "description": "As fotos e os vídeos da oficina viram um filme com música. As respostas gravadas acrescentam a narração.",
       "willBeHighlight": "Ao publicar sua história, este vídeo será o destaque.",
       "create": "Criar meu vídeo",
       "processing": "Criando seu vídeo… Isso pode levar alguns minutos.",
@@ -362,7 +363,7 @@
       "download": "Baixar",
       "publish": "Mostrar na minha história pública",
       "unpublish": "Ocultar da minha história",
-      "insufficientInputs": "Primeiro adicione pelo menos uma resposta falada (áudio ou vídeo) e uma foto ou um vídeo.",
+      "insufficientInputs": "Adicione uma foto ou um vídeo da oficina, ou grave uma resposta em vídeo.",
       "uploadOwn": "Enviar meu próprio vídeo",
       "uploadReplace": "Substituir pelo meu próprio vídeo",
       "uploadProgress": "Enviando: {percent}%",
@@ -391,6 +392,8 @@
       "readFullStory": "Ler a história completa"
     },
     "workshop": {
+      "confirmPublic": "Exibir este item na galeria pública?",
+      "addToGallery": "Adicionar à galeria pública",
       "addFile": "Adicionar foto ou vídeo",
       "removeItem": "Remover",
       "videoLabel": "Vídeo",
@@ -406,6 +409,7 @@
       "reorderFailed": "Não foi possível salvar a nova ordem. Tente novamente."
     },
     "consent": {
+      "makerApproval": "A primeira publicação precisa da aprovação do artesão.",
       "title": "Consentimento para publicação",
       "body": "Confirmo que tenho permissão para compartilhar a história e concordo com a publicação do meu nome, das gravações e do local que escolhi compartilhar. Posso pedir à universidade que retire a história."
     },
@@ -548,6 +552,7 @@
       "confirmRemove": "Remover perfil",
       "cancel": "Cancelar",
       "failed": "Não foi possível concluir a ação. Tente novamente.",
+      "editStory": "Editar história",
       "manageMedia": "Gerenciar fotos e vídeos",
       "editProfile": "Editar o perfil"
     }
@@ -1021,6 +1026,26 @@
     "auditHint": "Ações dos administradores nas contas e nos trabalhos de outras pessoas.",
     "auditEmpty": "Ainda não há nada.",
     "actions": {
+      "story": {
+        "save": "salvou a história",
+        "publish": "publicou a história",
+        "delete": "excluiu a história",
+        "render": "solicitou a criação do filme",
+        "uploadFilm": "enviou um filme",
+        "featureFilm": "destacou o filme",
+        "hideFilm": "ocultou o filme",
+        "suggestSummary": "solicitou um resumo",
+        "caption": "solicitou legendas",
+        "addToGallery": "publicou um arquivo da oficina",
+        "media": {
+          "attach": "adicionou um arquivo",
+          "detach": "removeu um arquivo",
+          "reorder": "reordenou os arquivos"
+        }
+      },
+      "media": {
+        "upload": "enviou um arquivo"
+      },
       "artisan": {
         "remove": "removeu o perfil de",
         "restore": "restaurou o perfil de",

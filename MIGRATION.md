@@ -1,3 +1,23 @@
+## Public story films and delegated editing
+
+Apply `20261210000000_delegated_media` and regenerate Prisma before starting this release. New staff uploads through the maker’s story, gallery, profile, cover and product editors retain the actual staff uploader and a separate maker ID for ownership and erasure. Historical files are never reassigned by inferring ownership from their attachments.
+
+An older published edition containing only recordings or workshop media will have no public story section until a maker or admin adds text or features a reviewed film. The editor link on affected profiles explains this to the owner and staff. A maintainer can count these editions before release with this read-only query:
+
+```sql
+SELECT count(*) FROM "StoryPublication" p
+JOIN "CraftStory" s ON s.id = p."storyId"
+WHERE s.status = 'PUBLISHED' AND p."filmMediaId" IS NULL
+  AND coalesce(trim(p."summaryText"), '') = ''
+  AND NOT EXISTS (
+      SELECT 1 FROM jsonb_each_text(p.answers) AS a(k,v)
+      WHERE a.k IN ('answerSelfText','answerCraftText','answerMeaningText','answerBenefitsText','answerChallengesText','answerFutureText')
+        AND coalesce(trim(a.v), '') <> ''
+  );
+```
+
+This release uses existing drafts, published editions and media attachments. Public story pages show the featured film and written story. Existing workshop and recording URLs require owner or admin access unless the file has another public placement. Makers can generate a slideshow from existing workshop visuals in My Story and feature the result after reviewing it. Existing publications are not regenerated automatically. Film rendering uses the bundled music and the existing FFmpeg setup.
+
 ## Editing and removing content
 
 Apply `20261209000100_artisan_removed_by_admin`, then regenerate the Prisma client, before starting the release.

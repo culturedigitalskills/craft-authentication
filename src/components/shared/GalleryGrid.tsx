@@ -1,7 +1,7 @@
 'use client'
 import { useTranslations as useInterfaceTranslations } from 'next-intl'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import Image from 'next/image'
 import { GalleryLightbox } from './GalleryLightbox'
 import { getClientC2PAState } from '@/lib/c2pa-client'
@@ -29,43 +29,44 @@ export function GalleryGrid({ images, artisanUserId, unoptimized }: GalleryGridP
     const [lightboxIndex, setLightboxIndex] = useState<number | null>(null)
     const [c2paStates, setC2paStates] = useState<Record<string, C2PAState>>({})
 
+    const perPage = 6
+    const [page, setPage] = useState(0)
+    const pageCount = Math.max(1, Math.ceil(images.length / perPage))
+    const currentPage = Math.min(page, pageCount - 1)
+    const start = currentPage * perPage
+    const visible = useMemo(() => images.slice(start, start + perPage), [images, start])
+
+    const opened = lightboxIndex === null ? null : images[lightboxIndex]
     useEffect(() => {
-        if (!artisanUserId) return
-
-        let active = true
-
-        images.forEach(async (image) => {
-            // C2PA manifests only apply to images
-            if (mediaKind(image.mimeType) !== 'image') return
+        if (!artisanUserId || !opened || mediaKind(opened.mimeType) !== 'image') return
+        const controller = new AbortController()
+        async function verify(image: GalleryImage, maker: string) {
             try {
-                const res = await fetch(image.url)
-                if (!res.ok) return
-                const blob = await res.blob()
-                if (!active) return
-                const file = new File([blob], `gallery_${image.mediaId}.png`, { type: blob.type })
-                const state = await getClientC2PAState(file, artisanUserId)
-                if (!active) return
-                setC2paStates((prev) => ({ ...prev, [image.mediaId]: state }))
-            } catch (err) {
-                console.error('Failed to verify gallery image C2PA state:', err)
+                const response = await fetch(image.url, { signal: controller.signal })
+                if (!response.ok) return
+                const blob = await response.blob()
+                if (controller.signal.aborted) return
+                const file = new File([blob], 'gallery_' + image.mediaId, { type: blob.type })
+                const result = await getClientC2PAState(file, maker)
+                if (!controller.signal.aborted) setC2paStates(previous => ({ ...previous, [image.mediaId]: result }))
+            } catch (error) {
+                if (!controller.signal.aborted) console.error('Gallery verification failed:', error)
             }
-        })
-
-        return () => {
-            active = false
         }
-    }, [images, artisanUserId])
+        void verify(opened, artisanUserId)
+        return () => controller.abort()
+    }, [opened, artisanUserId])
 
     return (
         <>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                {images.map((image, index) => {
+                {visible.map((image, index) => {
                     const kind = mediaKind(image.mimeType)
                     return (
                         <div
                             key={image.mediaId}
                             className="group relative aspect-square cursor-pointer overflow-hidden rounded-lg border border-border"
-                            onClick={() => setLightboxIndex(index)}
+                            onClick={() => setLightboxIndex(start + index)}
                         >
                             {kind === 'image' && (
                                 <Image
@@ -116,9 +117,20 @@ export function GalleryGrid({ images, artisanUserId, unoptimized }: GalleryGridP
                 })}
             </div>
 
+            {pageCount > 1 && (
+                <div className="mt-4 flex items-center justify-between gap-3">
+                    <button type="button" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}
+                        className="rounded border px-3 py-2 disabled:opacity-40">{tui('previous')}</button>
+                    <span aria-live="polite">{currentPage + 1} / {pageCount}</span>
+                    <button type="button" disabled={currentPage + 1 === pageCount} onClick={() => setPage(currentPage + 1)}
+                        className="rounded border px-3 py-2 disabled:opacity-40">{tui('next')}</button>
+                </div>
+            )}
+
             {lightboxIndex !== null && (
                 <GalleryLightbox
                     images={images}
+                    ownerVerified={c2paStates[images[lightboxIndex].mediaId] === 'owned'}
                     currentIndex={lightboxIndex}
                     onClose={() => setLightboxIndex(null)}
                     onNavigate={setLightboxIndex}

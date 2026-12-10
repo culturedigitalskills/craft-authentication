@@ -14,7 +14,7 @@ import { FaInstagram, FaFacebook, FaXTwitter, FaYoutube, FaTiktok } from 'react-
 import { GalleryGrid } from '@/components/shared/GalleryGrid'
 import { getTranslations } from 'next-intl/server'
 import type { Metadata } from 'next'
-import { CraftStoryDisplay, type WorkshopMediaItem } from '@/components/artisan/CraftStoryDisplay'
+import { ANSWER_KEYS } from '@/lib/validations/craftStory'
 import { editionAnswers } from '@/lib/story-publication'
 import { captionTracksFor, type CaptionTracks } from '@/lib/translation/captions'
 import { readChapterMarks } from '@/lib/film/markers'
@@ -234,20 +234,8 @@ export default async function ArtisanPublicProfilePage({ params, searchParams }:
     })
     const story = edition ? editionAnswers(edition.answers as Parameters<typeof editionAnswers>[0]) : null
     const publicFilmId = edition?.filmMediaId ?? null
-    let workshopMedia: WorkshopMediaItem[] = []
-    let answerMediaMimeTypes: Record<string, string> = {}
-    if (edition) {
-        const ids = [...edition.mediaIds, ...(publicFilmId ? [publicFilmId] : [])]
-        const files = await prisma.mediaFile.findMany({
-            where: { id: { in: ids } },
-            select: { id: true, mimeType: true },
-        })
-        answerMediaMimeTypes = Object.fromEntries(files.map(f => [f.id, f.mimeType]))
-        workshopMedia = edition.workshopIds.filter(id => answerMediaMimeTypes[id]).map(mediaId => ({
-            mediaId, isVideo: answerMediaMimeTypes[mediaId].startsWith('video/'),
-        }))
-    }
-
+    const hasPublicStory = publicFilmId || edition?.summaryText?.trim() ||
+        (story && ANSWER_KEYS.some(key => story[`answer${key}Text`]?.trim()))
     const locale = await getLocale()
     const locationText = formatLocation(artisan.country, artisan.region, locale) || null
 
@@ -272,9 +260,9 @@ export default async function ArtisanPublicProfilePage({ params, searchParams }:
         )
     // Captions as spoken, plus the visitor's language once it is translated.
     let captionTracks: Record<string, CaptionTracks> = {}
-    if (edition)
+    if (publicFilmId)
         captionTracks = await captionTracksFor(
-            [...edition.mediaIds, ...(publicFilmId ? [publicFilmId] : [])],
+            [publicFilmId],
             locale,
             translate,
         )
@@ -446,6 +434,14 @@ export default async function ArtisanPublicProfilePage({ params, searchParams }:
                             progress && <OwnerGapPrompt stepKey="bio" progress={progress} />
                         )}
 
+                        {edition && !hasPublicStory && (ownerView || isAdmin) && (
+                            <p className="rounded border border-border p-3">
+                                {tStory('studio.legacyStory')}{' '}
+                                <Link className="underline" href={ownerView ? '/onboarding/story' : '/admin/artisans/' + artisan.id + '/story'}>
+                                    {tStory('studio.review')}
+                                </Link>
+                            </p>
+                        )}
                         {!edition && progress && (
                             <OwnerGapPrompt stepKey="story" progress={progress} />
                         )}
@@ -455,7 +451,7 @@ export default async function ArtisanPublicProfilePage({ params, searchParams }:
                             sourceLang={firstSource(profileText)}
                         />
 
-                        {story && edition && (
+                        {hasPublicStory && story && edition && (
                             <section id="craft-story" className="scroll-mt-24 space-y-7">
                                 <div>
                                     <p className="sc-eyebrow mb-2">{tStory('publicHeading')}</p>
@@ -465,19 +461,18 @@ export default async function ArtisanPublicProfilePage({ params, searchParams }:
                                     active={Object.keys(storyText).length > 0}
                                     sourceLang={firstSource(storyText)}
                                 />
-                                {edition.summaryText?.trim() && (
-                                    <TranslatedText
-                                        as="p"
-                                        className="sc-lead whitespace-pre-line"
-                                        original={edition.summaryText}
-                                        translation={storyText.summaryText}
-                                    />
-                                )}
                                 {publicFilmId && <StoryFilmHero outputMediaId={publicFilmId}
                                     captions={captionTracks[publicFilmId]}
                                     chapters={readChapterMarks(edition.filmChapters)} />}
-                                <CraftStoryDisplay story={story} workshop={workshopMedia} translations={storyText}
-                                    answerMediaMimeTypes={answerMediaMimeTypes} captionTracks={captionTracks} />
+                                {edition.summaryText?.trim() ? (
+                                    <TranslatedText as="p" className="sc-lead whitespace-pre-line"
+                                        original={edition.summaryText} translation={storyText.summaryText} />
+                                ) : ANSWER_KEYS.map(key => {
+                                    const field = `answer${key}Text` as const
+                                    const text = story[field]
+                                    return text?.trim() ? <TranslatedText key={key} as="p"
+                                        className="whitespace-pre-line" original={text} translation={storyText[field]} /> : null
+                                })}
                             </section>
                         )}
 

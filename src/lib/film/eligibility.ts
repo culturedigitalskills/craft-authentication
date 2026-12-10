@@ -3,8 +3,6 @@ import { mediaKind } from '@/lib/media-kind'
 import { ANSWER_KEYS } from '@/lib/validations/craftStory'
 
 export interface FilmIngredientCounts {
-    // Answer media that is audio or video (a spoken answer).
-    spokenCount: number
     // Answer media that is specifically video (usable as a talking-head visual).
     videoAnswerCount: number
     // Workshop visuals (image or video).
@@ -13,11 +11,11 @@ export interface FilmIngredientCounts {
 
 /**
  * The single rule for whether a story has the raw material for a film: at least
- * one spoken answer AND at least one visual (workshop media, or a video answer
+ * one visual (workshop media, or a video answer
  * that can stand in as a talking head). Used to offer or queue a movie independently of page publication.
  */
 export function canMakeFilm(counts: FilmIngredientCounts): boolean {
-    return counts.spokenCount >= 1 && (counts.workshopCount >= 1 || counts.videoAnswerCount >= 1)
+    return counts.workshopCount > 0 || counts.videoAnswerCount > 0
 }
 
 /**
@@ -33,11 +31,9 @@ export async function getFilmIngredients(
         where: { id: { in: answerMediaIds } },
         select: { id: true, mimeType: true },
     })
-    let spokenCount = 0
     let videoAnswerCount = 0
     for (const m of mediaRows) {
         const kind = mediaKind(m.mimeType)
-        if (kind === 'audio' || kind === 'video') spokenCount++
         if (kind === 'video') videoAnswerCount++
     }
 
@@ -47,5 +43,5 @@ export async function getFilmIngredients(
     })
     const workshopCount = workshop.filter(a => a.media && mediaKind(a.media.mimeType) !== 'audio').length
 
-    return { spokenCount, videoAnswerCount, workshopCount }
+    return { videoAnswerCount, workshopCount }
 }

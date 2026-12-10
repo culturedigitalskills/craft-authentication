@@ -1,3 +1,5 @@
+import { lockAccounts } from '@/lib/account-erasure'
+import { auditStoryMedia } from '@/lib/admin-audit'
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { CreateMediaAttachmentSchema, ReorderMediaAttachmentsSchema } from '@/lib/validations/media'
@@ -17,10 +19,11 @@ export async function POST(request: NextRequest) {
         // Verify the user owns the underlying MediaFile they are trying to attach
         const mediaFile = await prisma.mediaFile.findUnique({
             where: { id: validatedData.mediaId },
-            select: { uploaderId: true },
+            select: { uploaderId: true, managedForUserId: true },
         })
         if (!mediaFile) return errorResponse('Media file not found', 404)
-        if (mediaFile.uploaderId && mediaFile.uploaderId !== session!.user.id && session!.user.role !== 'ADMIN') {
+        const fileOwner = mediaFile.managedForUserId ?? mediaFile.uploaderId
+        if (validatedData.entityType !== 'CraftStory' && fileOwner && fileOwner !== session!.user.id && session!.user.role !== 'ADMIN') {
             return errorResponse('Forbidden', 403)
         }
 
@@ -58,10 +61,17 @@ export async function POST(request: NextRequest) {
         } else if (validatedData.entityType === 'CraftStory') {
             const story = await prisma.craftStory.findUnique({
                 where: { id: validatedData.entityId },
-                select: { artisan: { select: { userId: true } } },
+                select: { artisanId: true, artisan: { select: { userId: true } } },
             })
-            if (!story || story.artisan.userId !== session!.user.id) {
+            if (!story || (story.artisan.userId !== session!.user.id && session!.user.role !== 'ADMIN')) {
                 return errorResponse('Forbidden', 403)
+            }
+            if (fileOwner !== session!.user.id && fileOwner !== story.artisan.userId) {
+                const inGallery = await prisma.mediaAttachment.findFirst({
+                    where: { entityType: 'Artisan', entityId: story.artisanId, attachmentType: 'GALLERY', mediaId: validatedData.mediaId },
+                    select: { id: true },
+                })
+                if (!inGallery) return errorResponse('Forbidden', 403)
             }
         } else {
             return errorResponse('Unsupported entity type', 400)
@@ -91,7 +101,9 @@ export async function POST(request: NextRequest) {
             })
         }
 
-        const attachment = await prisma.mediaAttachment.create({
+        const attachment = await prisma.$transaction(async tx => {
+            if (session!.user.role === 'ADMIN') await lockAccounts(tx)
+            const created = await tx.mediaAttachment.create({
             data: {
                 mediaId: validatedData.mediaId,
                 entityType: validatedData.entityType,
@@ -101,6 +113,9 @@ export async function POST(request: NextRequest) {
                 isPublic: validatedData.isPublic,
                 displayOrder: validatedData.displayOrder,
             },
+        })
+            if (validatedData.entityType === 'CraftStory') await auditStoryMedia(session!.user, validatedData.entityId, 'attach', tx)
+            return created
         })
 
         // GC the replaced files. deleteMediaFiles is reference-aware, so a
@@ -162,11 +177,13 @@ export async function PATCH(request: NextRequest) {
             return errorResponse('Order must list every workshop attachment exactly once', 400)
         }
 
-        await prisma.$transaction(
-            orderedAttachmentIds.map((id, displayOrder) =>
-                prisma.mediaAttachment.update({ where: { id }, data: { displayOrder } }),
-            ),
-        )
+        await prisma.$transaction(async tx => {
+            if (session!.user.role === 'ADMIN') await lockAccounts(tx)
+            await Promise.all(orderedAttachmentIds.map((id, displayOrder) =>
+                tx.mediaAttachment.update({ where: { id }, data: { displayOrder } }),
+            ))
+            await auditStoryMedia(session!.user, entityId, 'reorder', tx)
+        })
 
         return NextResponse.json({ orderedAttachmentIds })
     } catch (error) {

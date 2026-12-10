@@ -212,11 +212,12 @@
       "shot": "Imagen del taller {n}",
       "captions": "Editar subtítulos",
       "captionHint": "Escribe las palabras exactas en el idioma en que hablaste, una línea corta por subtítulo. Revisa los tiempos estimados en la película.",
-      "filmHint": "Tu voz y las imágenes del taller forman una película corta. Puedes publicar la página mientras se crea.",
+      "filmHint": "Las fotos y los vídeos del taller forman una película con música. Las respuestas grabadas añaden la narración.",
       "featureAfter": "Revisa la película y decide si quieres mostrarla en tu página publicada.",
       "featureFailed": "No se pudo actualizar la película. Recarga la página y revisa la versión actual.",
       "reload": "Descartar mis cambios locales y recargar",
-      "publishedDraftHint": "Tu historia pública se mantiene tal como la publicaste por última vez. Los cambios que hagas aquí, incluidas las fotos o grabaciones que quites, solo aparecen en tu página pública cuando vuelvas a publicar."
+      "legacyStory": "Esta edición solo contiene material de origen. Añade texto o destaca una película revisada para que el público vea la historia.",
+      "publishedDraftHint": "La página pública muestra la historia escrita y la película seleccionada. Revisa la nueva película antes de destacarla."
     },
     "captionsLabel": "Subtítulos",
     "captions": {
@@ -226,7 +227,7 @@
       "someProcessing": "Los subtítulos aún se generan en segundo plano: puedes publicar ahora y aparecerán automáticamente en tu historia cuando estén listos.",
       "someFailed": "No se pudieron generar los subtítulos de algunas grabaciones.",
       "retry": "Intentar de nuevo",
-      "disclosure": "Cuando publicas, tus grabaciones y tu película reciben subtítulos automáticamente: Groq (EE. UU.) recibe su audio. Los subtítulos conservan tus palabras, en tu idioma, y se traducen automáticamente para los visitantes. Puedes desactivarlo en la configuración de la cuenta o solicitar subtítulos ahora para revisarlos antes de publicar.",
+      "disclosure": "Groq, en Estados Unidos, puede subtitular automáticamente la película destacada. Puedes desactivarlo en los ajustes de cuenta. Para grabaciones privadas, solicita los subtítulos personalmente.",
       "request": "Enviar audio a Groq para crear subtítulos",
       "requestError": "No se pudo solicitar los subtítulos. Inténtalo de nuevo."
     },
@@ -253,7 +254,7 @@
     "errors": {
       "saveFailed": "No pudimos guardar tu progreso. Inténtalo de nuevo.",
       "publishFailed": "No pudimos publicar tu historia. Inténtalo de nuevo.",
-      "emptyStory": "Añade al menos una respuesta escrita, una grabación o una foto del taller antes de publicar.",
+      "emptyStory": "Escribe tu historia o elige una película que hayas revisado antes de publicar.",
       "filmRequired": "Crea tu película antes de publicar tu historia.",
       "conflict": "Tu historia se actualizó en otra ventana. Recarga esta página para ver la versión más reciente.",
       "consentRequired": "Confirma el consentimiento antes de publicar.",
@@ -348,7 +349,7 @@
     },
     "film": {
       "title": "Película de Mi Historia",
-      "description": "Convierte tu historia en una película corta, con tu voz sobre las imágenes de tu oficio. Se convierte en lo más destacado de tu página pública.",
+      "description": "Las fotos y los vídeos del taller forman una película con música. Las respuestas grabadas añaden la narración.",
       "willBeHighlight": "Cuando publiques tu historia, esta película será su elemento destacado.",
       "create": "Crear mi película",
       "processing": "Creando tu película… esto puede tardar unos minutos.",
@@ -362,7 +363,7 @@
       "download": "Descargar",
       "publish": "Mostrar en mi historia pública",
       "unpublish": "Ocultar de mi historia",
-      "insufficientInputs": "Añade primero al menos una respuesta hablada (audio o vídeo) y una foto o vídeo.",
+      "insufficientInputs": "Añade una foto o un vídeo del taller, o graba una respuesta en vídeo.",
       "uploadOwn": "Subir mi propio film",
       "uploadReplace": "Sustituir por mi propio film",
       "uploadProgress": "Subiendo {percent}%",
@@ -391,6 +392,8 @@
       "readFullStory": "Leer la historia completa"
     },
     "workshop": {
+      "confirmPublic": "¿Mostrar este archivo en la galería pública?",
+      "addToGallery": "Añadir a la galería pública",
       "addFile": "Añadir foto o vídeo",
       "removeItem": "Quitar",
       "videoLabel": "Vídeo",
@@ -406,6 +409,7 @@
       "reorderFailed": "No se pudo guardar el nuevo orden. Inténtalo de nuevo."
     },
     "consent": {
+      "makerApproval": "El artesano debe autorizar la primera publicación.",
       "title": "Consentimiento para publicar",
       "body": "Confirmo que tengo permiso para compartir esta historia y acepto publicar mi nombre, mis grabaciones y la ubicación que elegí compartir. Puedo pedir a la Universidad que retire la historia."
     },
@@ -548,6 +552,7 @@
       "confirmRemove": "Eliminar perfil",
       "cancel": "Cancelar",
       "failed": "No se pudo completar. Inténtalo de nuevo.",
+      "editStory": "Editar historia",
       "manageMedia": "Gestionar sus fotos y vídeos",
       "editProfile": "Editar su perfil"
     }
@@ -1021,6 +1026,26 @@
     "auditHint": "Lo que los administradores hicieron con las cuentas y obras de otros.",
     "auditEmpty": "Todavía nada.",
     "actions": {
+      "story": {
+        "save": "guardó la historia",
+        "publish": "publicó la historia",
+        "delete": "eliminó la historia",
+        "render": "solicitó generar la película",
+        "uploadFilm": "subió una película",
+        "featureFilm": "destacó la película",
+        "hideFilm": "ocultó la película",
+        "suggestSummary": "solicitó un resumen",
+        "caption": "solicitó subtítulos",
+        "addToGallery": "publicó un archivo del taller",
+        "media": {
+          "attach": "añadió un archivo",
+          "detach": "retiró un archivo",
+          "reorder": "reordenó los archivos"
+        }
+      },
+      "media": {
+        "upload": "subió un archivo"
+      },
       "artisan": {
         "remove": "eliminó el perfil de",
         "restore": "restauró el perfil de",

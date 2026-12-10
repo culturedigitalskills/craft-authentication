@@ -1,8 +1,8 @@
 import { Prisma } from '@prisma/client'
-import { NextRequest, NextResponse } from 'next/server'
+import { NextResponse } from 'next/server'
 import { ZodError } from 'zod'
 import { prisma } from '@/lib/prisma'
-import { requireAuth, requireActiveArtisan } from '@/lib/auth-guard'
+import { storyEndpoint } from '@/lib/story-editor'
 import { errorResponse, handleValidationError } from '@/lib/validations/types'
 import {
     ANSWER_MEDIA_FIELDS,
@@ -11,13 +11,11 @@ import {
 import { deleteMediaFiles } from '@/lib/media-delete'
 import { collectTranscriptAudioIds } from '@/lib/transcription'
 
-export async function GET() {
-    const { session, unauthorized } = await requireAuth()
-    if (unauthorized) return unauthorized
+export const GET = storyEndpoint(null, async (request, _session, ownerUserId) => {
 
     try {
         const artisan = await prisma.artisan.findUnique({
-            where: { userId: session!.user.id },
+            where: { userId: ownerUserId },
             select: { id: true },
         })
         if (!artisan) return NextResponse.json({ story: null, artisanId: null })
@@ -31,15 +29,13 @@ export async function GET() {
         console.error('Error fetching craft story:', error)
         return errorResponse('Failed to fetch craft story', 500)
     }
-}
+})
 
-export async function PUT(request: NextRequest) {
-    const { session, unauthorized } = await requireActiveArtisan()
-    if (unauthorized) return unauthorized
+export const PUT = storyEndpoint('story.save', async (request, session, ownerUserId) => {
 
     try {
         const artisan = await prisma.artisan.findUnique({
-            where: { userId: session!.user.id },
+            where: { userId: ownerUserId },
             select: { id: true },
         })
         if (!artisan) return errorResponse('Artisan profile required', 409)
@@ -47,18 +43,21 @@ export async function PUT(request: NextRequest) {
         const body = await request.json()
         const { expectedUpdatedAt, expectNew, ...patch } = UpdateCraftStorySchema.parse(body)
 
+        const existing = await prisma.craftStory.findUnique({
+            where: { artisanId: artisan.id },
+        })
         // Validate that every answer*MediaId being saved was uploaded by this user.
         const submittedMediaIds = ANSWER_MEDIA_FIELDS
-            .map(k => patch[k])
+            .map(k => patch[k] !== existing?.[k] ? patch[k] : null)
             .filter((v): v is string => typeof v === 'string' && v.length > 0)
         if (submittedMediaIds.length > 0) {
             const files = await prisma.mediaFile.findMany({
                 where: { id: { in: submittedMediaIds } },
-                select: { id: true, uploaderId: true },
+                select: { id: true, uploaderId: true, managedForUserId: true },
             })
             const ownedIds = new Set(
                 files
-                    .filter(f => f.uploaderId === session!.user.id)
+                    .filter(f => [session.user.id, ownerUserId].includes(f.managedForUserId ?? f.uploaderId ?? ''))
                     .map(f => f.id)
             )
             const unauthorizedIds = submittedMediaIds.filter(id => !ownedIds.has(id))
@@ -67,9 +66,7 @@ export async function PUT(request: NextRequest) {
             }
         }
 
-        const existing = await prisma.craftStory.findUnique({
-            where: { artisanId: artisan.id },
-        })
+
 
         if (expectNew && existing) return errorResponse('A draft already exists. Reload to continue.', 409)
 
@@ -120,15 +117,13 @@ export async function PUT(request: NextRequest) {
         console.error('Error saving craft story:', error)
         return errorResponse('Failed to save craft story', 500)
     }
-}
+})
 
-export async function DELETE() {
-    const { session, unauthorized } = await requireActiveArtisan()
-    if (unauthorized) return unauthorized
+export const DELETE = storyEndpoint('story.delete', async (request, _session, ownerUserId) => {
 
     try {
         const artisan = await prisma.artisan.findUnique({
-            where: { userId: session!.user.id },
+            where: { userId: ownerUserId },
             select: { id: true },
         })
         if (!artisan) return errorResponse('Artisan profile required', 409)
@@ -179,4 +174,4 @@ export async function DELETE() {
         console.error('Error deleting craft story:', error)
         return errorResponse('Failed to delete craft story', 500)
     }
-}
+})

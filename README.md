@@ -2,6 +2,12 @@
 
 Next.js 16 + Prisma 7 + PostgreSQL + Garage starter with shadcn/ui, Tailwind CSS, Zod validation, Docker support, and pnpm scripts.
 
+## Artisan story editing
+
+Makers use My Story. Site admins open **Edit story** on a maker’s profile to edit the same draft, arrange workshop visuals, create or upload a film, and manage its publication. The maker records initial publication consent. Staff actions use the signed-in admin’s identity. New staff uploads in the story, gallery, profile, cover and product editors record the staff uploader and the maker they were uploaded for. Draft recordings and transcript text are sent for external processing only when the maker requests it. Story API requests under `/api/artisans/me/story` accept an optional admin-only `artisanId` query parameter.
+
+Public stories show written text and one reviewed, featured film. Workshop sources and individual answer recordings are private unless the maker explicitly uses the same media elsewhere publicly. Without a recorded answer, the renderer builds a music-backed film from the selected workshop photos and video clips, in order. The editor can reuse files from the maker’s gallery; `POST /api/artisans/me/story/gallery` with `{ mediaId }` adds an existing workshop item to the public gallery. Reusing a gallery file in the editor preserves its visibility. Explicitly confirming **Add to public gallery** also makes an existing private placement public. Staff need the maker’s recorded publication consent to promote a workshop item. Automatic captioning processes only the featured film; the maker can explicitly request private source captions.
+
 ## Stack
 
 - **Framework**: Next.js 16 (App Router, TypeScript)
@@ -51,7 +57,7 @@ Generic starter CRUD over the `DataRecord` table (not used by the craft feature)
 - `GET /api/artisans/me` - Get current user's artisan profile
 - `DELETE /api/artisans/me/story` - Delete the maker's story: draft, published edition, film and the media only the story used
 - `GET / PUT /api/artisans/me/story` - Load or patch a private story draft. Send `expectedUpdatedAt` for revision checks; conflicting writes return 409. Optional `sceneSettings` maps question names to a workshop `visualId` and/or a recording-bound English caption (`{mediaId, text}`).
-- `POST /api/artisans/me/story/publish` - Publish the saved edition (`{consent, expectedUpdatedAt, featureFilmId?}`). A recording or photo alone qualifies; the optional first film queues separately when eligible. The featured film stays unchanged unless the maker explicitly selects a reviewed output via `featureFilmId`.
+- `POST /api/artisans/me/story/publish` - Publish the saved edition (`{consent, expectedUpdatedAt, featureFilmId?}`). Publish written content or a reviewed film. A first film can also queue after publishing text with eligible visuals. The featured film stays unchanged unless the maker explicitly selects a reviewed output via `featureFilmId`.
 - `GET / POST /api/artisans/me/story/film` - Inspect or start a background render; POST retries a failed job from the saved sources. GET includes caption availability and staleness.
 - `PATCH /api/artisans/me/story/film` - Feature a reviewed output with `{isPublic:true, outputMediaId}`, or hide it with `{isPublic:false}`. The page must already be published.
 - `GET /api/artisans/me/story/transcripts` - Caption-generation status per story video (authenticated)

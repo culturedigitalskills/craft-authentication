@@ -80,12 +80,12 @@ export async function resolveMediaAccess(
 
     const edition = await prisma.storyPublication.findFirst({
         where: {
-            OR: [{ mediaIds: { has: mediaId } }, { filmMediaId: mediaId }],
+            filmMediaId: mediaId,
             story: { status: 'PUBLISHED', artisan: { deletedAt: null } },
         },
         select: { story: { select: { artisan: { select: { userId: true } } } } },
     })
-    if (edition) return { isPublic: true, ownerUserId: ownerUserId ?? edition.story.artisan.userId }
+    if (edition) return { isPublic: true, ownerUserId: edition.story.artisan.userId }
     if (!ownerUserId) {
         // Legacy files without uploaderId still belong to their maker in a private preview.
         const owner = await prisma.craftStory.findFirst({
@@ -95,6 +95,32 @@ export async function resolveMediaAccess(
         ownerUserId = owner?.artisan.userId ?? null
     }
     return { isPublic, ownerUserId }
+}
+
+// A staff member can upload a file while editing a maker's draft. Preserve
+// the uploader's identity and also let the maker preview that attached file.
+export async function makerUsesPrivateMedia(mediaId: string, userId: string): Promise<boolean> {
+    const maker = await prisma.artisan.findUnique({
+        where: { userId }, select: { id: true, craftStory: { select: { id: true } } },
+    })
+    if (!maker) return false
+    const storyId = maker.craftStory?.id
+    const attachment = await prisma.mediaAttachment.findFirst({
+        where: { mediaId, OR: [
+            { entityType: 'Artisan', entityId: maker.id },
+            ...(storyId ? [{ entityType: 'CraftStory', entityId: storyId }] : []),
+        ] },
+        select: { id: true },
+    })
+    if (attachment) return true
+    if (!storyId) return false
+    return Boolean(await prisma.craftStory.findFirst({
+        where: { id: storyId, OR: [
+            ...ANSWER_MEDIA_FIELDS.map(key => ({ [key]: mediaId })),
+            { film: { outputMediaId: mediaId } },
+        ] },
+        select: { id: true },
+    }))
 }
 
 type LoadedEntity = {

@@ -1,5 +1,6 @@
 'use client'
 
+import { useStoryFetch, useStoryTarget } from './StoryEditorScope'
 import { useCallback, useEffect, useState, type Dispatch, type SetStateAction } from 'react'
 import { Link } from '@/i8n/navigation'
 import { useRouter } from '@/i8n/navigation'
@@ -61,6 +62,7 @@ export type CraftStoryDraft = {
 }
 
 interface CraftStoryWizardProps {
+    editorName?: string
     ownerId: string
     slug: string
     initialStory: CraftStoryDraft | null
@@ -70,12 +72,14 @@ interface CraftStoryWizardProps {
 }
 
 export function CraftStoryWizard({
+    editorName,
     ownerId,
     slug,
     initialStory,
     initialWorkshopMedia,
     answerMediaMimeTypes = {},
 }: CraftStoryWizardProps) {
+    const storyFetch = useStoryFetch()
     const t = useTranslations('craftStory')
     const router = useRouter()
     const [error, setError] = useState<string | null>(null)
@@ -85,7 +89,7 @@ export function CraftStoryWizard({
     const { step, story } = draft
     useEffect(() => {
         let active = true
-        void fetch('/api/artisans/me/story', { cache: 'no-store' })
+        void storyFetch('', { cache: 'no-store' })
             .then(async (res) => {
                 if (!res.ok) return
                 const { story: fresh } = await res.json()
@@ -102,7 +106,7 @@ export function CraftStoryWizard({
         }
         // Only validate the initial page revision; the save queue owns subsequent writes.
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [ownerId])
+    }, [ownerId, storyFetch])
     const [publishing, setPublishing] = useState(false)
     const [featureChoice, setFeatureChoice] = useState<string | null>(null)
     const [publishCount, setPublishCount] = useState(0)
@@ -115,8 +119,7 @@ export function CraftStoryWizard({
     const [segments, setSegments] = useState<Record<string, TranscriptSegment[]>>({})
     const refresh = useCallback(async () => {
         try {
-            const res = await fetch(
-                '/api/artisans/me/story/transcripts',
+            const res = await storyFetch('/transcripts',
                 { cache: 'no-store' },
             )
             if (!res.ok) return
@@ -126,7 +129,7 @@ export function CraftStoryWizard({
         } catch {
             /* Captions don't block a story edit. */
         }
-    }, [])
+    }, [storyFetch])
     useEffect(() => {
         void refresh()
     }, [refresh])
@@ -160,7 +163,7 @@ export function CraftStoryWizard({
         setCaptionRequestError(false)
         try {
             if (!await draft.flush()) return
-            const result = await fetch('/api/artisans/me/story/transcripts', {
+            const result = await storyFetch('/transcripts', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ sendAudioToGroq: true, mediaIds }),
@@ -184,7 +187,7 @@ export function CraftStoryWizard({
         void draft.go(8).then(() => refresh())
     }
     async function exitEditor() {
-        if (await draft.flush()) router.push('/profile')
+        if (await draft.flush()) router.push(editorName ? '/artisans/' + slug : '/profile')
     }
     const [confirmingDelete, setConfirmingDelete] = useState(false)
     const [deleting, setDeleting] = useState(false)
@@ -197,9 +200,9 @@ export function CraftStoryWizard({
         await draft.flush()
         draft.stop()
         try {
-            const res = await fetch('/api/artisans/me/story', { method: 'DELETE' })
+            const res = await storyFetch('', { method: 'DELETE' })
             if (!res.ok) throw new Error('Delete failed')
-            router.push('/profile')
+            router.push(editorName ? '/artisans/' + slug : '/profile')
         } catch {
             draft.resume()
             setDeleteFailed(true)
@@ -211,7 +214,7 @@ export function CraftStoryWizard({
         setError(null)
         try {
             if (!(await draft.flush())) return
-            const res = await fetch('/api/artisans/me/story/publish', {
+            const res = await storyFetch('/publish', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -311,7 +314,7 @@ export function CraftStoryWizard({
                         <ArrowLeft className="h-4 w-4" />
                         {t('saveExit')}
                     </button>
-                    <h1 className="text-2xl font-semibold">{t('wizardTitle')}</h1>
+                    <h1 className="text-2xl font-semibold">{t('wizardTitle')}{editorName && ' · ' + editorName}</h1>
                 </header>
                 <CardContent className="space-y-5 p-5 sm:p-7">
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-3 text-sm">
@@ -841,6 +844,7 @@ function ReviewStep({
     consented: boolean
     onConsentChange: (value: boolean) => void
 }) {
+    const delegated = Boolean(useStoryTarget())
     const t = useTranslations('craftStory')
     const statusValues = Object.values(captionStatuses)
     const captionsProcessing = statusValues.some((s) => s === 'PENDING' || s === 'PROCESSING')
@@ -923,7 +927,7 @@ function ReviewStep({
                 ))}
             </div>
             <p className="mt-3 text-center text-xs text-muted-foreground">{t('review.editHint')}</p>
-            {(statusValues.includes('AVAILABLE') || captionsFailed) && (
+            {!delegated && (statusValues.includes('AVAILABLE') || captionsFailed) && (
                 <div className="mt-4 space-y-2">
                     <p className="text-sm">{t('captions.disclosure')}</p>
                     <Button type="button" variant="outline" onClick={onRequestCaptions} disabled={requestingCaptions}>
@@ -955,11 +959,12 @@ function ReviewStep({
                 <label className="flex items-start gap-3 text-sm">
                     <input
                         type="checkbox"
+                        disabled={delegated}
                         checked={consented}
                         onChange={(e) => onConsentChange(e.target.checked)}
                         className="mt-1 h-4 w-4 shrink-0 accent-[color:var(--sc-accent)]"
                     />
-                    <span className="leading-snug text-muted-foreground">{t('consent.body')}</span>
+                    <span className="leading-snug text-muted-foreground">{delegated ? t('consent.makerApproval') : t('consent.body')}</span>
                 </label>
             </div>
         </div>
@@ -977,6 +982,8 @@ function SummaryEditor({
     onChange: (value: string) => void
     onPersist: () => void
 }) {
+    const storyFetch = useStoryFetch()
+    const delegated = Boolean(useStoryTarget())
     const t = useTranslations('craftStory.summary')
     const [drafting, setDrafting] = useState(false)
     const [error, setError] = useState<string | null>(null)
@@ -985,7 +992,7 @@ function SummaryEditor({
         setDrafting(true)
         setError(null)
         try {
-            const res = await fetch('/api/artisans/me/story/summary/draft', { method: 'POST' })
+            const res = await storyFetch('/summary/draft', { method: 'POST' })
             if (res.status === 429) return setError(t('rateLimited'))
             if (res.status === 400) return setError(t('empty'))
             if (!res.ok) return setError(t('failed'))
@@ -1007,7 +1014,7 @@ function SummaryEditor({
                 <Label htmlFor="story-summary" className="text-sm font-medium">
                     {t('label')}
                 </Label>
-                <Button
+                {!delegated && <Button
                     type="button"
                     size="sm"
                     variant="outline"
@@ -1025,9 +1032,9 @@ function SummaryEditor({
                             {t('suggest')}
                         </>
                     )}
-                </Button>
+                </Button>}
             </div>
-            <p className="mb-2 text-sm text-muted-foreground">{t('providerNotice')}</p>
+            {!delegated && <p className="mb-2 text-sm text-muted-foreground">{t('providerNotice')}</p>}
             <Textarea
                 id="story-summary"
                 value={value}

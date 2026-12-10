@@ -32,6 +32,8 @@ export function AdminAuditTrail({ entries }: { entries: AuditEntry[] }) {
             ) : (
                 <ul className="divide-y divide-border rounded-lg border border-border">
                     {entries.map((entry) => {
+                        const operation = entry.action === 'story.media' && typeof entry.detail?.operation === 'string'
+                            ? entry.action + '.' + entry.detail.operation : entry.action
                         const subject =
                             (entry.detail?.name as string) ?? (entry.detail?.email as string) ?? ''
                         return (
@@ -44,9 +46,9 @@ export function AdminAuditTrail({ entries }: { entries: AuditEntry[] }) {
                                     an action added later without copy shows its
                                     own name rather than an empty line. */}
                                 <span className="text-muted-foreground">
-                                    {t.has(`actions.${entry.action}`)
-                                        ? t(`actions.${entry.action}`)
-                                        : entry.action}
+                                    {t.has(`actions.${operation}`) ? t(`actions.${operation}`) :
+                                        operation}
+                                    {typeof entry.detail?.outcome === 'string' && entry.detail.outcome !== 'succeeded' && ' (' + entry.detail.outcome + ')'}
                                 </span>
                                 {subject && <span className="font-medium">{subject}</span>}
                                 <span className="ms-auto text-xs text-muted-foreground">
