@@ -215,7 +215,8 @@
       "filmHint": "Aus deiner Stimme und deinen Werkstattbildern entsteht ein kurzer Film. Du kannst die Seite schon während der Erstellung veröffentlichen.",
       "featureAfter": "Sieh dir den Film an und entscheide, ob er auf deiner veröffentlichten Seite erscheinen soll.",
       "featureFailed": "Der Film konnte nicht aktualisiert werden. Lade die Seite neu und prüfe den aktuellen Film.",
-      "reload": "Lokale Änderungen verwerfen und neu laden"
+      "reload": "Lokale Änderungen verwerfen und neu laden",
+      "publishedDraftHint": "Deine öffentliche Geschichte bleibt so, wie du sie zuletzt veröffentlicht hast. Änderungen hier, auch Fotos oder Aufnahmen, die du entfernst, erscheinen erst auf deiner öffentlichen Seite, wenn du erneut veröffentlichst."
     },
     "captionsLabel": "Untertitel",
     "captions": {
@@ -413,6 +414,15 @@
       "total": "Etwa {duration} lang",
       "approxHint": "Die Zeiten stehen fest, sobald die Untertitel fertig sind.",
       "measuring": "Die Länge der Aufnahmen wird ermittelt..."
+    },
+    "deleteStory": {
+      "hint": "Wenn du deine Geschichte löschst, werden deine Antworten, Aufnahmen, Werkstattfotos und dein Film entfernt, und die Geschichte verschwindet von deiner öffentlichen Seite. Dein Profil und deine handgefertigten Produkte bleiben erhalten.",
+      "button": "Meine Geschichte löschen",
+      "confirmTitle": "Deine Geschichte löschen?",
+      "confirmBody": "Damit wird deine Geschichte von der Website entfernt, auch von deiner öffentlichen Seite. Das kann nicht rückgängig gemacht werden. Fotos, die du auch in deiner Galerie oder bei einem handgefertigten Produkt verwendest, bleiben dort.",
+      "confirm": "Meine Geschichte löschen",
+      "cancel": "Abbrechen",
+      "failed": "Deine Geschichte konnte nicht gelöscht werden. Bitte versuche es erneut."
     }
   },
   "profile": {
@@ -497,7 +507,11 @@
     "searchRegion": "Region suchen oder eingeben…",
     "noRegionFound": "Keine Region gefunden.",
     "useRegion": "„{region}“ verwenden",
-    "enterRegion": "Gib deine Region ein"
+    "enterRegion": "Gib deine Region ein",
+    "removePhoto": "Foto entfernen",
+    "removeCover": "Titelbild entfernen",
+    "photoRemoveFailed": "Das Foto konnte nicht entfernt werden. Bitte versuche es erneut.",
+    "coverRemoveFailed": "Das Titelbild konnte nicht entfernt werden. Bitte versuche es erneut."
   },
   "artisanProfile": {
     "about": "Über",
@@ -523,7 +537,8 @@
       "confirmRemove": "Profil entfernen",
       "cancel": "Abbrechen",
       "failed": "Das hat nicht funktioniert. Bitte versuche es erneut.",
-      "manageMedia": "Fotos und Videos verwalten"
+      "manageMedia": "Fotos und Videos verwalten",
+      "editProfile": "Profil bearbeiten"
     }
   },
   "ownerPage": {
@@ -856,7 +871,8 @@
         "isPublic": "Öffentlich, für alle sichtbar",
         "isPrivate": "Privat, nur für dich sichtbar"
       }
-    }
+    },
+    "deleteCraftFailed": "Dieses handgefertigte Produkt konnte nicht gelöscht werden. Bitte versuche es erneut."
   },
   "imageWorkspace": {
     "title": "Bildgenerierung",
@@ -1007,17 +1023,25 @@
     "actions": {
       "artisan": {
         "remove": "entfernte das Profil von",
-        "restore": "stellte das Profil wieder her von"
+        "restore": "stellte das Profil wieder her von",
+        "update": "bearbeitete das Profil von"
       },
       "user": {
         "promote": "ernannte zum Admin:",
         "demote": "entzog die Adminrechte von"
+      },
+      "craft": {
+        "update": "bearbeitete das handgefertigte Produkt",
+        "delete": "löschte das handgefertigte Produkt"
       }
     },
     "backToProfile": "Zurück zum Profil",
     "mediaFor": "Fotos und Videos von {name}",
     "mediaHint": "Entferne oder verbirg Inhalte aus der Galerie dieses Handwerkers. Er sieht dieselben Einträge auf seiner eigenen Galerieseite.",
-    "mediaRemovedHint": "Dieses Profil wurde entfernt, nichts davon ist öffentlich. Du kannst Einträge trotzdem endgültig löschen."
+    "mediaRemovedHint": "Dieses Profil wurde entfernt, nichts davon ist öffentlich. Du kannst Einträge trotzdem endgültig löschen.",
+    "editProfileOf": "Profil von {name} bearbeiten",
+    "editProfileHint": "Du bearbeitest als Website-Admin. Beim Speichern wird die Änderung im Admin-Aktivitätsprotokoll festgehalten.",
+    "viewProfile": "Profil ansehen"
   },
   "languageSelector": {
     "label": "Sprache ändern. Aktuelle Sprache: {language}",
@@ -1271,6 +1295,8 @@
     "home": "Zur Startseite",
     "hide": "Mein Profil ausblenden",
     "hideHint": "Dein Profil, deine Werke und deine Geschichten werden ausgeblendet. Die Daten bleiben erhalten. Die Website-Administration kann dein Profil wiederherstellen.",
-    "hidden": "Dein Profil ist ausgeblendet. Die Website-Administration kann es wiederherstellen."
+    "hidden": "Dein Profil ist ausgeblendet. Die Website-Administration kann es wiederherstellen.",
+    "hiddenBySelf": "Dein Profil ist ausgeblendet. Du kannst es jederzeit wieder anzeigen.",
+    "showAgain": "Mein Profil wieder anzeigen"
   }
 }

@@ -215,7 +215,8 @@
       "filmHint": "Sua voz e suas imagens viram um curta. Você pode publicar a página enquanto o filme é preparado.",
       "featureAfter": "Assista ao filme e escolha se quer exibi-lo na sua página publicada.",
       "featureFailed": "Não foi possível atualizar o filme. Recarregue e confira a versão atual.",
-      "reload": "Descartar minhas alterações locais e recarregar"
+      "reload": "Descartar minhas alterações locais e recarregar",
+      "publishedDraftHint": "Sua história pública continua como você a publicou pela última vez. As alterações feitas aqui, incluindo fotos ou gravações que você remover, só aparecem na sua página pública depois que você publicar de novo."
     },
     "captionsLabel": "Legendas",
     "captions": {
@@ -413,6 +414,15 @@
       "total": "Duração: cerca de {duration}",
       "approxHint": "Os tempos serão definidos quando as legendas estiverem prontas.",
       "measuring": "Calculando a duração de cada gravação…"
+    },
+    "deleteStory": {
+      "hint": "Excluir sua história apaga suas respostas, gravações, fotos da oficina e seu filme, e tira a história da sua página pública. Seu perfil e seus produtos artesanais continuam.",
+      "button": "Excluir minha história",
+      "confirmTitle": "Excluir sua história?",
+      "confirmBody": "Sua história será removida do site, inclusive da sua página pública. Esta ação não pode ser desfeita. As fotos que você também usa na sua galeria ou em um produto artesanal continuam lá.",
+      "confirm": "Excluir minha história",
+      "cancel": "Cancelar",
+      "failed": "Não foi possível excluir sua história. Tente novamente."
     }
   },
   "profile": {
@@ -497,7 +507,11 @@
     "searchRegion": "Pesquise ou digite uma região…",
     "noRegionFound": "Nenhuma região encontrada.",
     "useRegion": "Usar “{region}”",
-    "enterRegion": "Insira sua região"
+    "enterRegion": "Insira sua região",
+    "removePhoto": "Remover foto",
+    "removeCover": "Remover capa",
+    "photoRemoveFailed": "Não foi possível remover a foto. Tente novamente.",
+    "coverRemoveFailed": "Não foi possível remover a foto de capa. Tente novamente."
   },
   "artisans": {
     "title": "Artesãos",
@@ -534,7 +548,8 @@
       "confirmRemove": "Remover perfil",
       "cancel": "Cancelar",
       "failed": "Não foi possível concluir a ação. Tente novamente.",
-      "manageMedia": "Gerenciar fotos e vídeos"
+      "manageMedia": "Gerenciar fotos e vídeos",
+      "editProfile": "Editar o perfil"
     }
   },
   "ownerPage": {
@@ -790,7 +805,8 @@
         "isPublic": "Público, visível para todos",
         "isPrivate": "Privado, visível apenas para você"
       }
-    }
+    },
+    "deleteCraftFailed": "Não foi possível excluir este produto artesanal. Tente novamente."
   },
   "groups": {
     "title": "Comunidades de artesãos",
@@ -1007,17 +1023,25 @@
     "actions": {
       "artisan": {
         "remove": "removeu o perfil de",
-        "restore": "restaurou o perfil de"
+        "restore": "restaurou o perfil de",
+        "update": "editou o perfil de"
       },
       "user": {
         "promote": "tornou administrador:",
         "demote": "removeu o acesso de administrador de"
+      },
+      "craft": {
+        "update": "editou o produto artesanal",
+        "delete": "excluiu o produto artesanal"
       }
     },
     "backToProfile": "Voltar ao perfil",
     "mediaFor": "Fotos e vídeos de {name}",
     "mediaHint": "Remova ou oculte itens da galeria deste artesão. Ele vê os mesmos itens na própria página de galeria.",
-    "mediaRemovedHint": "Este perfil foi removido, então nenhum destes itens é público. Você ainda pode excluí-los permanentemente."
+    "mediaRemovedHint": "Este perfil foi removido, então nenhum destes itens é público. Você ainda pode excluí-los permanentemente.",
+    "editProfileOf": "Editar o perfil de {name}",
+    "editProfileHint": "Você está editando como administrador do site. Ao salvar, a alteração fica registrada no histórico de atividades da administração.",
+    "viewProfile": "Ver perfil"
   },
   "languageSelector": {
     "label": "Alterar idioma. Idioma atual: {language}",
@@ -1271,6 +1295,8 @@
     "home": "Voltar ao início",
     "hide": "Ocultar meu perfil",
     "hideHint": "Seu perfil, peças e histórias sairão da área pública. Os dados ficarão na conta. A administração do site pode restaurar o perfil.",
-    "hidden": "Seu perfil está oculto. A administração do site pode restaurá-lo."
+    "hidden": "Seu perfil está oculto. A administração do site pode restaurá-lo.",
+    "hiddenBySelf": "Seu perfil está oculto. Você pode mostrá-lo novamente quando quiser.",
+    "showAgain": "Mostrar meu perfil novamente"
   }
 }

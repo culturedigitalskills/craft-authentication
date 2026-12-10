@@ -1,23 +1,41 @@
-import { NextResponse } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server'
+import { z } from 'zod'
 import { prisma } from '@/lib/prisma'
 import { requireAuth } from '@/lib/auth-guard'
+import { errorResponse, handleValidationError } from '@/lib/validations/types'
 
 /**
- * List the current user's reusable gallery images and videos, for picking when
- * creating or editing a craft. (YouTube links remain a separate input.)
+ * A new product uses the caller's gallery. An existing product uses its maker's gallery.
  */
-export async function GET() {
+export async function GET(request: NextRequest) {
     const { session, unauthorized } = await requireAuth()
     if (unauthorized) return unauthorized
 
-    const artisan = await prisma.artisan.findUnique({
-        where: { userId: session!.user.id },
-        select: { id: true },
-    })
-    if (!artisan) return NextResponse.json([])
+    const craftId = z.string().min(1).max(128).nullable()
+        .safeParse(request.nextUrl.searchParams.get('craftId'))
+    if (!craftId.success) return handleValidationError(craftId.error)
+
+    let artisanId: string
+    if (craftId.data !== null) {
+        const craft = await prisma.craft.findFirst({
+            where: { id: craftId.data, deletedAt: null },
+            select: { artisanId: true, artisan: { select: { userId: true } } },
+        })
+        if (!craft || (craft.artisan.userId !== session!.user.id && session!.user.role !== 'ADMIN')) {
+            return errorResponse('Craft not found', 404)
+        }
+        artisanId = craft.artisanId
+    } else {
+        const artisan = await prisma.artisan.findUnique({
+            where: { userId: session!.user.id },
+            select: { id: true },
+        })
+        if (!artisan) return NextResponse.json([])
+        artisanId = artisan.id
+    }
 
     const attachments = await prisma.mediaAttachment.findMany({
-        where: { entityType: 'Artisan', entityId: artisan.id, attachmentType: 'GALLERY' },
+        where: { entityType: 'Artisan', entityId: artisanId, attachmentType: 'GALLERY' },
         include: { media: { select: { mimeType: true } } },
         orderBy: { displayOrder: 'asc' },
     })

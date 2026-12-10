@@ -44,17 +44,27 @@ export const CreateArtisanSchema = z.object({
     ...socialFields,
 })
 
+// On update, null clears a stored value and an absent key leaves it alone.
+// Without null an artisan could change a field but never empty it.
+const clearableHandle = z.string().trim().max(100).nullish()
+
 export const UpdateArtisanSchema = z.object({
     firstName: nameField('First name').optional(),
     lastName: nameField('Last name').optional(),
-    bio: z.string().max(1000).optional(),
-    yearsOfExperience: z.number().int().min(0).max(100).optional(),
-    learningSource: z.string().max(255).optional(),
+    bio: z.string().max(1000).nullish(),
+    yearsOfExperience: z.number().int().min(0).max(100).nullish(),
+    learningSource: z.string().max(255).nullish(),
     country: z.string().max(100).nullish(),
     region: z.string().max(100).nullish(),
     // Machine translation of what the artisan publishes; on by default.
     autoTranslate: z.boolean().optional(),
-    ...socialFields,
+    socialInstagram: clearableHandle,
+    socialFacebook: clearableHandle,
+    socialTwitter: clearableHandle,
+    socialTiktok: clearableHandle,
+    socialYoutube: clearableHandle,
+    website: z.union([z.string().url().max(255), z.literal('')]).nullish(),
+    hashtags: hashtagsField,
 })
 
 // DELETE /api/artisans/:id — removes a profile, or puts a removed one back.

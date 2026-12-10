@@ -222,6 +222,9 @@ model Artisan {
     createdAt         DateTime                     @default(now())
     updatedAt         DateTime                     @updatedAt
     deletedAt         DateTime?
+    // Who hid a removed profile. An artisan who hid their own profile can show
+    // it again; one a site admin removed stays down until an admin restores it.
+    removedByAdmin    Boolean                      @default(false)
     user              User                         @relation(fields: [userId], references: [id], onDelete: Cascade)
     memberships       ArtisanGroupMembership[]
     craftStory        CraftStory?

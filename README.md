@@ -30,8 +30,8 @@ Next.js 16 + Prisma 7 + PostgreSQL + Garage starter with shadcn/ui, Tailwind CSS
 - `GET /api/crafts` - List public crafts (with pagination and `search`)
 - `GET /api/crafts/:id` - Get a craft (private crafts: owner/admin only)
 - `POST /api/crafts` - Create a craft (authenticated; owner = caller's artisan profile)
-- `PUT /api/crafts/:id` - Update a craft (owner/admin only)
-- `DELETE /api/crafts/:id` - Delete a craft and its credential (owner/admin only)
+- `PUT /api/crafts/:id` - Update a craft (owner/admin only). Send `null` to clear an optional field. Only media newly added to the craft is ownership-checked; it may come from the maker, the editor or the maker's gallery. Admin edits are recorded in the admin activity log.
+- `DELETE /api/crafts/:id` - Delete a craft and its credential (owner/admin only; admin deletions are recorded in the admin activity log)
 
 Craft images are linked via the Media Management endpoints (`entityType: 'Craft'`). On create/update,
 send the ordered `mediaIds` and the server reconciles the attachments.
@@ -49,13 +49,15 @@ Generic starter CRUD over the `DataRecord` table (not used by the craft feature)
 ### Artisan Profile
 
 - `GET /api/artisans/me` - Get current user's artisan profile
+- `DELETE /api/artisans/me/story` - Delete the maker's story: draft, published edition, film and the media only the story used
 - `GET / PUT /api/artisans/me/story` - Load or patch a private story draft. Send `expectedUpdatedAt` for revision checks; conflicting writes return 409. Optional `sceneSettings` maps question names to a workshop `visualId` and/or a recording-bound English caption (`{mediaId, text}`).
 - `POST /api/artisans/me/story/publish` - Publish the saved edition (`{consent, expectedUpdatedAt, featureFilmId?}`). A recording or photo alone qualifies; the optional first film queues separately when eligible. The featured film stays unchanged unless the maker explicitly selects a reviewed output via `featureFilmId`.
 - `GET / POST /api/artisans/me/story/film` - Inspect or start a background render; POST retries a failed job from the saved sources. GET includes caption availability and staleness.
 - `PATCH /api/artisans/me/story/film` - Feature a reviewed output with `{isPublic:true, outputMediaId}`, or hide it with `{isPublic:false}`. The page must already be published.
 - `GET /api/artisans/me/story/transcripts` - Caption-generation status per story video (authenticated)
 - `POST /api/artisans` - Create artisan profile (authenticated)
-- `PUT /api/artisans/:id` - Update artisan profile (owner only)
+- `PUT /api/artisans/:id` - Update artisan profile (owner or site admin; send `null` to clear an optional field; admin edits are recorded in the admin activity log)
+- `DELETE /api/artisans/:id` - Hide a profile, or `{ "restore": true }` to show it again. An artisan can restore a profile they hid themselves; one a site admin removed needs an admin.
 
 ### Geographic Data
 
@@ -67,8 +69,10 @@ Generic starter CRUD over the `DataRecord` table (not used by the craft feature)
 - `GET /api/media` - List all media files (with pagination)
 - `GET /api/media/:id` - Retrieve media file
 - `GET /api/media/:id/subtitles` - WebVTT captions for a story video in the language spoken; `?lang=<site locale>` returns the machine translation into that language once ready (404 until ready)
-- `POST /api/media/upload` - Upload image or video file
-- `POST /api/media/attachments` - Link media to an entity (authenticated)
+- `POST /api/media/upload` - Upload a media file. Include multipart fields `galleryArtisanId` and `galleryDisplayOrder` to upload directly to an artisan's gallery in one request. Only the maker or a site admin may do this. The response includes `attachmentId` for direct gallery uploads.
+- `GET /api/media/gallery` - List reusable media in the caller's gallery. Pass `craftId` to list the product maker's gallery when editing a product (owner/admin only).
+- `POST /api/media/attachments` - Link media to an entity (authenticated; site admins may attach to any artisan)
+- `DELETE /api/media/attachments/:id` - Detach media from its profile, gallery or story; the file is deleted once nothing else uses it
 - `DELETE /api/media/:id` - Delete media file
 
 Story videos (My Story answers and workshop clips) are transcribed via Groq Whisper in the language
