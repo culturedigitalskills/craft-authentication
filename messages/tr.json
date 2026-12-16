@@ -212,11 +212,12 @@
       "shot": "Atölye görseli {n}",
       "captions": "Film altyazılarını düzenle",
       "captionHint": "Sözleri konuştuğun dilde, her altyazı için kısa bir satır olarak tam yaz. Yaklaşık süreleri filmde kontrol et.",
-      "filmHint": "Sesin ve atölye görsellerin kısa bir filme dönüşür. Film hazırlanırken sayfayı yayımlayabilirsin.",
+      "filmHint": "Atölye fotoğrafları ve klipleri müzikli bir filme dönüşür. Kaydedilen yanıtlar anlatım olarak kullanılır.",
       "featureAfter": "Filmi izle ve yayımlanan sayfanda gösterilip gösterilmeyeceğine karar ver.",
       "featureFailed": "Film güncellenemedi. Sayfayı yenileyip güncel filmi kontrol et.",
       "reload": "Yerel değişikliklerimi sil ve yeniden yükle",
-      "publishedDraftHint": "Herkese açık hikâyen en son yayımladığın hâliyle kalır. Burada yaptığın değişiklikler, kaldırdığın fotoğraflar ve kayıtlar da dâhil, ancak yeniden yayımladığında herkese açık sayfanda görünür."
+      "legacyStory": "Bu sürüm yalnızca kaynak medya içeriyor. Ziyaretçiler için metin ekleyin veya izleyip onayladığınız bir filmi öne çıkarın.",
+      "publishedDraftHint": "Herkese açık sayfada yazılı hikâye ve seçilen film görünür. Yeni filmi öne çıkarmadan önce izleyin."
     },
     "captionsLabel": "Altyazılar",
     "captions": {
@@ -226,7 +227,7 @@
       "someProcessing": "Altyazılar hâlâ arka planda oluşturuluyor. Şimdi yayımlayabilirsin, hazır olduklarında hikâyende otomatik olarak görünecekler.",
       "someFailed": "Bazı kayıtlar için altyazı oluşturulamadı.",
       "retry": "Tekrar dene",
-      "disclosure": "Yayımladığınızda kayıtlarınız ve filminiz otomatik olarak altyazı alır: sesleri ABD’deki Groq’a gönderilir. Altyazılar söylediğiniz sözleri kendi dilinizde korur ve ziyaretçiler için makineyle çevrilir. Bunu hesap ayarlarından kapatabilir ya da yayımlamadan önce kontrol etmek için şimdi altyazı isteyebilirsiniz.",
+      "disclosure": "ABD’deki Groq, öne çıkan filme otomatik altyazı ekleyebilir. Bunu hesap ayarlarında kapatabilirsiniz. Özel kayıtlar için altyazıyı kendiniz isteyin.",
       "request": "Altyazı için sesi Groq’a gönder",
       "requestError": "Altyazı isteği başarısız oldu. Tekrar deneyin."
     },
@@ -253,7 +254,7 @@
     "errors": {
       "saveFailed": "İlerlemeni kaydedemedik. Lütfen tekrar dene.",
       "publishFailed": "Hikâyeni yayınlayamadık. Lütfen tekrar dene.",
-      "emptyStory": "Yayınlamadan önce en az bir yazılı cevap, kayıt veya atölye fotoğrafı ekle.",
+      "emptyStory": "Yayımlamadan önce hikâyeni yaz veya izleyip onayladığın filmi seç.",
       "filmRequired": "Hikâyeni yayımlamadan önce filmini oluştur.",
       "conflict": "Hikâyen başka bir pencerede güncellendi. En son sürümü görmek için bu sayfayı yeniden yükle.",
       "consentRequired": "Yayımlamadan önce lütfen yukarıdaki onayı işaretle.",
@@ -348,7 +349,7 @@
     },
     "film": {
       "title": "Hikâyem filmi",
-      "description": "Hikâyeni kısa bir filme dönüştür, zanaatının görüntüleri üzerinde senin sesinle. Herkese açık sayfanın öne çıkan parçası olur.",
+      "description": "Atölye fotoğrafları ve klipleri müzikli bir filme dönüşür. Kaydedilen yanıtlar anlatım olarak kullanılır.",
       "willBeHighlight": "Hikâyeni yayımladığında bu film onun öne çıkan parçası olacak.",
       "create": "Filmimi oluştur",
       "processing": "Filmin oluşturuluyor… bu birkaç dakika sürebilir.",
@@ -362,7 +363,7 @@
       "download": "İndir",
       "publish": "Herkese açık hikâyemde göster",
       "unpublish": "Hikâyemden gizle",
-      "insufficientInputs": "Önce en az bir sözlü yanıt (ses veya video) ve bir fotoğraf veya video ekle.",
+      "insufficientInputs": "Bir atölye fotoğrafı veya videosu ekleyin ya da videolu bir yanıt kaydedin.",
       "uploadOwn": "Kendi filmimi yükle",
       "uploadReplace": "Kendi filmimle değiştir",
       "uploadProgress": "Yükleniyor {percent}%",
@@ -391,6 +392,8 @@
       "readFullStory": "Hikâyenin tamamını oku"
     },
     "workshop": {
+      "confirmPublic": "Bu öğe herkese açık galeride gösterilsin mi?",
+      "addToGallery": "Herkese açık galeriye ekle",
       "addFile": "Fotoğraf veya video ekle",
       "removeItem": "Kaldır",
       "videoLabel": "Video",
@@ -406,6 +409,7 @@
       "reorderFailed": "Yeni sıra kaydedilemedi. Lütfen tekrar dene."
     },
     "consent": {
+      "makerApproval": "İlk yayını zanaatkâr onaylamalıdır.",
       "title": "Yayımlama onayı",
       "body": "Bu hikâyeyi paylaşma iznim olduğunu onaylıyorum. Adımın, kayıtlarımın ve paylaşmayı seçtiğim konumun yayımlanmasını kabul ediyorum. Üniversiteden hikâyemi kaldırmasını isteyebilirim."
     },
@@ -548,6 +552,7 @@
       "confirmRemove": "Profili kaldır",
       "cancel": "İptal",
       "failed": "Bu işlem gerçekleşmedi. Lütfen tekrar deneyin.",
+      "editStory": "Hikâyeyi düzenle",
       "manageMedia": "Fotoğraf ve videolarını yönet",
       "editProfile": "Profilini düzenle"
     }
@@ -1021,6 +1026,26 @@
     "auditHint": "Yöneticilerin başkalarının hesap ve çalışmalarına yaptıkları.",
     "auditEmpty": "Henüz bir şey yok.",
     "actions": {
+      "story": {
+        "save": "hikâyeyi kaydetti",
+        "publish": "hikâyeyi yayımladı",
+        "delete": "hikâyeyi sildi",
+        "render": "film oluşturmayı başlattı",
+        "uploadFilm": "film yükledi",
+        "featureFilm": "filmi öne çıkardı",
+        "hideFilm": "filmi gizledi",
+        "suggestSummary": "özet istedi",
+        "caption": "altyazı istedi",
+        "addToGallery": "bir atölye dosyasını yayımladı",
+        "media": {
+          "attach": "dosya ekledi",
+          "detach": "dosya kaldırdı",
+          "reorder": "dosyaları sıraladı"
+        }
+      },
+      "media": {
+        "upload": "dosya yükledi"
+      },
       "artisan": {
         "remove": "şu kişinin profilini kaldırdı:",
         "restore": "şu kişinin profilini geri getirdi:",

@@ -66,7 +66,9 @@ export function FilmStoryboard({
     // because `requested` already holds them. A late result is still the right
     // duration for its media, so it is always worth keeping.
     useEffect(() => {
-        for (const answer of answers) {
+        const media = answers.length ? answers : workshopMedia.filter(item => item.isVideo)
+            .map(item => ({ mediaId: item.mediaId, kind: 'video' as const }))
+        for (const answer of media) {
             if (requested.current.has(answer.mediaId)) continue
             requested.current.add(answer.mediaId)
 
@@ -75,7 +77,7 @@ export function FilmStoryboard({
                 setDurations((prev) => ({ ...prev, [answer.mediaId]: value }))
             })
         }
-    }, [answers])
+    }, [answers, workshopMedia])
 
     // Duration per answer, from the transcript when there is one and from the
     // browser otherwise. The transcript's last cue lands within a second of the
@@ -115,6 +117,7 @@ export function FilmStoryboard({
             }),
             visuals: workshopMedia.map((m) => ({
                 mediaId: m.mediaId,
+                durationSec: durations[m.mediaId],
                 kind: m.isVideo ? ('video' as const) : ('image' as const),
             })),
             templateVersion: FILM_TEMPLATE_VERSION,
@@ -122,7 +125,7 @@ export function FilmStoryboard({
 
         if (!validateIngredients(inputs).ok) return null
         return buildFilmPlan(inputs)
-    }, [answers, effectiveDurations, workshopMedia, segments, settings])
+    }, [answers, effectiveDurations, workshopMedia, segments, settings, durations])
 
     // Whether a film is possible at all, judged on what exists rather than on
     // measured durations. Deciding this from the plan alone would conflate "no
@@ -130,6 +133,12 @@ export function FilmStoryboard({
     // silently vanish in both cases.
     const hasIngredients =
         answers.length > 0 && (workshopMedia.length > 0 || answers.some((a) => a.kind === 'video'))
+    if (!answers.length && plan?.slideshow.length) {
+        return <section className="mt-6 text-sm">
+            <h2 className="font-semibold">{t('title')}</h2>
+            <p>{tStory('studio.filmHint')} {t('total', { duration: formatDuration(plan.totalDurationSec) })}</p>
+        </section>
+    }
     if (!hasIngredients) return null
 
     const measured = answers.some((a) => (effectiveDurations[a.mediaId] ?? 0) > 0)

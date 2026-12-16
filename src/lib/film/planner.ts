@@ -34,6 +34,7 @@ export type VisualKind = 'image' | 'video'
 export interface FilmVisual {
     mediaId: string
     kind: VisualKind
+    durationSec?: number
 }
 
 export interface FilmChapterInput {
@@ -84,12 +85,13 @@ export interface FilmPlan {
     height: number
     fps: number
     chapters: PlannedChapter[]
+    slideshow: FilmShot[]
     outro: { name: string; profileUrl: string; durationSec: number }
     captionSegments: TranscriptSegment[]
     totalDurationSec: number
 }
 
-export type IngredientCheck = { ok: true } | { ok: false; reason: 'NO_SPOKEN_ANSWER' | 'NO_VISUAL' }
+export type IngredientCheck = { ok: true } | { ok: false; reason: 'NO_VISUAL' }
 
 function spokenChapters(inputs: FilmInputs): FilmChapterInput[] {
     return inputs.chapters.filter(
@@ -98,13 +100,13 @@ function spokenChapters(inputs: FilmInputs): FilmChapterInput[] {
 }
 
 /**
- * A film needs at least one spoken answer and at least one visual. The visual
+ * A film needs a visual. With no spoken answers it uses the music slideshow. The visual
  * pool is the workshop media, or — when there is none — the talking-head video
  * of any spoken chapter that was recorded on camera.
  */
 export function validateIngredients(inputs: FilmInputs): IngredientCheck {
     const spoken = spokenChapters(inputs)
-    if (spoken.length === 0) return { ok: false, reason: 'NO_SPOKEN_ANSWER' }
+    if (inputs.visuals.length > 0) return { ok: true }
     const hasTalkingHead = spoken.some(c => c.voiceKind === 'video')
     if (inputs.visuals.length === 0 && !hasTalkingHead) return { ok: false, reason: 'NO_VISUAL' }
     return { ok: true }
@@ -235,13 +237,21 @@ export function buildFilmPlan(inputs: FilmInputs): FilmPlan {
         clock += chapter.voiceDurationSec
     }
 
-    clock += OUTRO_CARD_SEC
+    const slideshow: FilmShot[] = spoken.length ? [] : inputs.visuals.map((visual, i) => ({
+        source: visual.kind === 'image'
+            ? { type: 'image', mediaId: visual.mediaId, panDirection: i % 2 ? 'out' : 'in' }
+            : { type: 'video', mediaId: visual.mediaId },
+        durationSec: visual.kind === 'video' && visual.durationSec && Number.isFinite(visual.durationSec) && visual.durationSec > 0
+            ? Math.min(visual.durationSec, 30) : DEFAULT_SHOT_SEC,
+    }))
+    clock += slideshow.reduce((seconds, shot) => seconds + shot.durationSec, OUTRO_CARD_SEC)
 
     return {
         width: FILM_WIDTH,
         height: FILM_HEIGHT,
         fps: FILM_FPS,
         chapters,
+        slideshow,
         outro: { name: inputs.artisanName, profileUrl: inputs.profileUrl, durationSec: OUTRO_CARD_SEC },
         captionSegments,
         totalDurationSec: clock,

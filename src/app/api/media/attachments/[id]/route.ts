@@ -1,3 +1,5 @@
+import { lockAccounts } from '@/lib/account-erasure'
+import { auditStoryMedia } from '@/lib/admin-audit'
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { errorResponse } from '@/lib/validations/types'
@@ -106,7 +108,11 @@ export async function DELETE(
             }
         }
 
-        await prisma.mediaAttachment.delete({ where: { id } })
+        await prisma.$transaction(async tx => {
+            if (session!.user.role === 'ADMIN') await lockAccounts(tx)
+            await tx.mediaAttachment.delete({ where: { id } })
+            if (attachment.entityType === 'CraftStory') await auditStoryMedia(session!.user, attachment.entityId, 'detach', tx)
+        })
 
         // Reference-aware, and must run after the delete above has committed so
         // this attachment no longer counts as a reference. A file still used

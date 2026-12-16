@@ -81,7 +81,7 @@ export function eraseAccount(userId: string, sessionId: string): Promise<Result>
             })
             for (const task of tasks) if (task.mediaFileId) refs.add(task.mediaFileId)
             const owned = await tx.mediaFile.findMany({
-                where: { uploaderId: userId },
+                where: { OR: [{ uploaderId: userId, managedForUserId: null }, { managedForUserId: userId }] },
                 select: { id: true },
             })
             const ownedIds = owned.map((m) => m.id)
@@ -157,12 +157,12 @@ export function eraseAccount(userId: string, sessionId: string): Promise<Result>
                 if (legacyOnly)
                     await tx.$queryRaw`SELECT id FROM "MediaFile" WHERE id = ANY(${mediaIds}::text[]) ORDER BY id FOR UPDATE`
                 const safeguard = legacyOnly
-                    ? Prisma.sql`AND m."uploaderId" IS NULL
+                    ? Prisma.sql`AND m."uploaderId" IS NULL AND m."managedForUserId" IS NULL
                 AND NOT EXISTS (SELECT 1 FROM "MediaAttachment" a WHERE a."mediaId" = m.id)
                 AND NOT EXISTS (SELECT 1 FROM "StoryFilm" f WHERE f."outputMediaId" = m.id)
                 AND NOT EXISTS (SELECT 1 FROM "MediaTranscript" t WHERE t."audioMediaId" = m.id)
                 AND NOT EXISTS (SELECT 1 FROM "TaskEvent" e WHERE e.media_file_id = m.id)
-                AND NOT EXISTS (SELECT 1 FROM "StoryPublication" p WHERE m.id = ANY(p."mediaIds") OR p."filmMediaId" = m.id)
+                AND NOT EXISTS (SELECT 1 FROM "StoryPublication" p WHERE p."filmMediaId" = m.id)
                 AND NOT EXISTS (SELECT 1 FROM "CraftStory" s WHERE m.id IN
                     (s."answerSelfMediaId", s."answerCraftMediaId", s."answerMeaningMediaId",
                      s."answerBenefitsMediaId", s."answerFutureMediaId", s."answerChallengesMediaId"))

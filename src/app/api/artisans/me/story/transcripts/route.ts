@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { requireAuth, requireActiveArtisan } from '@/lib/auth-guard'
+import { storyEndpoint } from '@/lib/story-editor'
 import { errorResponse } from '@/lib/validations/types'
 import { ANSWER_MEDIA_FIELDS } from '@/lib/validations/craftStory'
 import { enqueueTranscription } from '@/lib/transcription'
@@ -9,7 +9,7 @@ import { validCues, type TranscriptSegment } from '@/lib/vtt'
 
 // All media ids on the current user's story that can carry captions (answer
 // recordings + workshop media), or null when there's no artisan/story.
-async function storyMediaIds(userId: string): Promise<string[] | null> {
+async function storyMediaIds(userId: string, actorId: string): Promise<string[] | null> {
     const artisan = await prisma.artisan.findUnique({
         where: { userId },
         select: { id: true },
@@ -34,7 +34,7 @@ async function storyMediaIds(userId: string): Promise<string[] | null> {
     const recordings = await prisma.mediaFile.findMany({
         where: {
             id: { in: ids },
-            uploaderId: userId,
+            AND: [{ OR: [{ managedForUserId: userId }, { managedForUserId: null, uploaderId: { in: [userId, actorId] } }] }],
             OR: [{ mimeType: { startsWith: 'audio/' } }, { mimeType: { startsWith: 'video/' } }],
         },
         select: { id: true },
@@ -75,33 +75,30 @@ async function transcriptsFor(mediaIds: string[]): Promise<{
  * mediaId. Both video and audio answers (and workshop videos) get transcript
  * rows; media with none simply doesn't appear. Powers the wizard status chips.
  */
-export async function GET() {
-    const { session, unauthorized } = await requireAuth()
-    if (unauthorized) return unauthorized
+export const GET = storyEndpoint(null, async (request, session, ownerUserId) => {
 
     try {
-        const mediaIds = await storyMediaIds(session!.user.id)
+        const mediaIds = await storyMediaIds(ownerUserId, session.user.id)
         if (!mediaIds) return NextResponse.json({ statuses: {}, segments: {} })
         return NextResponse.json(await transcriptsFor(mediaIds))
     } catch (error) {
         console.error('Error fetching caption statuses:', error)
         return errorResponse('Failed to fetch caption statuses', 500)
     }
-}
+})
 
 const captionRequest = z.object({
     sendAudioToGroq: z.literal(true),
     mediaIds: z.array(z.uuid()).min(1),
 })
 
-export async function POST(request: Request) {
-    const { session, unauthorized } = await requireActiveArtisan()
-    if (unauthorized) return unauthorized
+export const POST = storyEndpoint('story.caption', async (request, session, ownerUserId) => {
 
+    if (ownerUserId !== session.user.id) return errorResponse('Only the maker can request external captions for source recordings', 403)
     try {
         const input = captionRequest.safeParse(await request.json().catch(() => null))
         if (!input.success) return errorResponse('Choose recordings for external captions', 400)
-        const mediaIds = await storyMediaIds(session!.user.id)
+        const mediaIds = await storyMediaIds(ownerUserId, session.user.id)
         if (!mediaIds) return errorResponse('Recording no longer available', 409)
         const allowed = new Set(mediaIds)
         const selected = [...new Set(input.data.mediaIds)]
@@ -115,4 +112,4 @@ export async function POST(request: Request) {
         console.error('Error requesting captions:', error)
         return errorResponse('Failed to request captions', 500)
     }
-}
+})

@@ -24,7 +24,7 @@ export async function deleteMediaFile(id: string) {
     if (filmRefs > 0) return
     const [edition, draft] = await Promise.all([
         prisma.storyPublication.findFirst({
-            where: { OR: [{ mediaIds: { has: id } }, { filmMediaId: id }] }, select: { storyId: true },
+            where: { filmMediaId: id }, select: { storyId: true },
         }),
         prisma.craftStory.findFirst({ where: { OR: ANSWER_MEDIA_FIELDS.map(k => ({ [k]: id })) }, select: { id: true } }),
     ])

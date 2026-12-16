@@ -34,7 +34,7 @@ const SPOKEN = [
     { start: 2.5, end: 5, text: 'Yünü kendimiz boyarız.' },
 ]
 
-/** A published story whose answer video has Turkish captions as spoken. */
+/** A published story whose featured film has Turkish captions as spoken. */
 async function publishedVideo(
     opts: { published?: boolean; autoTranslate?: boolean; language?: string | null } = {},
 ) {
@@ -84,7 +84,8 @@ async function publishedVideo(
             data: {
                 storyId: story.id,
                 answers: { answerSelfMediaId: media.id },
-                mediaIds: [media.id],
+                filmMediaId: media.id,
+                mediaIds: [],
             },
         })
     return { user, artisan, media }

@@ -212,11 +212,12 @@
       "shot": "Visuel de l’atelier {n}",
       "captions": "Modifier les sous-titres du film",
       "captionHint": "Saisissez les paroles exactes dans la langue parlée, une ligne courte par sous-titre. Vérifiez les durées estimées dans le film.",
-      "filmHint": "Votre voix et vos images composent un court film. Vous pouvez publier la page pendant sa création.",
+      "filmHint": "Les photos et vidéos de l’atelier forment un film en musique. Les réponses enregistrées ajoutent la narration.",
       "featureAfter": "Visionnez le film, puis choisissez de le montrer ou non sur la page publiée.",
       "featureFailed": "La mise à jour a échoué. Actualisez la page et vérifiez le film actuel.",
       "reload": "Abandonner mes modifications locales et recharger",
-      "publishedDraftHint": "Votre histoire publique reste telle que vous l’avez publiée la dernière fois. Les modifications faites ici, y compris les photos ou enregistrements que vous retirez, n’apparaissent sur votre page publique qu’après une nouvelle publication."
+      "legacyStory": "Cette édition contient seulement des sources. Ajoutez du texte ou choisissez un film visionné pour rendre le récit visible.",
+      "publishedDraftHint": "La page publique présente le récit écrit et le film sélectionné. Visionnez le nouveau film avant de le mettre en avant."
     },
     "captionsLabel": "Sous-titres",
     "captions": {
@@ -226,7 +227,7 @@
       "someProcessing": "Les sous-titres sont en cours de génération en arrière-plan. Vous pouvez publier maintenant : ils apparaîtront automatiquement dans votre histoire dès qu’ils seront prêts.",
       "someFailed": "Impossible de générer les sous-titres de certains enregistrements.",
       "retry": "Réessayer",
-      "disclosure": "Lorsque vous publiez, vos enregistrements et votre film reçoivent automatiquement des sous-titres : Groq, aux États-Unis, reçoit leur son. Les sous-titres gardent vos mots, dans votre langue, et sont traduits automatiquement pour les visiteurs. Vous pouvez désactiver cela dans les paramètres du compte, ou demander les sous-titres maintenant pour les vérifier avant de publier.",
+      "disclosure": "Groq, aux États-Unis, peut sous-titrer automatiquement le film mis en avant. Vous pouvez désactiver cette option dans les paramètres du compte. Pour un enregistrement privé, demandez vous-même les sous-titres.",
       "request": "Envoyer le son à Groq pour le sous-titrage",
       "requestError": "La demande a échoué. Veuillez réessayer."
     },
@@ -253,7 +254,7 @@
     "errors": {
       "saveFailed": "Impossible d’enregistrer votre progression. Veuillez réessayer.",
       "publishFailed": "Impossible de publier votre histoire. Veuillez réessayer.",
-      "emptyStory": "Ajoutez au moins une réponse écrite, un enregistrement ou une photo d’atelier avant de publier.",
+      "emptyStory": "Écrivez votre récit ou choisissez un film que vous avez visionné avant de publier.",
       "filmRequired": "Créez votre film avant de publier votre histoire.",
       "conflict": "Votre histoire a été modifiée dans une autre fenêtre. Rechargez cette page pour voir la dernière version.",
       "consentRequired": "Veuillez confirmer votre consentement ci-dessus avant de publier.",
@@ -348,7 +349,7 @@
     },
     "film": {
       "title": "Film de mon histoire",
-      "description": "Transformez votre histoire en un court film, avec votre voix sur les images de votre travail. Il deviendra le point fort de votre page publique.",
+      "description": "Les photos et vidéos de l’atelier forment un film en musique. Les réponses enregistrées ajoutent la narration.",
       "willBeHighlight": "Ce film sera mis en avant lorsque vous publierez votre histoire.",
       "create": "Créer mon film",
       "processing": "Création de votre film… Cela peut prendre quelques minutes.",
@@ -362,7 +363,7 @@
       "download": "Télécharger",
       "publish": "Afficher dans mon histoire publique",
       "unpublish": "Masquer dans mon histoire",
-      "insufficientInputs": "Ajoutez d’abord au moins une réponse orale (audio ou vidéo) et une photo ou vidéo.",
+      "insufficientInputs": "Ajoutez une photo ou une vidéo de l’atelier, ou enregistrez une réponse vidéo.",
       "uploadOwn": "Importer mon propre film",
       "uploadReplace": "Remplacer par mon propre film",
       "uploadProgress": "Importation : {percent} %",
@@ -391,6 +392,8 @@
       "readFullStory": "Lire toute l’histoire"
     },
     "workshop": {
+      "confirmPublic": "Afficher ce média dans la galerie publique ?",
+      "addToGallery": "Ajouter à la galerie publique",
       "addFile": "Ajouter une photo ou une vidéo",
       "removeItem": "Supprimer",
       "videoLabel": "Vidéo",
@@ -406,6 +409,7 @@
       "reorderFailed": "Impossible d’enregistrer le nouvel ordre. Veuillez réessayer."
     },
     "consent": {
+      "makerApproval": "La première publication nécessite l’accord de l’artisan.",
       "title": "Consentement à la publication",
       "body": "Je confirme avoir le droit de partager ce récit et accepte la publication de mon nom, de mes enregistrements et du lieu que j’ai choisi de partager. Je peux demander à l’université de retirer mon récit."
     },
@@ -548,6 +552,7 @@
       "confirmRemove": "Retirer le profil",
       "cancel": "Annuler",
       "failed": "L’opération a échoué. Veuillez réessayer.",
+      "editStory": "Modifier le récit",
       "manageMedia": "Gérer ses photos et vidéos",
       "editProfile": "Modifier son profil"
     }
@@ -1021,6 +1026,26 @@
     "auditHint": "Actions des administrateurs sur les comptes et les créations d’autres personnes.",
     "auditEmpty": "Rien pour le moment.",
     "actions": {
+      "story": {
+        "save": "a enregistré le récit",
+        "publish": "a publié le récit",
+        "delete": "a supprimé le récit",
+        "render": "a lancé le rendu",
+        "uploadFilm": "a importé un film",
+        "featureFilm": "a mis le film en avant",
+        "hideFilm": "a masqué le film",
+        "suggestSummary": "a demandé un résumé",
+        "caption": "a demandé des sous-titres",
+        "addToGallery": "a publié un média de l’atelier",
+        "media": {
+          "attach": "a ajouté un média",
+          "detach": "a retiré un média",
+          "reorder": "a réorganisé les médias"
+        }
+      },
+      "media": {
+        "upload": "a importé un média"
+      },
       "artisan": {
         "remove": "a retiré le profil de",
         "restore": "a restauré le profil de",
