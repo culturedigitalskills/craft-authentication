@@ -44,9 +44,10 @@ async function story(opts: { published: boolean; autoTranslate?: boolean }) {
             },
         })
     }
-    const [voice, photo, captioned] = await Promise.all([
+    const [voice, photo, captioned, film] = await Promise.all([
         file('audio/wav'),
         file('image/png'),
+        file('video/mp4'),
         file('video/mp4'),
     ])
     await prisma.mediaTranscript.create({
@@ -69,19 +70,22 @@ async function story(opts: { published: boolean; autoTranslate?: boolean }) {
             data: {
                 storyId: s.id,
                 answers: { answerSelfMediaId: voice.id },
+                filmMediaId: film.id,
                 mediaIds: [voice.id, photo.id, captioned.id],
             },
         })
-    return { artisan, voice, photo, captioned }
+    return { artisan, voice, photo, captioned, film }
 }
 
 describe('automatic captions on publish', () => {
-    it('requests captions for published recordings that have none, without asking', async () => {
-        const { artisan, voice, photo, captioned } = await story({ published: true })
+    it('automatically captions only the featured film, including with a legacy snapshot', async () => {
+        const { artisan, voice, photo, captioned, film } = await story({ published: true })
         await captionPublishedStory(artisan.id)
 
         const voiceRow = await prisma.mediaTranscript.findUnique({ where: { mediaId: voice.id } })
-        expect(voiceRow?.requestedAt).toBeInstanceOf(Date)
+        expect(voiceRow).toBeNull()
+        const filmRow = await prisma.mediaTranscript.findUnique({ where: { mediaId: film.id } })
+        expect(filmRow?.requestedAt).toBeInstanceOf(Date)
         // Photos have nothing to caption.
         expect(await prisma.mediaTranscript.count({ where: { mediaId: photo.id } })).toBe(0)
         // Existing captions are left exactly as they were.
@@ -90,14 +94,14 @@ describe('automatic captions on publish', () => {
     })
 
     it('never sends a draft story', async () => {
-        const { artisan, voice } = await story({ published: false })
+        const { artisan, voice, film } = await story({ published: false })
         await captionPublishedStory(artisan.id)
-        expect(await prisma.mediaTranscript.count({ where: { mediaId: voice.id } })).toBe(0)
+        expect(await prisma.mediaTranscript.count({ where: { mediaId: { in: [voice.id, film.id] } } })).toBe(0)
     })
 
     it('respects an artisan who switched automatic translation and captions off', async () => {
-        const { artisan, voice } = await story({ published: true, autoTranslate: false })
+        const { artisan, voice, film } = await story({ published: true, autoTranslate: false })
         await captionPublishedStory(artisan.id)
-        expect(await prisma.mediaTranscript.count({ where: { mediaId: voice.id } })).toBe(0)
+        expect(await prisma.mediaTranscript.count({ where: { mediaId: { in: [voice.id, film.id] } } })).toBe(0)
     })
 })

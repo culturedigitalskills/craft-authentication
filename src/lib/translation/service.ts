@@ -65,6 +65,7 @@ export function craftSources(c: Partial<Record<(typeof CRAFT_FIELDS)[number], st
 }
 
 export function storySources(edition: { summaryText: string | null; answers: unknown }) {
+    if (edition.summaryText?.trim()) return present([{ field: 'summaryText', text: edition.summaryText }])
     const answers = editionAnswers((edition.answers ?? {}) as Parameters<typeof editionAnswers>[0])
     return present([
         { field: 'summaryText', text: edition.summaryText },

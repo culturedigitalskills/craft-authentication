@@ -90,6 +90,7 @@ model User {
     artisan       Artisan?
     pendingMediaWrites ErasureObject[]
     mediaFiles    MediaFile[]
+    managedMedia  MediaFile[] @relation("MediaManagedFor")
     secrets       UserSecrets[]
     wrappedKeys   UserWrappedVaultKeys[]
     taskEvents    TaskEvent[]
@@ -147,6 +148,8 @@ model MediaFile {
     bucket           String
     objectKey        String
     uploaderId       String?
+    managedForUserId String?
+    managedFor       User? @relation("MediaManagedFor", fields: [managedForUserId], references: [id], onDelete: SetNull)
     createdAt        DateTime          @default(now())
     updatedAt        DateTime          @default(now())
     mediaAttachments MediaAttachment[]
@@ -158,6 +161,7 @@ model MediaFile {
     filmOutput          StoryFilm?        @relation("StoryFilmOutput")
 
     @@index([createdAt], name: "idx_media_files_created_at")
+    @@index([managedForUserId])
     @@index([uploaderId], name: "idx_media_files_uploader_id")
 }
 

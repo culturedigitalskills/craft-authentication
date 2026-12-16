@@ -16,7 +16,14 @@ export async function GET(request: NextRequest) {
     if (!craftId.success) return handleValidationError(craftId.error)
 
     let artisanId: string
-    if (craftId.data !== null) {
+    const requestedArtisan = request.nextUrl.searchParams.get('artisanId')
+    if (requestedArtisan !== null) {
+        if (session!.user.role !== 'ADMIN') return errorResponse('Forbidden', 403)
+        if (!z.uuid().safeParse(requestedArtisan).success || craftId.data !== null) {
+            return errorResponse('Invalid gallery target', 400)
+        }
+        artisanId = requestedArtisan
+    } else if (craftId.data !== null) {
         const craft = await prisma.craft.findFirst({
             where: { id: craftId.data, deletedAt: null },
             select: { artisanId: true, artisan: { select: { userId: true } } },
@@ -44,7 +51,7 @@ export async function GET(request: NextRequest) {
     const items = attachments
         .filter(a => a.media.mimeType?.startsWith('image/') || a.media.mimeType?.startsWith('video/'))
         .filter(a => (seen.has(a.mediaId) ? false : (seen.add(a.mediaId), true)))
-        .map(a => ({ mediaId: a.mediaId, url: `/api/media/${a.mediaId}`, mimeType: a.media.mimeType }))
+        .map(a => ({ isPublic: a.isPublic, mediaId: a.mediaId, url: `/api/media/${a.mediaId}`, mimeType: a.media.mimeType }))
 
     return NextResponse.json(items)
 }

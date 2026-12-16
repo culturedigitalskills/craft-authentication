@@ -13,14 +13,16 @@ export type UploadOutcome =
 export function uploadWithProgress(
     file: File,
     onProgress?: (pct: number) => void,
-    gallery?: { artisanId: string; displayOrder: number },
+    target?: { artisanId: string; displayOrder: number } | { managedArtisanId: string },
 ): Promise<UploadOutcome> {
     return new Promise((resolve) => {
         const formData = new FormData()
         formData.append('file', file)
-        if (gallery) {
-            formData.append('galleryArtisanId', gallery.artisanId)
-            formData.append('galleryDisplayOrder', String(gallery.displayOrder))
+        if (target && 'managedArtisanId' in target) {
+            formData.append('managedArtisanId', target.managedArtisanId)
+        } else if (target) {
+            formData.append('galleryArtisanId', target.artisanId)
+            formData.append('galleryDisplayOrder', String(target.displayOrder))
         }
 
         const xhr = new XMLHttpRequest()

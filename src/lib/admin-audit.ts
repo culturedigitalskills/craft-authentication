@@ -14,6 +14,18 @@ import { prisma } from '@/lib/prisma'
 // in `detail`), so account erasure scrubs them along with the rest of the
 // maker's moderation history, and a deleted craft still has a subject.
 export type AdminAction =
+    | 'story.addToGallery'
+    | 'story.media'
+    | 'media.upload'
+    | 'story.save'
+    | 'story.delete'
+    | 'story.publish'
+    | 'story.render'
+    | 'story.uploadFilm'
+    | 'story.featureFilm'
+    | 'story.hideFilm'
+    | 'story.caption'
+    | 'story.suggestSummary'
     | 'artisan.remove'
     | 'artisan.restore'
     | 'artisan.update'
@@ -23,12 +35,12 @@ export type AdminAction =
     | 'user.demote'
 
 export async function recordAdminAction(params: {
-    actor: { id: string; email: string }
+    actor: { id: string; email?: string }
     action: AdminAction
     entityType: 'Artisan' | 'User'
     entityId: string
     detail?: Record<string, unknown>
-}, transaction?: Prisma.TransactionClient): Promise<void> {
+}, transaction?: Prisma.TransactionClient) {
     async function write(tx: Prisma.TransactionClient) {
         if (!transaction) await lockAccounts(tx)
         const actor = await tx.user.findUnique({ where: { id: params.actor.id }, select: { email: true } })
@@ -36,7 +48,7 @@ export async function recordAdminAction(params: {
             ? await tx.user.count({ where: { id: params.entityId } })
             : await tx.artisan.count({ where: { id: params.entityId } })
         if (!actor || !subject) return
-        await tx.adminAuditLog.create({
+        return tx.adminAuditLog.create({
             data: {
                 actorUserId: params.actor.id,
                 // Copied rather than joined, so the entry still names someone
@@ -51,8 +63,22 @@ export async function recordAdminAction(params: {
     }
     if (transaction) return write(transaction)
     try {
-        await prisma.$transaction(write)
+        return await prisma.$transaction(write)
     } catch (error) {
         console.error('Failed to record admin action', params.action, error)
     }
+}
+
+/** Track workshop changes made on another maker's behalf, including existing gallery controls. */
+export async function auditStoryMedia(actor: {id: string; email: string; role?: string | null}, storyId: string, operation: string, tx: Prisma.TransactionClient) {
+    if (actor.role !== 'ADMIN') return
+    const story = await tx.craftStory.findUnique({
+        where: { id: storyId },
+        select: { artisan: { select: { id: true, userId: true, firstName: true, lastName: true } } },
+    })
+    if (!story || story.artisan.userId === actor.id) return
+    await recordAdminAction({
+        actor, action: 'story.media', entityType: 'Artisan', entityId: story.artisan.id,
+        detail: { name: [story.artisan.firstName, story.artisan.lastName].join(' ').trim(), operation },
+    }, tx)
 }

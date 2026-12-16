@@ -76,7 +76,7 @@ export function ProfilePhotoUpload({
         setPreviewUrl(localPreview)
 
         try {
-            const outcome = await uploadWithProgress(file, setProgress)
+            const outcome = await uploadWithProgress(file, setProgress, artisanId ? { managedArtisanId: artisanId } : undefined)
             if (!outcome.ok) {
                 // Keep the server's actionable credential refusal. Other errors stay localized.
                 setError(outcome.status === 403 && outcome.error ? outcome.error : t('photoUploadFailed'))

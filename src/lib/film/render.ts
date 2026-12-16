@@ -364,7 +364,8 @@ async function gatherInputs(
                 const local = await fetchLocal(mediaId, media.objectKey)
                 voiceMediaId = mediaId
                 voiceKind = kind
-                voiceDurationSec = await probeDuration(local).catch(() => 0)
+                voiceDurationSec = await probeDuration(local)
+                if (!(voiceDurationSec > 0)) throw new Error("Cannot read the duration of a recorded answer")
                 segments = segmentsById.get(mediaId) ?? null
             }
         }
@@ -386,8 +387,10 @@ async function gatherInputs(
         if (!att.media) continue
         const kind = mediaKind(att.media.mimeType)
         if (kind !== 'image' && kind !== 'video') continue
-        await fetchLocal(att.media.id, att.media.objectKey)
-        visuals.push({ mediaId: att.media.id, kind })
+        const src = await fetchLocal(att.media.id, att.media.objectKey).catch(() => null)
+        const durationSec = src && kind === 'video' && !chapters.some(c => c.voiceMediaId)
+            ? await probeDuration(src).catch(() => undefined) : undefined
+        visuals.push({ mediaId: att.media.id, kind, durationSec })
     }
 
     const name = `${story.artisan.firstName} ${story.artisan.lastName}`.trim()
@@ -478,6 +481,32 @@ async function renderTimeline(
         units.push(bodyPath)
     }
 
+    if (plan.slideshow.length) {
+        const clips: string[] = []
+        for (const [index, shot] of plan.slideshow.entries()) {
+            const src = localPath.get(shot.source.mediaId)
+            if (!src) continue
+            const clip = path.join(tmpDir, `slide-${index}.mp4`)
+            try {
+                if (shot.source.type === 'image') {
+                    await renderImageShot(src, shot.durationSec, shot.source.panDirection, clip)
+                } else {
+                    await renderVideoShot(src, shot.durationSec, clip)
+                }
+                clips.push(clip)
+            } catch (error) {
+                console.error('Skipping unreadable workshop visual', shot.source.mediaId, error)
+            }
+        }
+        if (!clips.length) throw new Error('There are no readable workshop visuals for this slideshow')
+        const body = path.join(tmpDir, 'slides.mp4')
+        await concatShots(clips, path.join(tmpDir, 'slides.txt'), body)
+        const unit = path.join(tmpDir, 'slides-with-silence.mp4')
+        await runFfmpeg(['-i', body, '-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo',
+            '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-shortest', '-y', unit])
+        units.push(unit)
+    }
+
     // Outro: name, profile URL, QR code.
     const qrPath = path.join(tmpDir, 'qr.png')
     await QRCode.toFile(qrPath, plan.outro.profileUrl, { width: 220, margin: 1 })
@@ -502,6 +531,10 @@ async function renderTimeline(
     // its music is still the artisan's story, so a failure here costs the music
     // rather than the render.
     const scoredPath = path.join(tmpDir, 'film.mp4')
+    if (plan.slideshow.length) {
+        if (!await mixMusicBed(voiceOnlyPath, scoredPath)) throw new Error('Slideshow music unavailable')
+        return scoredPath
+    }
     try {
         if (await mixMusicBed(voiceOnlyPath, scoredPath)) return scoredPath
     } catch (err) {
@@ -526,6 +559,7 @@ export async function renderStoryFilm(storyId: string): Promise<void> {
         select: { outputMediaId: true },
     })
     const priorOutputId = existing?.outputMediaId ?? null
+    let pendingOutputId: string | null = null
 
     try {
         await checkFilmEncoder()
@@ -557,10 +591,11 @@ export async function renderStoryFilm(storyId: string): Promise<void> {
             uploaderId: gathered.uploaderId,
         })
 
+        pendingOutputId = output.id
         // Soft captions ride a synthetic READY transcript on the output file, so
         // the existing /api/media/[id]/subtitles route serves them unchanged.
         await prisma.$transaction([
-            ...(plan.captionSegments.length ? [prisma.mediaTranscript.create({
+            ...((plan.captionSegments.length || plan.slideshow.length) ? [prisma.mediaTranscript.create({
                 data: {
                     mediaId: output.id,
                     status: 'READY',
@@ -586,12 +621,14 @@ export async function renderStoryFilm(storyId: string): Promise<void> {
             }),
         ])
 
+        pendingOutputId = null
         // Old output (and its cascading transcript) is now unreferenced.
         if (priorOutputId && priorOutputId !== output.id) {
             await deleteMediaFiles([priorOutputId])
         }
     } catch (error) {
         const message = error instanceof Error ? error.message : 'Unknown film render error'
+        if (pendingOutputId) await deleteMediaFiles([pendingOutputId])
         console.error(`Film render failed for story ${storyId}:`, error)
 
         // Generating over a film the artisan uploaded must not cost them that
@@ -603,7 +640,7 @@ export async function renderStoryFilm(storyId: string): Promise<void> {
             where: { storyId },
             select: { source: true, outputMediaId: true },
         })
-        if (current?.source === 'UPLOADED' && current.outputMediaId) {
+        if (current?.outputMediaId) {
             await setFilmStatus(storyId, 'READY', { error: message })
         } else {
             await setFilmStatus(storyId, 'FAILED', { error: message })

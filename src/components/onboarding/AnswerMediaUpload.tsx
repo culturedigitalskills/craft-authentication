@@ -7,7 +7,7 @@ import { CaptionedVideo } from '@/components/shared/CaptionedVideo'
 import { RecorderControl } from './RecorderControl'
 import { Loader2, Mic, Video, Trash2 } from 'lucide-react'
 import { MAX_VIDEO_MB, prepareFileForUpload } from '@/lib/media-limits'
-import { uploadWithProgress } from '@/lib/upload'
+import { useStoryUpload } from './StoryEditorScope'
 
 interface AnswerMediaUploadProps {
     mediaId: string | null
@@ -26,6 +26,7 @@ export function AnswerMediaUpload({
     initialMimeType = null,
     captionsReady = false,
 }: AnswerMediaUploadProps) {
+    const uploadStoryFile = useStoryUpload()
     const t = useTranslations('craftStory.uploader')
     const tStory = useTranslations('craftStory')
     const tRec = useTranslations('craftStory.recorder')
@@ -62,7 +63,7 @@ export function AnswerMediaUpload({
         setIsUploading(true)
         setProgress(0)
         try {
-            const outcome = await uploadWithProgress(file, setProgress)
+            const outcome = await uploadStoryFile(file, setProgress)
             if (!outcome.ok) {
                 // A 400 means the file itself was refused, which retrying can
                 // never fix, so say so. The server's own wording is English and

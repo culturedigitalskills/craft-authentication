@@ -127,7 +127,7 @@ test('privacy choices govern location, credentials and external captions', async
         await page.goto('/onboarding/story')
         const action = page.getByRole('button', { name: 'Send audio to Groq for captions' })
         await expect(action).toBeVisible()
-        await expect(page.getByText(/your recordings and film get captions automatically/)).toBeVisible()
+        await expect(page.getByText(/caption your featured film automatically/)).toBeVisible()
         await expect(page.getByText(/A suggested summary sends your written answers/)).toBeVisible()
         await action.click()
         await expect

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { Button } from '@/components/ui/button'
 import { prepareFileForUpload } from '@/lib/media-limits'
-import { uploadWithProgress } from '@/lib/upload'
+import { useStoryUpload } from './StoryEditorScope'
 import { Check, Circle, Loader2, Mic, RotateCcw, Square, X } from 'lucide-react'
 
 // Codec-annotated types record best; the upload allowlist matches the base mime
@@ -62,6 +62,7 @@ interface RecorderControlProps {
 }
 
 export function RecorderControl({ mode, onUploaded, onCancel }: RecorderControlProps) {
+    const uploadStoryFile = useStoryUpload()
     const t = useTranslations('craftStory.recorder')
     const [phase, setPhase] = useState<Phase>('requesting')
     const [elapsed, setElapsed] = useState(0)
@@ -215,7 +216,7 @@ export function RecorderControl({ mode, onUploaded, onCancel }: RecorderControlP
             return
         }
 
-        const outcome = await uploadWithProgress(prepared.file, setUploadPct)
+        const outcome = await uploadStoryFile(prepared.file, setUploadPct)
         if (outcome.ok) {
             onUploaded(outcome.media.id, outcome.media.mimeType ?? base)
         } else {

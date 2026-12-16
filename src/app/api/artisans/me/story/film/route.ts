@@ -1,9 +1,9 @@
 import { Prisma } from '@prisma/client'
 import { validCues } from '@/lib/vtt'
-import { NextRequest, NextResponse } from 'next/server'
+import { NextResponse } from 'next/server'
 import { ZodError } from 'zod'
 import { prisma } from '@/lib/prisma'
-import { requireAuth, requireActiveArtisan } from '@/lib/auth-guard'
+import { storyEndpoint } from '@/lib/story-editor'
 import { errorResponse, handleValidationError } from '@/lib/validations/types'
 import {
     ANSWER_KEYS,
@@ -63,13 +63,11 @@ async function collectMeta(story: StoryWithArtisan) {
     const transcripts = await prisma.mediaTranscript.findMany({ where: { mediaId: { in: answerMediaIds }, status: 'READY' },
         select: { mediaId: true, segments: true } })
     const cues = new Map(transcripts.map(t => [t.mediaId, validCues(t.segments)]))
-    let spokenCount = 0
     let videoAnswerCount = 0
     const chapters = ANSWER_KEYS.map(key => {
         const mediaId = story[`answer${key}MediaId`] as string | null
         const kind = mediaId ? kindById.get(mediaId) : undefined
         const isSpoken = kind === 'audio' || kind === 'video'
-        if (isSpoken) spokenCount++
         if (kind === 'video') videoAnswerCount++
         return {
             key,
@@ -98,16 +96,14 @@ async function collectMeta(story: StoryWithArtisan) {
         templateVersion: FILM_TEMPLATE_VERSION,
     }
 
-    return { spokenCount, videoAnswerCount, workshopCount: visuals.length, hashInputs }
+    return { videoAnswerCount, workshopCount: visuals.length, hashInputs }
 }
 
 // POST — enqueue a render (force=true regenerates a READY film).
-export async function POST(request: NextRequest) {
-    const { session, unauthorized } = await requireActiveArtisan()
-    if (unauthorized) return unauthorized
+export const POST = storyEndpoint('story.render', async (request, _session, ownerUserId) => {
 
     try {
-        const story = await loadStory(session!.user.id)
+        const story = await loadStory(ownerUserId)
         if (!story) return errorResponse('No story to film', 404)
 
         const body = await request.json().catch(() => ({}))
@@ -117,7 +113,7 @@ export async function POST(request: NextRequest) {
             return NextResponse.json(
                 {
                     error: 'INSUFFICIENT_INPUTS',
-                    message: 'A film needs at least one spoken answer and at least one photo or video.',
+                    message: 'Add a workshop photo, a workshop video or a video answer to make a film.',
                 },
                 { status: 400 },
             )
@@ -131,15 +127,13 @@ export async function POST(request: NextRequest) {
         console.error('Error enqueuing story film:', error)
         return errorResponse('Failed to start film', 500)
     }
-}
+})
 
 // GET — current film status plus whether the story changed since it rendered.
-export async function GET() {
-    const { session, unauthorized } = await requireAuth()
-    if (unauthorized) return unauthorized
+export const GET = storyEndpoint(null, async (request, _session, ownerUserId) => {
 
     try {
-        const story = await loadStory(session!.user.id)
+        const story = await loadStory(ownerUserId)
         if (!story) return NextResponse.json({ film: null, stale: false })
 
         const film = await prisma.storyFilm.findUnique({
@@ -180,7 +174,7 @@ export async function GET() {
         console.error('Error fetching story film:', error)
         return errorResponse('Failed to fetch film', 500)
     }
-}
+})
 
 // A render that claimed the row this recently is presumed alive; the same
 // window film/jobs.ts uses before it reclaims an abandoned PROCESSING row.
@@ -195,12 +189,10 @@ const ACTIVE_RENDER_MS = 30 * 60 * 1000
  * The media must already exist (uploaded through /api/media/upload, which does
  * the type and size validation) and must belong to the caller.
  */
-export async function PUT(request: NextRequest) {
-    const { session, unauthorized } = await requireActiveArtisan()
-    if (unauthorized) return unauthorized
+export const PUT = storyEndpoint('story.uploadFilm', async (request, session, ownerUserId) => {
 
     try {
-        const story = await loadStory(session!.user.id)
+        const story = await loadStory(ownerUserId)
         if (!story) return errorResponse('No story to film', 404)
 
         const { mediaId, durationSec } = UploadStoryFilmSchema.parse(await request.json())
@@ -209,10 +201,10 @@ export async function PUT(request: NextRequest) {
         // client: mimeType was assigned server-side at upload.
         const media = await prisma.mediaFile.findUnique({
             where: { id: mediaId },
-            select: { id: true, mimeType: true, uploaderId: true },
+            select: { id: true, mimeType: true, uploaderId: true, managedForUserId: true },
         })
         if (!media) return errorResponse('Media file not found', 404)
-        if (media.uploaderId !== session!.user.id && session!.user.role !== 'ADMIN') {
+        if (![session.user.id, ownerUserId].includes(media.managedForUserId ?? media.uploaderId ?? '')) {
             return errorResponse('Forbidden', 403)
         }
         // Not just any video: the file is played back as-is on the public page,
@@ -286,19 +278,18 @@ export async function PUT(request: NextRequest) {
         console.error('Error saving uploaded story film:', error)
         return errorResponse('Failed to save uploaded film', 500)
     }
-}
+})
 
 // PATCH — publish/unpublish the rendered film.
-export async function PATCH(request: NextRequest) {
-    const { session, unauthorized } = await requireActiveArtisan()
-    if (unauthorized) return unauthorized
+export const PATCH = storyEndpoint('story.featureFilm', async (request, session, ownerUserId) => {
 
     try {
-        const story = await loadStory(session!.user.id)
+        const story = await loadStory(ownerUserId)
         if (!story) return errorResponse('No story to film', 404)
 
         const body = await request.json()
         const { isPublic, outputMediaId } = UpdateStoryFilmSchema.parse(body)
+        if (isPublic && session.user.id !== ownerUserId && !story.consentedAt) return errorResponse('CONSENT_REQUIRED', 403)
         const edition = await prisma.storyPublication.findUnique({ where: { storyId: story.id } })
         if (!edition) return errorResponse('Publish the story page first', 409)
         const film = await prisma.storyFilm.findUnique({ where: { storyId: story.id } })
@@ -324,4 +315,4 @@ export async function PATCH(request: NextRequest) {
         console.error('Error updating story film:', error)
         return errorResponse('Failed to update film', 500)
     }
-}
+})

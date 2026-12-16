@@ -45,9 +45,14 @@ function inputs(over: Partial<FilmInputs>): FilmInputs {
 const img = (mediaId: string): FilmVisual => ({ mediaId, kind: 'image' })
 
 describe('validateIngredients', () => {
-    it('rejects when there is no spoken answer', () => {
-        const res = validateIngredients(inputs({ visuals: [img('a')] }))
-        expect(res).toEqual({ ok: false, reason: 'NO_SPOKEN_ANSWER' })
+    it('plans an ordered music slideshow when the maker supplies only visuals', () => {
+        const input = inputs({ visuals: [img('first'), { kind: 'video', mediaId: 'second', durationSec: 14.33 }] })
+        expect(validateIngredients(input)).toEqual({ ok: true })
+        const plan = buildFilmPlan(input)
+        expect(plan.slideshow.map(shot => shot.source.mediaId)).toEqual(['first', 'second'])
+        expect(plan.totalDurationSec).toBeCloseTo(18.33 + plan.outro.durationSec)
+        expect(plan.chapters).toHaveLength(0)
+        expect(validateIngredients(inputs({}))).toEqual({ ok: false, reason: 'NO_VISUAL' })
     })
 
     it('rejects a spoken answer with no visual and no on-camera answer', () => {

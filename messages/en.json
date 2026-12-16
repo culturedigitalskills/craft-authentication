@@ -212,11 +212,12 @@
       "shot": "Workshop visual {n}",
       "captions": "Edit film captions",
       "captionHint": "Enter the exact words spoken, in the language you spoke, one short line per caption. Line timings are estimated; review them in the film.",
-      "filmHint": "Your voice and workshop images become a short film. You can publish the page while the film is being made.",
+      "filmHint": "Workshop photos and clips become a film with music. Recorded answers add narration.",
       "featureAfter": "Review the film, then choose whether to show it on your published page.",
       "featureFailed": "The film could not be updated. Refresh and review the current film.",
       "reload": "Discard my local edits and reload",
-      "publishedDraftHint": "Your public story stays as you last published it. Changes here, including photos or recordings you remove, appear on your public page only after you publish again."
+      "legacyStory": "This edition only contains source media. Add written text or feature a reviewed film so visitors can see the story.",
+      "publishedDraftHint": "The public page shows the written story and the featured film. Review a new film before featuring it."
     },
     "captionsLabel": "Captions",
     "captions": {
@@ -226,7 +227,7 @@
       "someProcessing": "Captions are still generating in the background. You can publish now, and they'll appear on your story automatically when ready.",
       "someFailed": "Captions couldn't be generated for some recordings.",
       "retry": "Try again",
-      "disclosure": "When you publish, your recordings and film get captions automatically: Groq in the US receives their audio. Captions keep the words you speak, in your language, and are machine-translated for visitors. You can switch this off in account settings, or request captions now to check them before you publish.",
+      "disclosure": "Groq in the US can caption your featured film automatically. Turn this off in account settings. To send a private recording, select it and request captions yourself.",
       "request": "Send audio to Groq for captions",
       "requestError": "The caption request failed. Please try again."
     },
@@ -253,7 +254,7 @@
     "errors": {
       "saveFailed": "We couldn't save your progress. Please try again.",
       "publishFailed": "We couldn't publish your story. Please try again.",
-      "emptyStory": "Add at least one written answer, recording, or workshop photo before publishing.",
+      "emptyStory": "Write your story or choose a reviewed film before publishing.",
       "filmRequired": "Create your film before publishing your story.",
       "conflict": "Your story was updated in another window. Reload this page to see the latest version.",
       "consentRequired": "Please confirm the consent above before publishing.",
@@ -348,7 +349,7 @@
     },
     "film": {
       "title": "My Story film",
-      "description": "Turn your story into a short film, with your voice over the images of your craft. It becomes the highlight of your public page.",
+      "description": "Workshop photos and clips become a film with music. Recorded answers add narration.",
       "willBeHighlight": "When you publish your story, this film will be its highlight.",
       "create": "Create my film",
       "processing": "Creating your film… this can take a few minutes.",
@@ -362,7 +363,7 @@
       "download": "Download",
       "publish": "Show on my public story",
       "unpublish": "Hide from my story",
-      "insufficientInputs": "Add at least one spoken answer (audio or video) and one photo or video first.",
+      "insufficientInputs": "Add a workshop photo or video, or record a video answer.",
       "uploadOwn": "Upload my own film",
       "uploadReplace": "Replace with my own film",
       "uploadProgress": "Uploading {percent}%",
@@ -391,6 +392,8 @@
       "readFullStory": "Read the full story"
     },
     "workshop": {
+      "confirmPublic": "Show this item in the public gallery?",
+      "addToGallery": "Add to public gallery",
       "addFile": "Add photo or video",
       "removeItem": "Remove",
       "videoLabel": "Video",
@@ -406,6 +409,7 @@
       "reorderFailed": "Could not save the new order. Please try again."
     },
     "consent": {
+      "makerApproval": "The maker must approve the first publication.",
       "title": "Consent to publish",
       "body": "I have permission to share this story and agree to publish it on this site, including my name, recordings and any location I chose to share. I can ask the University to take it down."
     },
@@ -548,6 +552,7 @@
       "confirmRemove": "Remove profile",
       "cancel": "Cancel",
       "failed": "That did not work. Please try again.",
+      "editStory": "Edit story",
       "manageMedia": "Manage their photos and video",
       "editProfile": "Edit their profile"
     }
@@ -1007,7 +1012,7 @@
       },
       {
         "heading": "Who we share it with",
-        "body": "We do not sell your personal information and we do not use it for advertising.\n\nAutomated transcription. When an artisan publishes their story or features their film, we send the audio of the published recordings and film to Groq in the United States to create captions in the language spoken, unless they have switched off automatic translation and captions in account settings. Artisans can also request captions for their recordings before publishing. If you request a suggested summary, we send the written answers and available transcript text to Groq.\n\nAutomatic translation. So visitors can read artisans in their own language, we send the text an artisan publishes (bio, handcrafted product details, and published story text) to Groq to be machine-translated. Drafts and private products are never sent. Artisans can turn this off in account settings, which also deletes the stored translations.\n\nAI image generation. If you generate an image, OpenRouter and the selected model provider receive your prompt. Signed outputs can retain the prompt and model name.\n\nSign in with Google. If you choose this option, Google processes the sign in under its own privacy policy.\n\nPlace lookup. When you enable craft location sharing, the site sends rounded coordinates to OpenStreetMap’s Nominatim service to find a locality.\n\nMaps and embedded video. Handcrafted product pages can show a map from OpenStreetMap and video embedded from YouTube. Neither loads until you choose to open it. When you do, that provider receives your IP address and may set its own cookies. Some pages also display images hosted by Wikimedia.\n\nHosting. The site, its database and its media storage are operated for the project rather than on a public cloud bucket."
+        "body": "We do not sell your personal information and we do not use it for advertising.\n\nAutomated transcription. When an artisan features a film, we send the audio of that featured film to Groq in the United States to create captions in the language spoken, unless they have switched off automatic translation and captions in account settings. Artisans can also request captions for their recordings before publishing. If you request a suggested summary, we send the written answers and available transcript text to Groq.\n\nAutomatic translation. So visitors can read artisans in their own language, we send the text an artisan publishes (bio, handcrafted product details, and published story text) to Groq to be machine-translated. Drafts and private products are never sent. Artisans can turn this off in account settings, which also deletes the stored translations.\n\nAI image generation. If you generate an image, OpenRouter and the selected model provider receive your prompt. Signed outputs can retain the prompt and model name.\n\nSign in with Google. If you choose this option, Google processes the sign in under its own privacy policy.\n\nPlace lookup. When you enable craft location sharing, the site sends rounded coordinates to OpenStreetMap’s Nominatim service to find a locality.\n\nMaps and embedded video. Handcrafted product pages can show a map from OpenStreetMap and video embedded from YouTube. Neither loads until you choose to open it. When you do, that provider receives your IP address and may set its own cookies. Some pages also display images hosted by Wikimedia.\n\nHosting. The site, its database and its media storage are operated for the project rather than on a public cloud bucket."
       },
       {
         "heading": "Information leaving the UK",
@@ -1019,7 +1024,7 @@
       },
       {
         "heading": "Access to what you upload",
-        "body": "Public profiles, published crafts and published stories can be viewed by anyone, including people who follow a QR code. A file attached to a public item can be viewed or downloaded. Gallery uploads are public by default. Review the gallery setting before adding personal photographs or recordings. A file used only in private material is restricted to its owner and site administrators. A file used in several places can still be public through another attachment. Signed images and certificates can carry your name or account identifier in downloaded copies.\n\nPublishing a story creates a public edition. Later draft edits stay private until you publish again. A film appears on the public story only when you choose to feature it. Replacing a file in a draft can leave its earlier copy visible in the published edition."
+        "body": "Public profiles, published crafts and published stories can be viewed by anyone, including people who follow a QR code. A file attached to a public item can be viewed or downloaded. Gallery uploads are public by default. Review the gallery setting before adding personal photographs or recordings. A file used only in private material is restricted to its owner and site administrators. A file used in several places can still be public through another attachment. Signed images and certificates can carry your name or account identifier in downloaded copies.\n\nPublishing a story creates a public edition. Later draft edits stay private until you publish again. A film appears on the public story only when you choose to feature it. Workshop files and individual answer recordings are private unless they also have a public placement."
       },
       {
         "heading": "Security",
@@ -1139,6 +1144,26 @@
     "auditHint": "What admins did to other people’s accounts and work.",
     "auditEmpty": "Nothing yet.",
     "actions": {
+      "story": {
+        "save": "saved the story",
+        "publish": "published the story",
+        "delete": "deleted the story",
+        "render": "queued a film render",
+        "uploadFilm": "uploaded a film",
+        "featureFilm": "featured the film",
+        "hideFilm": "hid the film",
+        "suggestSummary": "requested a draft summary",
+        "caption": "requested captions",
+        "addToGallery": "made a workshop item public",
+        "media": {
+          "attach": "added workshop media",
+          "detach": "removed workshop media",
+          "reorder": "reordered workshop media"
+        }
+      },
+      "media": {
+        "upload": "uploaded media"
+      },
       "artisan": {
         "remove": "removed the profile of",
         "restore": "restored the profile of",

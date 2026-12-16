@@ -39,6 +39,7 @@ import { MAX_IMAGE_MB, MAX_VIDEO_MB, prepareFileForUpload } from '@/lib/media-li
 import { uploadWithProgress } from '@/lib/upload'
 
 export interface CraftWizardCraft {
+    managedArtisanId?: string
     id: string
     title: string
     description: string | null
@@ -275,6 +276,7 @@ export function CraftWizard({ craft }: { craft: CraftWizardCraft | null }) {
                     setUploads((prev) =>
                         prev.map((u, j) => (j === i ? { ...u, progress: pct } : u)),
                     ),
+                    craft?.managedArtisanId ? { managedArtisanId: craft.managedArtisanId } : undefined,
                 ).then((outcome) => {
                     if (!outcome.ok) {
                         setUploads((prev) =>

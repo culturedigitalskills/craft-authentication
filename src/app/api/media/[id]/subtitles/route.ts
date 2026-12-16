@@ -4,7 +4,7 @@ import { errorResponse } from '@/lib/validations/types'
 import { segmentsToVtt } from '@/lib/vtt'
 import { captionCues } from '@/lib/translation/captions'
 import { locales } from '@/i8n/locales'
-import { resolveMediaAccess } from '@/lib/media-visibility'
+import { resolveMediaAccess, makerUsesPrivateMedia } from '@/lib/media-visibility'
 import { auth } from '@/lib/auth'
 
 /**
@@ -27,18 +27,19 @@ export async function GET(
 
         const media = await prisma.mediaFile.findUnique({
             where: { id },
-            select: { uploaderId: true },
+            select: { uploaderId: true, managedForUserId: true },
         })
         if (!media) return errorResponse('Captions not available', 404)
 
-        const access = await resolveMediaAccess(id, media.uploaderId)
+        const access = await resolveMediaAccess(id, media.managedForUserId ?? media.uploaderId)
         if (!access.isPublic) {
             const session = await auth()
             const isOwner =
                 Boolean(session?.user?.id) &&
-                (session!.user.id === media.uploaderId ||
+                (session!.user.id === (media.managedForUserId ?? media.uploaderId) ||
                     session!.user.id === access.ownerUserId)
-            if (!isOwner && session?.user?.role !== 'ADMIN') {
+            if (!isOwner && session?.user?.role !== 'ADMIN' &&
+                !(session?.user?.id && await makerUsesPrivateMedia(id, session.user.id))) {
                 return errorResponse('Captions not available', 404)
             }
         }

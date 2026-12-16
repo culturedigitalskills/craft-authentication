@@ -7,13 +7,15 @@ import { ChevronLeft, ChevronRight, ImagePlus, Loader2, Trash2 } from 'lucide-re
 import Image from 'next/image'
 import { CaptionedVideo } from '@/components/shared/CaptionedVideo'
 import { MAX_IMAGE_MB, MAX_VIDEO_MB, prepareFileForUpload } from '@/lib/media-limits'
-import { uploadWithProgress } from '@/lib/upload'
+import { useStoryTarget, useStoryFetch } from './StoryEditorScope'
+import { useStoryUpload } from './StoryEditorScope'
 
 export interface WorkshopMedia {
     attachmentId: string
     mediaId: string
     url: string
     isVideo: boolean
+    inPublicGallery?: boolean
 }
 
 interface StoryWorkshopUploadProps {
@@ -36,6 +38,7 @@ export function StoryWorkshopUpload({
     captionStatuses = {},
     onUploaded,
 }: StoryWorkshopUploadProps) {
+    const uploadStoryFile = useStoryUpload()
     const tui = useInterfaceTranslations('interface')
 
     const t = useTranslations('craftStory.workshop')
@@ -49,6 +52,70 @@ export function StoryWorkshopUpload({
     const latestOrderRef = useRef<string[] | null>(null)
     const serverOrderRef = useRef<string[]>(items.map((i) => i.attachmentId))
     const reorderInFlightRef = useRef(false)
+
+    const targetArtisan = useStoryTarget()
+    const storyFetch = useStoryFetch()
+    const galleryLabel = useTranslations('createCraft')
+    type GalleryFile = { isPublic: boolean; mediaId: string; url: string; mimeType: string }
+    const [gallery, setGallery] = useState<GalleryFile[] | null>(null)
+
+    const [page, setPage] = useState(0)
+    const start = page * 6
+
+    async function toggleGallery() {
+        setPage(0)
+        if (gallery) { setGallery(null); return }
+        try {
+            const query = targetArtisan ? '?artisanId=' + encodeURIComponent(targetArtisan) : ''
+            const res = await fetch('/api/media/gallery' + query)
+            if (!res.ok) throw new Error()
+            setGallery(await res.json())
+        } catch { setError(galleryLabel('galleryLoadFailed')) }
+    }
+
+    async function attach(mediaId: string, target: string, displayOrder: number) {
+        const response = await fetch('/api/media/attachments', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ mediaId, entityType: 'CraftStory', entityId: target,
+                attachmentType: 'PROCESS', displayOrder }),
+        })
+        if (!response.ok) throw new Error(tui('attachmentFailed'))
+        return (await response.json()).id as string
+    }
+
+    async function addFromGallery(file: GalleryFile) {
+        setIsUploading(true)
+        setError(null)
+        try {
+            const target = storyId ?? await ensureStory?.()
+            if (!target) throw new Error(tui('attachmentFailed'))
+            const attachmentId = await attach(file.mediaId, target, items.length)
+            onItemsChange(prev => [...prev, { attachmentId, mediaId: file.mediaId,
+                url: file.url, inPublicGallery: file.isPublic, isVideo: file.mimeType.startsWith('video/') }])
+            serverOrderRef.current = [...serverOrderRef.current, attachmentId]
+            onUploaded?.()
+        } catch { setError(tui('attachmentFailed')) }
+        finally { setIsUploading(false) }
+    }
+
+    async function addToGallery(item: WorkshopMedia) {
+        if (!window.confirm(t('confirmPublic'))) return
+        setError(null)
+        try {
+            const response = await storyFetch('/gallery', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ mediaId: item.mediaId }),
+            })
+            if (response.status === 403 && targetArtisan) {
+                setError(tStory('consent.makerApproval'))
+                return
+            }
+            if (!response.ok) throw new Error()
+            onItemsChange(prev => prev.map(i => i.mediaId === item.mediaId ? { ...i, inPublicGallery: true } : i))
+            setGallery(null)
+        } catch { setError(tui('attachmentFailed')) }
+    }
 
     async function handleFileSelect(e: React.ChangeEvent<HTMLInputElement>) {
         const files = Array.from(e.target.files ?? [])
@@ -80,7 +147,7 @@ export function StoryWorkshopUpload({
             // Upload and attach in parallel; failures don't block the rest.
             const results = await Promise.allSettled(
                 readyFiles.map(async (file, i) => {
-                    const outcome = await uploadWithProgress(file, (pct) => {
+                    const outcome = await uploadStoryFile(file, (pct) => {
                         perFilePct[i] = pct
                         setProgress(
                             Math.round(perFilePct.reduce((a, b) => a + b, 0) / perFilePct.length),
@@ -88,24 +155,9 @@ export function StoryWorkshopUpload({
                     })
                     if (!outcome.ok) throw new Error(outcome.error || tui('uploadFailed'))
 
-                    const attachRes = await fetch('/api/media/attachments', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            mediaId: outcome.media.id,
-                            entityType: 'CraftStory',
-                            entityId: target,
-                            attachmentType: 'PROCESS',
-                            displayOrder: items.length + i,
-                        }),
-                    })
-                    if (!attachRes.ok) {
-                        const attachError = await attachRes.json().catch(() => ({}))
-                        throw new Error(attachError.error || tui('attachmentFailed'))
-                    }
-                    const attachment = await attachRes.json()
+                    const attachmentId = await attach(outcome.media.id, target, items.length + i)
                     return {
-                        attachmentId: attachment.id as string,
+                        attachmentId,
                         mediaId: outcome.media.id,
                         url: `/api/media/${outcome.media.id}`,
                         isVideo: (outcome.media.mimeType ?? '').startsWith('video/'),
@@ -231,7 +283,7 @@ export function StoryWorkshopUpload({
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                 {items.map((item, index) => (
                     <div
-                        key={item.mediaId}
+                        key={item.attachmentId}
                         className="group relative aspect-square overflow-hidden rounded-lg border border-border bg-muted/30"
                     >
                         {item.isVideo ? (
@@ -266,6 +318,11 @@ export function StoryWorkshopUpload({
                         >
                             <Trash2 className="h-4 w-4" />
                         </button>
+
+                        {!item.inPublicGallery && <button type="button" onClick={() => void addToGallery(item)}
+                            className="absolute start-1.5 top-8 max-w-[85%] rounded bg-black/75 px-2 py-1 text-xs text-white">
+                            {t('addToGallery')}
+                        </button>}
 
                         {/* Order controls stay visible rather than revealing on
                             hover: this is the primary way to arrange the film,
@@ -325,6 +382,30 @@ export function StoryWorkshopUpload({
                     )}
                 </button>
             </div>
+
+            <button type="button" className="mt-3 underline" onClick={toggleGallery} aria-expanded={gallery !== null}>
+                {galleryLabel('galleryTab')}
+            </button>
+            {gallery && (
+                <div className="mt-2 grid grid-cols-3 gap-2">
+                    {gallery.length === 0 && <p className="col-span-full">{galleryLabel('galleryEmpty')}</p>}
+                    {gallery.slice(start, start + 6).map((file, index) => (
+                        <button key={file.mediaId} type="button"
+                            disabled={isUploading || items.some(item => item.mediaId === file.mediaId)}
+                            className="relative aspect-square overflow-hidden rounded border disabled:opacity-50"
+                            aria-label={galleryLabel('galleryTab') + ' ' + (start + index + 1)}
+                            onClick={() => void addFromGallery(file)}>
+                            {file.mimeType.startsWith('video/')
+                                ? <video src={file.url} muted playsInline preload="none" />
+                                : <Image src={file.url} alt="" fill sizes="160px" unoptimized className="object-cover" />}
+                        </button>
+                    ))}
+                    {gallery.length > 6 && <div className="col-span-full flex justify-between">
+                        <button type="button" disabled={!page} onClick={() => setPage(page - 1)}>{tui('previous')}</button>
+                        <button type="button" disabled={start + 6 >= gallery.length} onClick={() => setPage(page + 1)}>{tui('next')}</button>
+                    </div>}
+                </div>
+            )}
 
             <input
                 ref={fileInputRef}

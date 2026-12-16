@@ -92,46 +92,20 @@ export async function enqueueTranscription(mediaId: string): Promise<void> {
     if (await claimTranscription(mediaId)) scheduleJob(mediaId)
 }
 
-/**
- * Captions without asking: once a story is published, every spoken recording
- * in it and its featured film are captioned, unless the artisan has switched
- * off automatic translation and captions in account settings. Recordings that
- * already have captions, or are being captioned, are left alone; a failed one
- * gets another try. Drafts are never sent: only the published edition.
- */
+/** Automatically caption only the film selected for the public page. */
 export async function captionPublishedStory(artisanId: string): Promise<void> {
     const story = await prisma.craftStory.findUnique({
         where: { artisanId },
         select: {
             status: true,
             artisan: { select: { autoTranslate: true, deletedAt: true } },
-            publication: { select: { mediaIds: true, filmMediaId: true } },
+            publication: { select: { filmMediaId: true } },
         },
     })
-    const edition = story?.publication
-    if (!story || story.status !== 'PUBLISHED' || !edition) return
-    if (!story.artisan.autoTranslate || story.artisan.deletedAt) return
-
-    const film = edition.filmMediaId ? [edition.filmMediaId] : []
-    const ids = [...new Set([...edition.mediaIds, ...film])]
-    if (ids.length === 0) return
-    const done = await prisma.mediaTranscript.findMany({
-        where: {
-            mediaId: { in: ids },
-            status: { in: ['READY', 'PENDING', 'PROCESSING'] },
-            requestedAt: { not: null },
-        },
-        select: { mediaId: true },
-    })
-    // A rendered film's captions are made from its answers, so it is READY
-    // without a request; count any READY row as done.
-    const ready = await prisma.mediaTranscript.findMany({
-        where: { mediaId: { in: ids }, status: 'READY' },
-        select: { mediaId: true },
-    })
-    const skip = new Set([...done, ...ready].map((t) => t.mediaId))
-    // enqueueTranscription ignores anything that is not audio or video.
-    for (const id of ids) if (!skip.has(id)) await enqueueTranscription(id)
+    const filmId = story?.publication?.filmMediaId
+    if (!filmId || story.status !== 'PUBLISHED' || !story.artisan.autoTranslate || story.artisan.deletedAt) return
+    const transcript = await prisma.mediaTranscript.findUnique({ where: { mediaId: filmId }, select: { status: true } })
+    if (transcript?.status !== 'READY') await enqueueTranscription(filmId)
 }
 
 /**
