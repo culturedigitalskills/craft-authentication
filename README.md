@@ -231,14 +231,17 @@ Open [http://localhost:20100](http://localhost:20100) (or your configured `PORT`
 cp .env.production.example .env.production
 # Edit .env.production – set passwords, secrets, and tokens
 
-# 2. Copy and configure Garage
+# 2. Verify Docker Compose v2 is installed
+docker compose version
+
+# 3. Copy and configure Garage
 cp garage.toml.example garage.toml
 # Edit garage.toml and set admin_token to match GARAGE_ADMIN_TOKEN from .env.production
 
-# 3. Build app container
+# 4. Build app container
 pnpm docker:build
 
-# 4. Start all containers
+# 5. Start all containers
 pnpm prod:docker:up
 ```
 

@@ -42,7 +42,7 @@ ENV FFMPEG_PATH=/usr/bin/ffmpeg
 RUN apt-get update \
     && apt-get install -y --no-install-recommends openssl curl jq ffmpeg fonts-noto-core \
     && rm -rf /var/lib/apt/lists/* \
-    && npm install -g "prisma@${PRISMA_VERSION}"
+    && npm install -g --allow-scripts=prisma,@prisma/engines "prisma@${PRISMA_VERSION}"
 
 # Application files
 COPY --from=builder /app/public ./public

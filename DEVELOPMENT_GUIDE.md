@@ -243,6 +243,8 @@ A Pull Request (PR) is how you propose changes to be merged into the project. He
 
 **Deploy Script**: The server runs `pnpm test-deploy` on every push to `staging` or `main`
 
+The deployment host must have the Docker Compose v2 CLI plugin installed and must invoke `docker compose`, not the legacy `docker-compose` v1 Python package. Verify this before deployment with `docker compose version`.
+
 **What Happens During Deployment**:
 
 1. Git fetches the latest code
