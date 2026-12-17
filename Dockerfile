@@ -1,11 +1,12 @@
 FROM node:24-slim AS base
-ARG PNPM_VERSION=12.21.0
+ARG NPM_VERSION=12.2.3
+ARG PNPM_VERSION=12.29.0
+ARG PRISMA_VERSION=7.10.1
 ENV PNPM_HOME=/pnpm
 ENV PATH="$PNPM_HOME:$PATH"
-RUN corepack enable
-RUN corepack prepare "pnpm@${PNPM_VERSION}" --activate
 RUN apt-get update && apt-get install -y --no-install-recommends openssl \
-    && rm -rf /var/lib/apt/lists/*
+    && rm -rf /var/lib/apt/lists/* \
+    && npm install -g "npm@${NPM_VERSION}" "pnpm@${PNPM_VERSION}"
 
 FROM base AS deps
 WORKDIR /app
@@ -16,8 +17,8 @@ FROM base AS builder
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 ARG DATABASE_URL="postgresql://postgres:postgres@postgres:5432/postgres"
-ENV DATABASE_URL=${DATABASE_URL_APP}
-ENV DATABASE_URL_APP=${DATABASE_URL_APP}
+ENV DATABASE_URL=${DATABASE_URL}
+ENV DATABASE_URL_APP=${DATABASE_URL}
 
 # Fallback environment variables for Better Auth during Next.js build-time route compilation, just to satisfy the validation (these won't be used at runtime, as the real values will be injected via Docker secrets and .env.production)
 ENV AUTH_SECRET=placeholder_secret_only_used_during_next_build_to_satisfy_better_auth_validation_67890
@@ -41,7 +42,7 @@ ENV FFMPEG_PATH=/usr/bin/ffmpeg
 RUN apt-get update \
     && apt-get install -y --no-install-recommends openssl curl jq ffmpeg fonts-noto-core \
     && rm -rf /var/lib/apt/lists/* \
-    && npm install -g npm@12.2.3 prisma@7.10.1
+    && npm install -g "prisma@${PRISMA_VERSION}"
 
 # Application files
 COPY --from=builder /app/public ./public
