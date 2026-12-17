@@ -28,7 +28,7 @@ services:
             garage:
                 condition: service_started
         ports:
-            - '${PORT:-3000}:${PORT:-3000}'
+            - '127.0.0.1:${PORT:-3000}:${PORT:-3000}'
         restart: unless-stopped
         healthcheck:
             test:

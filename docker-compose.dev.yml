@@ -10,7 +10,7 @@ services:
             POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
             POSTGRES_DB: ${POSTGRES_DB}
         ports:
-            - '${POSTGRES_PORT:-5432}:5432'
+            - '127.0.0.1:${POSTGRES_PORT:-5432}:5432'
         volumes:
             - ./data-dev/postgres:/var/lib/postgresql/data
         healthcheck:
@@ -29,8 +29,8 @@ services:
             GARAGE_RPC_SECRET: ${GARAGE_RPC_SECRET}
         command: /garage server
         ports:
-            - '${S3_PORT:-3900}:3900'
-            - '${GARAGE_ADMIN_PORT:-3903}:3903'
+            - '127.0.0.1:${S3_PORT:-3900}:3900'
+            - '127.0.0.1:${GARAGE_ADMIN_PORT:-3903}:3903'
         volumes:
             - ./garage.toml:/etc/garage.toml:ro
             - ./data-dev/garage-data:/data
